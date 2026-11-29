@@ -12,6 +12,8 @@ should share it, and Miabi creates it wherever those containers run.
 
 Open them from **Networks** in a workspace's sidebar.
 
+![A workspace's Networks page with its default network and an internal custom network](/img/screenshots/workspace-networks.png)
+
 ```mermaid
 flowchart LR
     Def{{"<b>default</b> network<br/>every resource, always"}}
@@ -77,6 +79,8 @@ Networks never span locations: attaching a resource of another location is refus
 ## A network's page
 
 Click a network to open its page:
+
+![A network's page: addressing from the pool, the nodes where it exists, and what is attached](/img/screenshots/network-detail.png)
 
 - **Addressing**: the reach, the IPv4 subnet and gateway, and IPv6 when it is on. A subnet marked
   *From Miabi's pool* is the same on every node.

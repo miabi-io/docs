@@ -111,6 +111,8 @@ Every gateway fetches its cluster's routes from the control plane, at
 `/api/v1/providers/<cluster>` with the cluster's gateway token. **Polling gateways**, on the cluster's
 page, lists each one that did:
 
+![A swarm cluster's Gateway card: the gateway node, the ingress overlay and the polling gateways](/img/screenshots/cluster-gateways.png)
+
 | Status | Meaning |
 |---|---|
 | **In sync** | Holds the config the cluster would serve it now |
@@ -214,7 +216,7 @@ gateway must accept IPv6 connections on ports 80 and 443, which you can check fr
 curl -6 -sI http://[2001:db8::10]/
 ```
 
-A remote cluster learns one address from the public IP its ingress node's agent connects from until you
+A remote cluster learns one address from the public IP its gateway node's agent connects from until you
 set one. The other family is never guessed, because the gateway may not answer on it.
 
 The page previews the records Miabi writes for a domain such as `example.com` before you save.

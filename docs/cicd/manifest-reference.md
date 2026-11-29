@@ -1258,8 +1258,8 @@ spec:
 
 ## Interpolation
 
-Application and Stack `env` values, a Registry `password`, a Middleware `rule`, and a Config's file
-contents are rendered as templates before they are applied. Four collections are available:
+Application, Stack, Job and CronJob `env` values, a Registry `password`, a Middleware `rule`, and a
+Config's file contents are rendered as templates before they are applied. Four collections are available:
 
 | Reference | Resolves to |
 |---|---|
@@ -1321,8 +1321,8 @@ which is unchanged.
 #### Public address
 
 Three more fields give an application's **public** address. They are filled in when the app that
-uses them deploys, not when the manifest is applied, so they only work in `env` (an `Application`'s
-or a `Stack`'s):
+uses them deploys, not when the manifest is applied, so they only work in `env` (an `Application`'s,
+a `Stack`'s, or a `Job`'s or `CronJob`'s, filled in when the run starts):
 
 ```yaml
 kind: Application
@@ -1431,15 +1431,15 @@ container labels, the `security` block, and per-port exposure (`externalAccess` 
 
 **Diffed only when stated** — `deployment` (runtime, replicas, strategy, update), `placement`
 (location, node, constraints), each `healthcheck` field, `stack`, `ports` (each port's number, protocol and
-scheme, in any order) and each port's `name`. A manifest silent about them leaves what the console set
-alone, so removing `stack` from a manifest does not take the app out of its stack, and a manifest with
-no `ports` keeps the app's ports. When `ports` is stated, the app's ports become exactly that list; a
-port listed without a `name` keeps the name it already has.
+scheme, in any order), each port's `name`, the primary port, `mounts`, `miabiEnv` and `reconcile`. A
+manifest silent about them leaves what the console set alone, so removing `stack` from a manifest does
+not take the app out of its stack, a manifest with no `ports` keeps the app's ports, and one with no
+`mounts` keeps the volumes attached in the console. When `ports` is stated, the app's ports become
+exactly that list; a port listed without a `name` keeps the name it already has. When `mounts` is
+stated, each volume's path and `readOnly`, and each config's key and path, are compared, so a mount
+added, moved or made read-only plans as an update.
 
-**Not diffed** — mounts, which cannot be mapped back unambiguously. A mount change is written by the
-next apply that updates the app for another reason; recreate it to be certain.
-
-Mounts aren't diffed, but a mounted config's *content* still converges: each app carries a
+A mounted config's *content* converges too: each app carries a
 fingerprint of every config it mounts, so editing a file plans as an update of the app itself. An app
 with `reloadPolicy: none` carries no fingerprint, which is how that policy is honoured.
 

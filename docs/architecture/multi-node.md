@@ -93,7 +93,7 @@ Each cluster is served by its own gateway, and the DNS records for an app's rout
 Every app of the default cluster is served by the control plane's Goma, so its nodes run no gateway of
 their own. A cluster's **public address** is an IPv4 address, an IPv6 address, or both, plus a hostname for
 a record that cannot use an IP, set under **Networking & DNS** on the cluster's page: its gateway, or a load
-balancer in front of it. A remote cluster learns one address from the public IP its ingress node's agent
+balancer in front of it. A remote cluster learns one address from the public IP its gateway node's agent
 connects from, until an administrator sets one; the other family is never guessed.
 
 A remote gateway pulls its routes from the control plane over HTTP and reloads on demand, so routing
