@@ -11,6 +11,8 @@ node: what the configuration says, what each node's engine actually holds, and w
 which network. Workspace members see their own networks under
 [Workspace networks](/docs/networking/workspace-networks); this page covers all of them.
 
+![Admin → Networks: the configuration card and a node network check where every node matches](/img/screenshots/admin-networks.png)
+
 ## Configuration
 
 Read-only: the values come from the environment or the
@@ -71,6 +73,8 @@ stopped) still uses is left alone, and the result names it. Removed networks ret
 the pool. Networks Miabi did not create are never offered for removal.
 
 ## Subnet allocations
+
+![The subnet allocations table, filtered by kind, with each subnet pinned to every node](/img/screenshots/admin-networks-allocations.png)
 
 Every subnet handed out from the pool, searchable by subnet, network, workspace or node, with a filter
 per kind:

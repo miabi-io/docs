@@ -37,9 +37,9 @@ in the [full example](#full-example-a-posta-project) below).
 
 Manifests are the source of truth: edit the file, and the change flows into Miabi.
 
-Sixteen kinds are available — `Application`, `Stack`, `Database`, `Volume`, `Secret`,
-`SealedSecret`, `Config`, `Registry`, `GitRepository`, `GitSource`, `Middleware`, `Route`, `CronJob`,
-`Job`, `Domain` and `Project`. The
+Seventeen kinds are available — `Application`, `Stack`, `Database`, `DatabaseInstance`, `Volume`,
+`Secret`, `SealedSecret`, `Config`, `Registry`, `GitRepository`, `GitSource`, `Middleware`, `Route`,
+`CronJob`, `Job`, `Domain` and `Project`. The
 [manifest reference](/docs/cicd/manifest-reference) documents every field of each; this page covers
 how they are reconciled.
 
@@ -154,6 +154,7 @@ A project's name can't be changed after it is created, in the console or in a ma
 | **Never synced** (`unknown`) | The source has not been reconciled yet. |
 | **Progressing** | A sync is running. |
 | **Synced** | The last sync fetched the source and applied every change. |
+| **Degraded** | The last sync applied every change, but a [Job](#jobs-in-a-sync) it declares failed or skipped its last run. The message names the Job. |
 | **Error** | The last sync failed — the clone, the path, parsing, or at least one change. The message names the first failure. |
 
 The source's diff (`GET …/gitops/{gitSourceID}/diff`) shows the plan a sync would run without applying
@@ -365,6 +366,22 @@ do have to be in the same [location](/docs/nodes/cluster-mode#locations), and on
 that location runs a swarm — see
 [Addressing another application](/docs/cicd/manifest-reference#addressing-another-application).
 
+An app's **public** address is a reference too, filled in each time the app that uses it deploys, so
+it follows a new domain or base domain without a commit. In the Posta example above,
+`POSTA_WEB_URL` could be written this way:
+
+```yaml
+# in the posta app's env:
+#   POSTA_WEB_URL: "{{ .applications.posta.public_url }}"   # https://posta.example.com, from its route
+```
+
+`.public_host` and `.external_url` work the same way; see
+[Public address](/docs/cicd/manifest-reference#public-address).
+
+Every container also gets the [`MIABI_*` variables](/docs/applications/environment-variables#variables-miabi-sets)
+Miabi sets, such as `MIABI_RELEASE` and `MIABI_PUBLIC_URL`, without any manifest entry. Set
+`miabiEnv: false` on an application to turn them off.
+
 (`{{ .inputs.* }}` is [marketplace-template](/docs/marketplace/creating-a-template) only.)
 
 ### Apply it
@@ -403,14 +420,35 @@ unambiguously take part — so a converged resource never shows phantom drift:
 - **Diffed:** image, tag, digest, build `source`, registry credential, command, resource caps,
   non-secret env, container labels, the `security` block, and per-port exposure. Routes and domains
   compare every field they declare.
-- **Diffed only when stated:** `deployment`, `placement` and `ports`, so a manifest silent about
-  them leaves the console's settings alone.
-- **Not diffed:** create-time structure — mounts and stack membership.
+- **Diffed only when stated:** `deployment`, `placement`, `healthcheck`, `stack`, `ports`, `mounts`,
+  `miabiEnv` and `reconcile`, so a manifest silent about them leaves the console's settings alone.
 - **Never diffed:** secret values (an existing `Secret` is always in sync), and `secretEnv` values,
   which appear in a plan as `(secret)`.
 
 The [manifest reference](/docs/cicd/manifest-reference#what-converges-and-what-doesnt) covers this
 per kind.
+
+## Jobs in a sync
+
+`Job` and `CronJob` manifests run commands in an app, and a sync decides when, through the Job's
+`runPolicy`:
+
+| `runPolicy` | A sync runs it |
+|---|---|
+| `onChange` (default) | When the Job is created, and again when its command, image, env or timeout change. With `waitForDeploy`, a run applied with an image change waits for that deploy and runs on the new release |
+| `once` | Only when the Job is created |
+| `beforeRelease` | Never by itself: it becomes a step of each deploy of the app, run in the new image before the release starts (Miabi 1.10.32 or later) |
+| `onRelease` | Each time a new release of the app goes live, wherever it came from |
+
+Use `beforeRelease` for migrations. A failed migration fails the deploy and the current release keeps
+serving, and on a new app the first deploy waits for its `beforeRelease` Jobs to be stored, so the
+schema exists before the first container starts. Applying the same Job again never runs it twice, and
+a failed run is not retried by the next sync.
+
+A Job whose last run failed or was skipped marks the source **Degraded** until it succeeds. **Run
+again** on the **Declared** tab of **Jobs** runs it by hand. See
+[Job](/docs/cicd/manifest-reference#job) for every field, including a Job's own `env` and
+`inheritEnv: false` for a third-party image.
 
 ## Who owns a resource
 
