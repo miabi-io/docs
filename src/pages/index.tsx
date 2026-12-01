@@ -89,14 +89,15 @@ function HomepageHeader() {
         </p>
 
         <Heading as="h1" className={styles.heroTitle}>
-          The self-hosted PaaS for{' '}
-          <span className={styles.gradientText}>shipping apps, not infrastructure</span>
+          Build and operate{' '}
+          <span className={styles.gradientText}>your own cloud</span>
         </Heading>
 
         <p className={styles.heroSubtitle}>
-          Deploy from a Git repo, a container image, or a template onto servers you own. Miabi
-          handles builds, domains, automatic TLS, databases, backups, zero-downtime and canary
-          releases, and GitOps, from one web console or one YAML file.
+          Ship apps, not infrastructure, on servers from any provider, region, or office. Deploy
+          from a Git repo, a container image, or a template; Miabi handles builds, domains,
+          automatic TLS, databases, backups, canary releases, and GitOps, from one web console or
+          one YAML file.
         </p>
 
         <div className={styles.buttons}>
@@ -258,7 +259,7 @@ function QuickStart() {
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>One-line install</p>
           <Heading as="h2" className={styles.sectionTitle}>
-            From a fresh server to a running PaaS
+            From a fresh server to your own cloud
           </Heading>
           <p className={styles.sectionLead}>
             The installer adds Docker if needed, generates secrets, and starts Miabi behind Goma

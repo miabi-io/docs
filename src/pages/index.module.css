@@ -79,8 +79,6 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   margin-bottom: 1.25rem;
-  /* Wide enough for the full "shipping apps, not infrastructure" headline; at the
-     old 18ch it broke into a four-line column. */
   max-width: 24ch;
 }
 

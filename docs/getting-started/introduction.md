@@ -6,11 +6,17 @@ description: What Miabi is, who it's for, and how it works
 
 # Introduction
 
-**Miabi** is an open-source, self-hosted **PaaS** for deploying and operating containerized
-applications on servers you control. Push an app from a Git repository, a Docker image, or a
+**Miabi** is an open-source platform for building and operating **your own cloud** on servers you
+choose. Bring a VPS, dedicated servers, an office rack, or a homelab, from any provider; Miabi gives
+you one control plane over all of them. Push an app from a Git repository, a Docker image, or a
 marketplace template, and Miabi handles the rest: build, deploy, domains, automatic SSL, databases,
 scaling, backups, and monitoring. Everything happens from one web interface, in minutes,
 **without touching a single Docker command or CLI**.
+
+Each site becomes a **location**, the way a public cloud has regions: users pick one when they
+create a workspace, and their apps and data run there, behind that location's own gateway. Start with
+one server; add nodes, clusters, and regions later without a reinstall. Miabi does not rent or
+provision machines: you bring the servers, Miabi is the cloud layer on top of them.
 
 > **The name.** *Miabi* is Tshiluba (Kasai, DR Congo) for the **muabi trees** — traditionally
 > associated with blessing and growth. Miabi joins the same family as its sibling projects
@@ -27,7 +33,7 @@ someone whose job is keeping that running.
 
 Miabi lives in that middle. It gives you the parts you actually wanted from Kubernetes —
 zero-downtime rolling updates, canary releases, declarative reconciliation, multi-tenancy, quotas —
-on plain Docker, on one VPS today and multiple nodes when you need them.
+on plain Docker, on one VPS today and multiple nodes and regions when you need them.
 
 ## Who it's for
 
@@ -36,11 +42,16 @@ on plain Docker, on one VPS today and multiple nodes when you need them.
 - **Startups & small teams** — you outgrew Compose and don't want Kubernetes to become someone's
   full-time job. Separate staging and production workspaces, team access, managed databases, and
   deploys you can roll back.
-- **Hosting providers & agencies** — many clients on shared infrastructure, every tenant isolated:
-  apps, databases, networks, domains, secrets, users, and per-workspace quotas.
+- **Hosting providers & agencies** — a public cloud of your own: many clients on shared
+  infrastructure, every tenant isolated (apps, databases, networks, domains, secrets, users, and
+  per-workspace quotas), with plans sold as products and a choice of locations.
+- **Universities & training providers** — a campus cloud with a workspace per student or course
+  and plans that keep a class within the hardware you have.
+- **Groups of organizations** (Enterprise) — one cloud shared by several organizations, each with its
+  own users, sign-in, and optionally its own dedicated servers.
 
-More broadly: anyone who wants the convenience of a managed platform without the recurring bill or
-the vendor lock-in.
+More broadly: anyone who wants what a public cloud offers (regions, tenants, managed databases, an
+API) without the recurring bill or the vendor lock-in.
 
 [Use cases](/docs/use-cases/overview) shows each of these setups end to end: one server, a cluster,
 several regions, replicated storage, a homelab, teams, universities, hosting providers and several

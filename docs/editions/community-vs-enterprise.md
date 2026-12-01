@@ -6,7 +6,7 @@ description: Miabi's open-core model, the AGPL-3.0 license, and the full feature
 
 # Community vs Enterprise
 
-Miabi is **open-core**. The **Community edition** core is free and open source under **AGPL-3.0-or-later** and is fully functional — a complete, production-ready PaaS, not a crippled trial. A **commercial license** is also available for uses that don't fit the AGPL (for example, offering a modified Miabi as a hosted service without publishing your changes). The **Enterprise** code is under a separate commercial license and adds capabilities aimed at larger teams and regulated environments.
+Miabi is **open-core**. The **Community edition** core is free and open source under **AGPL-3.0-or-later** and is fully functional — a complete, production-ready platform, not a crippled trial. A **commercial license** is also available for uses that don't fit the AGPL (for example, offering a modified Miabi as a hosted service without publishing your changes). The **Enterprise** code is under a separate commercial license and adds capabilities aimed at larger teams and regulated environments.
 
 ## How features are gated
 
@@ -29,7 +29,7 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 
 | Capability | Community | Enterprise |
 |---|---|---|
-| Core PaaS (apps, domains, TLS, DBs, backups, monitoring, marketplace) | ✓ | ✓ |
+| Core platform (apps, domains, TLS, DBs, backups, monitoring, marketplace) | ✓ | ✓ |
 | Multi-node & cluster (Docker Swarm) | ✓ unlimited | ✓ unlimited |
 | Plan catalog | 3 plans | ✓ unlimited unless the license sets a cap |
 | Built-in container registry (local storage) | ✓ | ✓ |

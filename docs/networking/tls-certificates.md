@@ -48,6 +48,28 @@ solved through your connected [DNS provider](/docs/networking/dns-providers). Th
 stored as workspace **Certificates** and served through Goma's custom-cert path. They are
 **auto-renewed** before expiry.
 
+Issuance runs in the background; the certificate's page shows it **issuing**, then **active** or
+**failed** with the reason. Miabi writes the `_acme-challenge` TXT record, then waits until every
+authoritative nameserver of the zone serves it before asking the certificate authority to check. It
+waits up to the DNS provider's propagation time (2 minutes unless the provider needs longer, at most
+15 minutes). A record that never shows up there fails without reaching the certificate authority, so
+it does not count against its limit on failed validations.
+
+A failed certificate is tried again by itself after 10 minutes, 30 minutes, 2 hours, 6 hours, then
+once a day, until it succeeds. The certificate's page shows when the next attempt runs. A failed
+renewal of a certificate with auto-renew off waits for you instead. On the certificate's page:
+
+- **Retry** requests a failed certificate again now, with the same names, without waiting for the
+  next automatic attempt.
+- **Renew now** requests a new certificate for an active one. The current certificate keeps serving
+  until the new one arrives. Certificate authorities limit how often the same names can be issued,
+  so renew only when needed.
+
+Both need the certificate's domain to still be verified and connected to a DNS provider; they use
+the provider the domain has now. Developers and above can use them, or call
+`POST /api/v1/workspaces/{workspace}/certificates/{id}/reissue`. An attempt interrupted by a Miabi
+restart can be retried after 20 minutes.
+
 ### 3. Uploaded custom certificates
 
 If you already have a certificate (for example, from a corporate CA), upload the
