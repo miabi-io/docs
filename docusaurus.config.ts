@@ -5,7 +5,7 @@ import miabiVersions from './src/remark/miabi-versions.mjs';
 
 const config: Config = {
   title: 'Miabi',
-  tagline: 'The open-source, self-hosted PaaS for shipping apps, not infrastructure',
+  tagline: 'The open-source platform for building and operating your own cloud',
   favicon: 'img/favicon.ico',
 
   future: {

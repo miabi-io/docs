@@ -64,6 +64,28 @@ be exported. Its owner unfreezes it from the workspace, or you can lift it from 
 No other restriction can be set on a frozen workspace until then.
 :::
 
+## The system workspace
+
+**Miabi System** is the built-in workspace that holds the platform's own infrastructure: per-node
+gateways, and the external domain, DNS provider and wildcard certificate a billing console manages.
+Its members are exactly the platform admins:
+
+- Making a user a platform admin adds them as an **admin** of the system workspace, whichever way they
+  became one: Admin → Users, SSO or directory group mappings, or the first account on a new install.
+- Demoting a user, or scheduling their account for deletion, removes them. If they owned the system
+  workspace, ownership passes first to another owner, otherwise to the longest-standing platform admin.
+- **Admin** is the lowest role there. No one can be invited, given the developer or viewer role or a
+  custom role, or removed by hand; group mappings and workspace restores never add members to it.
+  Service accounts keep the role they were created with.
+- When the admin console unlock is required, changes in the system workspace need the same unlock as
+  the admin console.
+- It is never anyone's default workspace, and it has its own entry in the workspace switcher
+  rather than appearing in the list.
+
+Miabi checks the membership whenever a platform role changes, at startup and every 10 minutes, so
+an install that predates this rule converges on its own. Every change is in the audit log with the
+reason `platform-admin-sync`.
+
 ## Privileged workspaces
 
 A workspace can be marked **privileged**, which relaxes the guards that exist to protect

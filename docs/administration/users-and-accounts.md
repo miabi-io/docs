@@ -16,7 +16,7 @@ account. Everything here lives under **Platform admin → Users**.
 
 Out of the box there is no public sign-up. The platform admin is seeded at install, and every
 other account is **created by an admin** or arrives through [SSO / a directory](/docs/security/sso).
-A self-hosted PaaS with open registration is an open door to your Docker host, so an upgrade never
+A self-hosted platform with open registration is an open door to your Docker host, so an upgrade never
 opens it for you.
 
 ### Opening self-service sign-up
