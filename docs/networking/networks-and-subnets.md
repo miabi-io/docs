@@ -72,11 +72,11 @@ The gateway and every routed app/database container share one bridge network —
 this single network, it needs plenty of address space, so it is treated differently from the
 per-workspace networks above:
 
-- **A roomy, explicit CIDR on a managed install.** `install.sh` and `miabi setup` create it with
+- **A roomy, explicit CIDR on a managed install.** `install.sh` and `miabi system setup` create it with
   `10.63.0.0/16` (~65k addresses) instead of a slice of Docker's small default pool. Choose another
   range with `MIABI_SUBNET` or `--subnet` — see [Changing the subnets](#changing-the-subnets).
 - **The same subnet on every node.** A remote node that runs a gateway creates its own `miabi-proxy`
-  with the subnet in `MIABI_PROXY_SUBNET`, which `miabi setup` writes from the manifest. Unset, nodes
+  with the subnet in `MIABI_PROXY_SUBNET`, which `miabi system setup` writes from the manifest. Unset, nodes
   copy the control plane's proxy network, and without one they use `10.63.0.0/16`. Only that unset
   default yields to Docker's pool on a host where it overlaps another network; a subnet you set is never
   second-guessed. [Admin → Networks](/docs/administration/networks#configuration) shows which source
@@ -93,7 +93,7 @@ need a specific range.
 
 Miabi's own components do **not** sit on the shared gateway network. They get a second, private
 bridge — `miabi-internal` — and only the gateway is on both. This is true of every install path: a
-managed one (`install.sh`, `miabi setup`) creates it with an explicit `10.62.0.0/16`, and the
+managed one (`install.sh`, `miabi system setup`) creates it with an explicit `10.62.0.0/16`, and the
 [Compose files](https://github.com/miabi-io/miabi/tree/main/examples/compose) declare it alongside
 `miabi-proxy`.
 
@@ -134,7 +134,7 @@ curl -fsSL https://get.miabi.io | sudo \
   MIABI_INTERNAL_SUBNET=10.62.0.0/16 bash
 ```
 
-They are also flags on `miabi setup` (`--subnet`, `--internal-subnet`) and are recorded in
+They are also flags on `miabi system setup` (`--subnet`, `--internal-subnet`) and are recorded in
 `/etc/miabi/miabi.yaml`:
 
 ```yaml
@@ -173,7 +173,7 @@ Traefik's Docker provider otherwise looks for the panel's address on the proxy n
 :::
 
 :::note Installs created before `miabi-proxy`
-The shared network used to be called `miabi`. An existing install keeps that name: `miabi setup`
+The shared network used to be called `miabi`. An existing install keeps that name: `miabi system setup`
 recorded it in the manifest, and a control plane with `MIABI_PROXY_NETWORK` unset finds the network
 on the engine instead of creating a new one. On a Compose stack, keep `MIABI_PROXY_NETWORK=miabi` in
 your `.env` — the compose file names the network from it, and an unset value creates `miabi-proxy`
@@ -274,7 +274,7 @@ front of single-stack app networks.
 Docker cannot switch IPv6 on for a network that already exists; it has to be recreated. Run:
 
 ```bash
-sudo miabi setup --ipv6
+sudo miabi system setup --ipv6
 ```
 
 The plan it prints says which network will be recreated. On confirmation it detaches every container

@@ -201,7 +201,7 @@ need a GeoIP database on the gateway. **Miabi ships and downloads none** — see
 
 No restart: the gateway checks the file every 5 minutes, so countries start appearing
 within 5 minutes. To turn geo off without deleting the file, set
-`MIABI_GEOIP=off` and re-run `sudo miabi setup`.
+`MIABI_GEOIP=off` and re-run `sudo miabi system setup`.
 
 ### Updating the database
 
@@ -213,7 +213,7 @@ minutes, without a restart and without dropping a request. A corrupt or half-cop
 is ignored and the previous database stays in use; the gateway log says why.
 
 :::note Upgrading from an earlier release
-Earlier releases read the database from `/etc/miabi/country.mmdb`. `sudo miabi setup`
+Earlier releases read the database from `/etc/miabi/country.mmdb`. `sudo miabi system setup`
 (or `miabi system upgrade`) moves it into `/etc/miabi/geoip/` for you.
 :::
 
@@ -229,7 +229,7 @@ spec:
     countryHeader: true
 ```
 
-Then re-run `sudo miabi setup`, which recreates the gateway. Every request reaching an
+Then re-run `sudo miabi system setup`, which recreates the gateway. Every request reaching an
 app carries `X-Goma-Country` with the ISO 3166-1 alpha-2 code, e.g. `X-Goma-Country: DE`.
 
 - The header is **omitted** when the country is unknown: no database, a private or

@@ -28,7 +28,7 @@ sudo miabi system env set MIABI_LOG_LEVEL=debug  # writes the value and shows th
 sudo miabi system apply                          # recreates only the components that changed
 
 sudo vi /etc/miabi/miabi.yaml     # spec: { server: { env: { MIABI_LOG_LEVEL: debug, … } } }
-sudo miabi setup                  # re-converges; recreates only what actually changed
+sudo miabi system setup           # re-converges; recreates only what actually changed
 ```
 
 Use `setup` (`install` on the `docker run` path), **not** `restart`. An env var is part of a
@@ -134,8 +134,8 @@ Off by default. See [GPUs](/docs/applications/gpus) for the full workflow.
 | `MIABI_METRICS_SCRAPE_SECONDS` | `60` | Metrics sampling interval |
 | `MIABI_METRICS_RETENTION_HOURS` | `24` | Metrics history window |
 | `MIABI_PROXY_NETWORK` | *(discovered)* | Docker network shared by the gateway and app containers so the proxy can reach backends (legacy alias: `MIABI_GOMA_NETWORK`). Unset, Miabi uses the network labelled `io.miabi.role=control-plane`, else an existing `miabi` network from before the rename, else creates `miabi-proxy` |
-| `MIABI_PROXY_SUBNET` | *(unset)* | Subnet every node creates the proxy network with. `miabi setup` writes it from `spec.networking.proxy.subnet`. Unset, remote nodes copy the control plane's proxy network, else use `10.63.0.0/16`; see [the shared gateway network](/docs/networking/networks-and-subnets#the-shared-gateway-network) |
-| `MIABI_INTERNAL_NETWORK` | `miabi-internal` | The platform's [private network](/docs/networking/networks-and-subnets#the-platforms-private-network), where the control-plane database and cache live. `miabi setup` writes it from `spec.networking.internal`; on a Compose stack it is the network `compose.yaml` creates |
+| `MIABI_PROXY_SUBNET` | *(unset)* | Subnet every node creates the proxy network with. `miabi system setup` writes it from `spec.networking.proxy.subnet`. Unset, remote nodes copy the control plane's proxy network, else use `10.63.0.0/16`; see [the shared gateway network](/docs/networking/networks-and-subnets#the-shared-gateway-network) |
+| `MIABI_INTERNAL_NETWORK` | `miabi-internal` | The platform's [private network](/docs/networking/networks-and-subnets#the-platforms-private-network), where the control-plane database and cache live. `miabi system setup` writes it from `spec.networking.internal`; on a Compose stack it is the network `compose.yaml` creates |
 | `MIABI_GOMA_PROVIDER_DIR` | `/etc/goma/providers` | Directory where Miabi writes per-route Goma config files that the gateway hot-reloads |
 | `MIABI_WEB_DIR` | — | Directory of the built web UI; when set, Miabi serves it as an SPA at `/`. The official image serves the UI from the embedded binary |
 | `DOCKER_HOST` | `unix:///var/run/docker.sock` | Docker Engine endpoint |
@@ -145,7 +145,7 @@ Off by default. See [GPUs](/docs/applications/gpus) for the full workflow.
 :::note On a managed install, the manifest sets these for you
 Many of the variables on this page have a field in the [install manifest](/docs/administration/install-manifest)
 — `spec.networking.pool`, `spec.networking.hostPorts`, `spec.backup`, `spec.license` and others.
-`miabi setup` compiles those into the control plane's environment, so you configure them in one place
+`miabi system setup` compiles those into the control plane's environment, so you configure them in one place
 rather than exporting variables by hand. A field stated there also **pins** the matching console
 setting read-only, which is what keeps an infrastructure-as-code install authoritative.
 :::
@@ -330,7 +330,7 @@ tab. See [Registry](/docs/registry/administration).
 |----------|---------|-------------|
 | `MIABI_NODE_GATEWAY_IMAGE` | `jkaninda/goma-gateway:%GATEWAY_VERSION%` (v%MIABI_VERSION%) | Goma image deployed on edge-gateway nodes. The default is the gateway version this Miabi release is tested against, published with it on `versions.miabi.io` |
 | `MIABI_CONTROL_URL` | falls back to `MIABI_API_URL` | Public URL remote nodes reach the control plane at |
-| `MIABI_NETWORK_POOL_CIDR` | `10.64.0.0/12` | Address pool workspace networks are carved from. Must not overlap the shared `miabi-proxy` network (`10.63.0.0/16` by default — set with `miabi setup --subnet` or `spec.networking.proxy.subnet`), your LAN or a VPN |
+| `MIABI_NETWORK_POOL_CIDR` | `10.64.0.0/12` | Address pool workspace networks are carved from. Must not overlap the shared `miabi-proxy` network (`10.63.0.0/16` by default — set with `miabi system setup --subnet` or `spec.networking.proxy.subnet`), your LAN or a VPN |
 | `MIABI_NETWORK_SUBNET_PREFIX` | `24` | Prefix length per workspace network (a `/12` pool ⇒ 4096 networks) |
 | `MIABI_NETWORK_IPV6` | `false` | Give every Miabi-created network a dual-stack address space. Needs Docker Engine 26+ unless `MIABI_NETWORK_IPV6_ULA_PREFIX` is set; on an older engine Miabi logs why and leaves it off rather than failing every network |
 | `MIABI_NETWORK_IPV6_ULA_PREFIX` | *(unset)* | Pin each network's `/64` under this ULA prefix (`/48` or shorter, e.g. `fd42:6d69:6162::/48`), derived from its IPv4 subnet. Unset lets Docker assign one |

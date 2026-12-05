@@ -86,7 +86,7 @@ A few rules decide how they combine:
 :::note
 Restart the control plane after changing these. On a stack install, `sudo miabi system env set …`
 followed by `sudo miabi system apply` does that, but a variable the manifest's `backup` section
-already states is refused there: change the manifest and re-run `sudo miabi setup` instead.
+already states is refused there: change the manifest and re-run `sudo miabi system setup` instead.
 :::
 
 ## Which restore do you need?
