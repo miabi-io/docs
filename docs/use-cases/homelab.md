@@ -57,7 +57,7 @@ record, not your server. See [TLS certificates](/docs/networking/tls-certificate
 - **Anything 64-bit.** Miabi, the agent, the runner and the gateway are published for `amd64` and
   `arm64`, so a Raspberry Pi 4 or 5 with a 64-bit OS works as well as a mini PC. The apps you deploy
   need `arm64` images too on a Pi; most popular ones have them.
-- **2 vCPU and 2 GB** run the platform itself; give it more for the apps.
+- **1 vCPU and 1 GB** run the platform itself; give it more for the apps.
 - **More than one disk?** Register each as a [storage class](/docs/storage/storage-classes): databases
   on the SSD, media on the large HDD.
 - **A NAS?** Mount its shares into apps as [NFS or CIFS volumes](/docs/storage/volumes#volume-types--shared-storage).

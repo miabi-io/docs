@@ -62,7 +62,7 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 | Volume backup schedules | — | ✓ |
 | Platform announcements to user inboxes | — | ✓ |
 | Platform (control-plane) backup & restore | — | ✓ |
-| Workspace analytics | 7 days | ✓ extended retention + CSV export |
+| Workspace analytics | 30 days | ✓ extended retention + CSV export |
 | Private template registry (custom marketplace URL) | — | ✓ |
 | Platform image registry mirror | — | ✓ |
 | CLI + MCP server for AI agents (`miabi mcp`) | ✓ | ✓ |
@@ -77,7 +77,7 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 | Support | Community (GitHub issues) | [Enterprise support](https://miabi.io/support) — commercial support and SLAs |
 
 :::tip
-The Community edition includes the entire core platform — deploying apps, custom domains, automatic TLS, managed databases, per-database backups, monitoring, the marketplace, and the built-in container registry (local storage) — plus **unlimited nodes, storage classes and build runners** (workspace-owned and platform-shared). The only caps are three plans, one SSO provider, and seven days of workspace analytics. Audit events are recorded and pruned on schedule in every edition. Most individual developers, startups, and homelabs never need anything beyond it.
+The Community edition includes the entire core platform — deploying apps, custom domains, automatic TLS, managed databases, per-database backups, monitoring, the marketplace, and the built-in container registry (local storage) — plus **unlimited nodes, storage classes and build runners** (workspace-owned and platform-shared). The only caps are three plans, one SSO provider, and 30 days of workspace analytics. Audit events are recorded and pruned on schedule in every edition. Most individual developers, startups, and homelabs never need anything beyond it.
 :::
 
 :::note

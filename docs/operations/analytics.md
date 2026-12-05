@@ -277,7 +277,7 @@ The full dashboards — every tab, the world map, all breakdowns — are
 | | Community | Enterprise |
 |---|---|---|
 | All dashboards + world map | ✅ | ✅ |
-| Retention | up to **7 days** | configurable (30/90d+) |
+| Retention | up to **30 days** | configurable (90 days by default) |
 | CSV export + read API | — | ✅ (`analytics_export`) |
 
 In Community the range picker locks windows past the retention cap, and a custom range can't

@@ -21,7 +21,7 @@ Compose create them, or let Miabi create them itself — see [the two modes](#ho
 - Ports **80** and **443** open — Goma terminates TLS and serves ACME challenges.
 
 :::tip
-A small VPS (2 vCPU / 2 GB RAM) is enough to get started. Databases and apps you deploy will
+A small VPS (1 vCPU / 1 GB RAM) is enough to get started. Databases and apps you deploy will
 consume additional resources on top of the control plane.
 :::
 
@@ -163,8 +163,7 @@ which renames it.
 | `GOMA_VERSION` | `--gateway-image` | Goma Gateway version (default: tested with the Miabi release). |
 | `RUNNER_VERSION` | `--runner-image` | Runner version shown in the CI runner enrollment command (default: tested with the Miabi release). |
 | `MIABI_CONTROL_URL` | `--control-url` | URL remote nodes and agents dial back on. Defaults to the panel's own URL. |
-| `MIABI_REGISTRY_ENABLED` | `--registry` | Enable the [built-in registry](/docs/registry/overview). |
-| `MIABI_REGISTRY_HOST` | `--registry-host` | Its hostname (default `registry.<domain>`). Needs its own DNS record — it gets its own certificate. |
+| `MIABI_REGISTRY_HOST` | `--registry-host` | Enables the [built-in registry](/docs/registry/overview) on this hostname. Needs its own DNS record — it gets its own certificate. |
 | — | `--goma-config` | Gateway config file, relative to the manifest's directory (default `goma.yml`). |
 | `MIABI_SUBNET` | `--subnet` | CIDR for the shared app network (default `10.63.0.0/16`). |
 | `MIABI_INTERNAL_SUBNET` | `--internal-subnet` | CIDR for [the platform's private network](/docs/networking/networks-and-subnets#the-platforms-private-network) — control plane, database, cache (default `10.62.0.0/16`). |

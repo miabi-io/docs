@@ -30,8 +30,7 @@ Miabi finds that network by its role label (`io.miabi.role=platform-internal`), 
 Everything on that page can equally be set in the environment, which is what an install declared by docker-compose, a Helm chart, or any other infrastructure-as-code needs:
 
 ```bash
-MIABI_REGISTRY_ENABLED=true
-MIABI_REGISTRY_HOST=registry.example.com   # optional; defaults to registry.<external-base-domain>
+MIABI_REGISTRY_HOST=registry.example.com   # setting the host enables the registry
 MIABI_REGISTRY_STORAGE=filesystem          # filesystem | s3
 ```
 
@@ -43,8 +42,8 @@ A variable that is **absent** leaves the field to the console. An install that s
 
 The lock is per field, so mixing works: pin the hostname in the environment and manage the quota and S3 credentials from the console, or the reverse.
 
-:::note An empty variable is not the same as an unset one
-`MIABI_REGISTRY_ENABLED=false` **pins the registry off** — the console's switch is then read-only, and a registry enabled there stays down with the reason logged. Remove the variable entirely to hand the switch back to the console.
+:::note Keeping the registry off
+To keep the registry off without removing its host, set `MIABI_REGISTRY_ENABLED=false`: it **pins the registry off** — the console's switch is then read-only, and a registry enabled there stays down with the reason logged. To hand the switch back to the console, remove both variables.
 :::
 
 An invalid `MIABI_REGISTRY_HOST` (a scheme, a path, a wildcard, or a single-label name like `registry`) **refuses to boot** rather than starting with a value nothing matches. The console applies the same rule and rejects the value in the form.
@@ -191,8 +190,8 @@ Setting any of these **pins** the matching field: it becomes read-only in the co
 
 | Variable | Pins | Purpose |
 |----------|:----:|---------|
-| `MIABI_REGISTRY_ENABLED` | ✓ | Run the registry (default `false`). Setting it to `false` pins it *off*. |
-| `MIABI_REGISTRY_HOST` | ✓ | Public host; defaults to `registry.<external-base-domain>`. |
+| `MIABI_REGISTRY_HOST` | ✓ | Public host. Setting it **enables** the registry. |
+| `MIABI_REGISTRY_ENABLED` | ✓ | Set to `false` to keep the registry *off* even with a host. |
 | `MIABI_REGISTRY_STORAGE` | ✓ | `filesystem` or `s3`; `s3` requires the `registry_s3` entitlement. |
 | `MIABI_REGISTRY_STORAGE_CLASS` | ✓ | Storage class for the local volume (e.g. `hdd`). Empty = Docker's data root. |
 | `MIABI_REGISTRY_S3_ENDPOINT` / `_BUCKET` / `_REGION` / `_ACCESS_KEY` / `_SECRET_KEY` / `_FORCE_PATH_STYLE` | ✓ | S3/MinIO storage (Enterprise). Pinned individually. |
