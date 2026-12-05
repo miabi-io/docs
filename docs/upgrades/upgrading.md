@@ -59,7 +59,7 @@ docker run --rm -it \
 How you upgrade depends on who owns the containers. Miabi labels every one of them, so it always
 knows — and refuses to act on a stack it does not own.
 
-- **Installer / `docker run`** (what `get.miabi.io` builds) → `sudo miabi upgrade`, or
+- **Installer / `docker run`** (what `get.miabi.io` builds) → `sudo miabi system upgrade`, or
   `docker run … miabi/miabi:<tag> upgrade` if you installed without the CLI. Miabi replaces its own
   container, rolling back if the new one does not come up. (`update` still works, deprecated.)
   Re-running the [install command](#upgrading-with-the-install-command) upgrades the CLI too.
@@ -75,29 +75,29 @@ docker inspect miabi --format '{{index .Config.Labels "io.miabi.managed-by"}}'
 
 ## Upgrading
 
-![`sudo miabi upgrade` rolling the control plane forward in a terminal](/img/screenshots/upgrade-terminal.png)
+![`sudo miabi system upgrade` rolling the control plane forward in a terminal](/img/screenshots/upgrade-terminal.png)
 
 ```bash
-sudo miabi upgrade
+sudo miabi system upgrade
 ```
 
 :::note The first upgrade converts your manifest
 An install created before `install.miabi.io/v1` has a flat `/etc/miabi/miabi.yaml` starting
-`version: 1`. The first whole-stack `miabi upgrade` (no component named) rewrites it as the current
+`version: 1`. The first whole-stack `miabi system upgrade` (no component named) rewrites it as the current
 document and keeps the original as `miabi.yaml.bak` — even when the stack is already at the target
-version. Upgrading a single component, such as `miabi upgrade miabi-gateway`, never converts. Nothing else changes — every value is carried across and none is regenerated — but
+version. Upgrading a single component, such as `miabi system upgrade miabi-gateway`, never converts. Nothing else changes — every value is carried across and none is regenerated — but
 an older CLI cannot read the new file, so keep the copy if you may roll the CLI back.
 :::
 
-`miabi upgrade` rolls the stack to the **latest published Miabi release**, looked up when the command
+`miabi system upgrade` rolls the stack to the **latest published Miabi release**, looked up when the command
 runs. The version is not baked into the CLI: the CLI releases on its own cadence, so a build-time pin
 would freeze every install at whatever was current when that CLI was built — and an older CLI could
 never install today's Miabi. To choose a version yourself, or to upgrade with no network:
 
 ```bash
-sudo miabi upgrade --version %MIABI_VERSION%            # or v%MIABI_VERSION% — the leading v is optional
-sudo miabi upgrade miabi-gateway --version %GATEWAY_VERSION%
-sudo miabi upgrade --image registry.example.com/miabi:%MIABI_VERSION%
+sudo miabi system upgrade --version %MIABI_VERSION%     # or v%MIABI_VERSION% — the leading v is optional
+sudo miabi system upgrade miabi-gateway --version %GATEWAY_VERSION%
+sudo miabi system upgrade --image registry.example.com/miabi:%MIABI_VERSION%
 ```
 
 `--version` swaps **only the tag** on the component's current reference, so a private registry and
@@ -120,7 +120,7 @@ letting Compose own them.
 
 ### Upgrading with the install command
 
-`miabi upgrade` moves the stack, not the `miabi` CLI itself. To upgrade both, re-run the command you
+`miabi system upgrade` moves the stack, not the `miabi` CLI itself. To upgrade both, re-run the command you
 installed with:
 
 ```bash
@@ -141,9 +141,9 @@ for a fresh [install](/docs/getting-started/installation#install-options).
 :::caution
 - Pass the **same `MIABI_DOMAIN`** you installed with. `setup` writes it to the manifest, so a
   different one moves the panel to that hostname.
-- `setup` recreates changed containers directly. Unlike `miabi upgrade`, it does **not** roll back
+- `setup` recreates changed containers directly. Unlike `miabi system upgrade`, it does **not** roll back
   automatically when the new control plane fails to come up healthy — [back up first](#back-up-first), and use
-  `miabi upgrade` when you want the rollback.
+  `miabi system upgrade` when you want the rollback.
 :::
 
 ### If the new version does not come up
@@ -211,7 +211,7 @@ not a side effect of upgrading the panel.
 
 ## Upgrading a Compose install (if you set one up yourself)
 
-A Compose install is yours to drive: Compose owns those containers, so `miabi upgrade` refuses to
+A Compose install is yours to drive: Compose owns those containers, so `miabi system upgrade` refuses to
 touch them, and the one-line installer no longer manages Compose — run on a host with a Compose
 stack, it stops and tells you to upgrade it yourself.
 

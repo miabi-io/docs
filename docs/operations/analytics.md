@@ -214,7 +214,7 @@ is ignored and the previous database stays in use; the gateway log says why.
 
 :::note Upgrading from an earlier release
 Earlier releases read the database from `/etc/miabi/country.mmdb`. `sudo miabi setup`
-(or `miabi upgrade`) moves it into `/etc/miabi/geoip/` for you.
+(or `miabi system upgrade`) moves it into `/etc/miabi/geoip/` for you.
 :::
 
 ### Country header for your apps

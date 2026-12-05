@@ -126,13 +126,13 @@ environment moved (`--apply` on an edit does both at once). The error names wher
 An install created before this release has a flat file starting `version: 1`. Both shapes load, and
 `miabi setup` writes back whichever it read — it never converts a file underneath you.
 
-**A whole-stack `miabi upgrade` converts it** (not one that names a single component), keeping the
+**A whole-stack `miabi system upgrade` converts it** (not one that names a single component), keeping the
 original as `/etc/miabi/miabi.yaml.bak`. Every value is
 carried across and none is regenerated. Keep the copy: a converted file cannot be read by an older
 CLI, so rolling the CLI back means restoring it.
 
 ```bash
-sudo miabi upgrade          # converts, then rolls the stack forward
+sudo miabi system upgrade   # converts, then rolls the stack forward
 ```
 
 ## Where to go next

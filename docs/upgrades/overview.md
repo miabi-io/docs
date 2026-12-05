@@ -25,7 +25,7 @@ Once a day, Miabi reads [versions.miabi.io](https://versions.miabi.io/v1/index.j
 latest release of Miabi, the node agent, the runner and the gateway, and shows platform admins a
 dismissible notice with a link to the release notes. A release published as a security fix is shown
 as a red **Security release** notice. **The check only notifies — nothing upgrades on its own.**
-An upgrade is always something you ask for, whether by running `miabi upgrade` (stack) or
+An upgrade is always something you ask for, whether by running `miabi system upgrade` (stack) or
 bumping the image and running `docker compose pull && docker compose up -d` (Compose).
 
 The check is channel-aware: a pre-release build is offered newer pre-releases and stable releases; a

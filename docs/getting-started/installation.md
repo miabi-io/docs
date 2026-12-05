@@ -55,7 +55,7 @@ its own components, including its own container, and roll back a bad image.
 :::info Why not Compose?
 Compose owns what Compose created. A container Miabi recreated out-of-band would be silently
 reverted by the next `docker compose up -d` — so a Compose-managed Miabi could never truthfully
-update itself. Changing the owner is what makes `miabi upgrade` possible.
+update itself. Changing the owner is what makes `miabi system upgrade` possible.
 
 Compose is still fully supported if you want to drive it yourself: see
 [Manual install with Docker Compose](#manual-install-with-docker-compose). The installer simply no
@@ -131,7 +131,7 @@ API client you already knew, and the manager of the stack on this host.
 ```bash
 sudo miabi system status               # what is running, and its health
 sudo miabi system restart              # restart the stack, or one component
-sudo miabi upgrade                     # roll forward to a newer release (rolls back on failure)
+sudo miabi system upgrade              # roll forward to a newer release (rolls back on failure)
 sudo miabi system uninstall            # keeps your data; add --volumes to destroy it
 ```
 
@@ -141,7 +141,7 @@ socket — and they only work on the machine they run on.
 
 :::note Upgrading from an earlier install
 The `miabi-stack` wrapper earlier releases installed is **gone**. Replace it in any runbook or cron
-job: `miabi-stack install` → `miabi setup`, `miabi-stack update` → `miabi upgrade`, everything else
+job: `miabi-stack install` → `miabi setup`, `miabi-stack update` → `miabi system upgrade`, everything else
 → `miabi system <verb>`. Re-running the installer removes it.
 
 Your manifest also moves. Miabi reads `/etc/miabi/miabi.yaml` now; if yours is still at
@@ -251,7 +251,7 @@ is recreated. For environment variables there is no need to edit by hand:
 
 :::note Installs from before this release
 The manifest used to be a flat file starting `version: 1`. Both shapes load, and `miabi setup` writes
-back whichever it read — it never converts a file underneath you. **`miabi upgrade` does the
+back whichever it read — it never converts a file underneath you. **`miabi system upgrade` does the
 conversion**, keeping the original as `/etc/miabi/miabi.yaml.bak`. Keep that copy: a converted file
 cannot be read by an older CLI, so rolling the CLI back means restoring it.
 :::
@@ -268,7 +268,7 @@ Every tag above is a fixed version, and that is the point: `miabi setup` on two 
 should build the same stack. A floating tag (`latest`, `edge`, `main`, …) **warns**, because it
 breaks the rollout in two ways — a failed upgrade cannot roll back (there is no distinct previous
 image to return to), and drift against it cannot be detected, so the next upgrade reports "already
-at" and does nothing. Use `miabi upgrade --version %MIABI_VERSION%` instead.
+at" and does nothing. Use `miabi system upgrade --version %MIABI_VERSION%` instead.
 :::
 
 :::danger Back up this file
@@ -419,7 +419,7 @@ sudo miabi setup --domain miabi.example.com --image registry.example.com/miabi:%
 
 ```bash
 sudo miabi system status
-sudo miabi upgrade                # rolls the control plane forward, rolling back if it fails
+sudo miabi system upgrade         # rolls the control plane forward, rolling back if it fails
 sudo miabi system uninstall       # keeps your data; add --volumes to destroy it
 ```
 
@@ -436,7 +436,7 @@ docker run --rm -it \
 ```
 
 `install`, `upgrade`, `restart`, `status` and `uninstall` all run this way. They are the same
-commands as `miabi setup` / `miabi upgrade` / `miabi system …` — one implementation, two front-ends —
+commands as `miabi setup` / `miabi system …` — one implementation, two front-ends —
 so neither path can drift from the other. Two differences: the image's `install` takes no
 `--version` (the image tag *is* the version), and its local database dumps are `db-backup`,
 `db-backups` and `db-restore` rather than `system backup …`:

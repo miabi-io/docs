@@ -156,7 +156,7 @@ before the change keeps its old subnet until its proxy network is recreated;
 [Admin → Networks](/docs/administration/networks#node-network-check) lists such nodes.
 
 :::note Upgrading an existing install
-The split happens on your next `miabi upgrade`. The private network is created, every component is
+The split happens on your next `miabi system upgrade`. The private network is created, every component is
 attached to it **while still running**, and only then are the containers recreated on their final
 networks — so there is no window where Miabi cannot reach its database. Expect the same brief
 restart any upgrade involves.
