@@ -78,7 +78,7 @@ The [built-in container registry](/docs/registry/overview)'s **user/workspace au
 enforced by Goma's `forwardAuth` middleware: Goma forwards each request to Miabi to validate the
 Docker credentials (username = workspace name, password = API key) and scope the repository path to
 that workspace. Goma also holds the credential the registry itself requires. Traefik is not wired for that
-callback, so on a Traefik stack keep the built-in registry **off** (`MIABI_REGISTRY_ENABLED=false`,
+callback, so on a Traefik stack keep the built-in registry **off** (leave `MIABI_REGISTRY_HOST` unset,
 the default) and use an external registry (Docker Hub, GHCR, …) instead.
 
 ### Workspace Analytics requires Goma

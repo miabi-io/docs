@@ -21,7 +21,7 @@ though both run on the same Docker engine. Only the gateway listens on the publi
 ## Setting it up
 
 1. **[Install Miabi](/docs/getting-started/installation)** on a Linux host with ports 80 and 443 open
-   and a domain pointing at it. A 2 vCPU / 2 GB server runs the platform itself; size up for the apps
+   and a domain pointing at it. A 1 vCPU / 1 GB server runs the platform itself; size up for the apps
    and databases you plan to host. It does not need to be a fresh server: Miabi runs beside the
    containers already there, and can [import them](/docs/nodes/docker-import).
 2. **Register a [build runner](/docs/cicd/runners)** on the same host. Every build from Git runs on a

@@ -299,8 +299,8 @@ console, so an install that sets none of them is configured entirely from the UI
 by docker-compose or a Helm chart keeps its values authoritative.
 
 The lock is per field, so pinning the hostname while managing storage from the console is fine.
-`MIABI_REGISTRY_ENABLED=false` pins the registry **off**; remove the variable to hand the switch
-back to the console. An invalid host refuses to boot.
+Setting `MIABI_REGISTRY_HOST` turns the registry **on** and pins the switch; leave it unset to hand
+the switch to the console. An invalid host refuses to boot.
 
 The `s3` driver requires the `registry_s3` entitlement, checked where the driver is selected **and**
 where it is used — at startup and before each garbage collection. Without a license, or with `s3`
@@ -309,8 +309,8 @@ tab. See [Registry](/docs/registry/administration).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MIABI_REGISTRY_ENABLED` | `false` | Run the built-in OCI registry. Pins the switch when set — `false` pins it *off*; unset leaves it to the console |
-| `MIABI_REGISTRY_HOST` | — | Registry hostname; pins the field when set. Unset ⇒ the console's value, else `registry.<domain>` under the default cluster's external domain; with neither, image distribution fails. Must be a bare DNS hostname with an optional port (no scheme, no path, not a single label) |
+| `MIABI_REGISTRY_ENABLED` | — | Only `false` is useful: it keeps the registry *off* even when `MIABI_REGISTRY_HOST` is set |
+| `MIABI_REGISTRY_HOST` | — | Registry hostname; setting it **enables** the registry and pins the field. Unset ⇒ the console's value, else `registry.<domain>` under the default cluster's external domain; with neither, image distribution fails. Must be a bare DNS hostname with an optional port (no scheme, no path, not a single label) |
 | `MIABI_REGISTRY_HTTPS_REDIRECT` | `true` | Redirect plaintext registry requests to HTTPS. Set `false` **only** when a TLS terminator (Cloudflare, nginx, a load balancer) sits in front of the gateway and the gateway's `proxy.trustedProxies` is not configured — otherwise the redirect loops and every push and pull fails. Configuring trusted proxies on the gateway is the better fix; see [Running behind a proxy](https://goma.jkaninda.dev/usermanual/running-behind-a-proxy.html) |
 | `MIABI_REGISTRY_STORAGE` | `filesystem` | `filesystem` or `s3`; pins the driver when set. `s3` is an Enterprise feature, verified when selected and at startup |
 | `MIABI_REGISTRY_STORAGE_CLASS` | — | Storage class the `filesystem` driver's volume lives on (a class on the control-plane node, or a shared one); pins the field when set. Unset ⇒ the console's value, else Docker's data root |
