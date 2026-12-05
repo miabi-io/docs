@@ -70,7 +70,7 @@ curl -fsSL https://get.miabi.io | sudo MIABI_DOMAIN=miabi.example.com \
 ```
 
 It installs Docker if missing, installs the `miabi` CLI to `/usr/local/bin`, then runs
-`miabi setup` — which creates the two networks, the volumes and the four containers, writes
+`miabi system setup` — which creates the two networks, the volumes and the four containers, writes
 `/etc/miabi/miabi.yaml`, and prints the admin password.
 
 That one address becomes both your admin login *and* your Let's Encrypt contact — see [One email is
@@ -88,7 +88,7 @@ curl -fsSL https://get.miabi.io | MIABI_DOMAIN=miabi.example.com bash -s -- --no
 
 A rootless Docker daemon is not supported, with or without `--non-root`: the control plane gives the
 containers it starts the host's `/var/run/docker.sock`, which a rootless daemon does not serve. The
-installer and `miabi setup` stop with a message when they detect one.
+installer and `miabi system setup` stop with a message when they detect one.
 
 ### Automated installs
 
@@ -141,7 +141,7 @@ socket — and they only work on the machine they run on.
 
 :::note Upgrading from an earlier install
 The `miabi-stack` wrapper earlier releases installed is **gone**. Replace it in any runbook or cron
-job: `miabi-stack install` → `miabi setup`, `miabi-stack update` → `miabi system upgrade`, everything else
+job: `miabi-stack install` → `miabi system setup`, `miabi-stack update` → `miabi system upgrade`, everything else
 → `miabi system <verb>`. Re-running the installer removes it.
 
 Your manifest also moves. Miabi reads `/etc/miabi/miabi.yaml` now; if yours is still at
@@ -156,9 +156,9 @@ which renames it.
 | `MIABI_DOMAIN` | `--domain` | Panel hostname. Required. |
 | `MIABI_ACME_EMAIL` | `--acme-email` | Let's Encrypt contact. |
 | `MIABI_ADMIN_EMAIL` | `--admin-email` | First admin's login. |
-| `MIABI_ADMIN_PASSWORD` | — | First admin's password, 12 characters to 72 bytes (default: generated). Read from the environment by `miabi setup`, never a flag. |
+| `MIABI_ADMIN_PASSWORD` | — | First admin's password, 12 characters to 72 bytes (default: generated). Read from the environment by `miabi system setup`, never a flag. |
 | `MIABI_ADMIN_PASSWORD_FILE` | — | Installer only: read `MIABI_ADMIN_PASSWORD` from this file. |
-| `MIABI_NETWORK_IPV6` | `--ipv6` | Dual-stack IPv6 for the shared app network and every workspace network. Docker 26 or later allocates the IPv6 subnets. On an existing install, `miabi setup --ipv6` recreates the app network; see [Turning IPv6 on for an existing install](/docs/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install). |
+| `MIABI_NETWORK_IPV6` | `--ipv6` | Dual-stack IPv6 for the shared app network and every workspace network. Docker 26 or later allocates the IPv6 subnets. On an existing install, `miabi system setup --ipv6` recreates the app network; see [Turning IPv6 on for an existing install](/docs/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install). |
 | `MIABI_NON_ROOT` | — | Installer only: same as `--non-root`. |
 | `GOMA_VERSION` | `--gateway-image` | Goma Gateway version (default: tested with the Miabi release). |
 | `RUNNER_VERSION` | `--runner-image` | Runner version shown in the CI runner enrollment command (default: tested with the Miabi release). |
@@ -169,13 +169,13 @@ which renames it.
 | `MIABI_INTERNAL_SUBNET` | `--internal-subnet` | CIDR for [the platform's private network](/docs/networking/networks-and-subnets#the-platforms-private-network) — control plane, database, cache (default `10.62.0.0/16`). |
 | `MIABI_NO_HOST_PROC` | `--no-host-proc` | Do **not** bind the host's `/proc`. See below. |
 | `MIABI_ETC` | — | Installer only: the directory the manifest is written to (default `/etc/miabi`, or `~/.miabi` with `--non-root`). |
-| `MIABI_CONFIG_FILE` | `--file` | Where `miabi setup` reads the manifest (default `/etc/miabi/miabi.yaml`). The install script ignores it and always uses `$MIABI_ETC/miabi.yaml`. |
+| `MIABI_CONFIG_FILE` | `--file` | Where `miabi system setup` reads the manifest (default `/etc/miabi/miabi.yaml`). The install script ignores it and always uses `$MIABI_ETC/miabi.yaml`. |
 | `MIABI_BIN_DIR` | — | Installer only: where the `miabi` CLI is installed (default `/usr/local/bin`, or `~/.local/bin` with `--non-root`). |
 | `MIABI_SKIP_DOCKER_INSTALL` | — | Installer only: `1` never installs Docker; the preflight fails if it is missing. |
 | `MIABI_FORCE_STACK` | — | Install even though a Compose stack is present. See the caution above. |
 | `MIABI_CLI_VERSION` | — | Which `miabi` CLI release to install (default: the newest stable). |
 | `MIABI_CLI_BASE_URL` | — | Fetch the CLI from a mirror instead of the GitHub release — an internal artifact store for an air-gapped install. Must serve the same archive and `checksums.txt` names. |
-| `MIABI_RELEASE_API` | — | A mirror for the latest-version lookup `miabi setup`/`upgrade` make when neither `--version` nor `--image` is given (by default [versions.miabi.io](https://versions.miabi.io)). It must serve GitHub's releases JSON; or pass `--version` to skip the lookup. |
+| `MIABI_RELEASE_API` | — | A mirror for the latest-version lookup `miabi system setup`/`upgrade` make when neither `--version` nor `--image` is given (by default [versions.miabi.io](https://versions.miabi.io)). It must serve GitHub's releases JSON; or pass `--version` to skip the lookup. |
 
 :::tip One email is enough
 `acme_email` (the Let's Encrypt contact) and `admin_email` (the platform admin's login) **fall back
@@ -244,13 +244,13 @@ derived state. `configSha` records the digest of the default gateway config Miab
 is what keeps a `goma.yml` you have customised from being overwritten; editing it by hand is how that
 protection is lost.
 
-Edit it and re-run `sudo miabi setup` — the converge is idempotent, so only what actually changed
+Edit it and re-run `sudo miabi system setup` — the converge is idempotent, so only what actually changed
 is recreated. For environment variables there is no need to edit by hand:
 `sudo miabi system env set MIABI_SMTP_HOST=smtp.example.com` writes the value and shows what changes;
 `sudo miabi system apply` then recreates only the components that changed.
 
 :::note Installs from before this release
-The manifest used to be a flat file starting `version: 1`. Both shapes load, and `miabi setup` writes
+The manifest used to be a flat file starting `version: 1`. Both shapes load, and `miabi system setup` writes
 back whichever it read — it never converts a file underneath you. **`miabi system upgrade` does the
 conversion**, keeping the original as `/etc/miabi/miabi.yaml.bak`. Keep that copy: a converted file
 cannot be read by an older CLI, so rolling the CLI back means restoring it.
@@ -264,7 +264,7 @@ read**, but it is detected: point a command at a host that still has one and it 
 :::
 
 :::caution Pin your images
-Every tag above is a fixed version, and that is the point: `miabi setup` on two hosts a month apart
+Every tag above is a fixed version, and that is the point: `miabi system setup` on two hosts a month apart
 should build the same stack. A floating tag (`latest`, `edge`, `main`, …) **warns**, because it
 breaks the rollout in two ways — a failed upgrade cannot roll back (there is no distinct previous
 image to return to), and drift against it cannot be detected, so the next upgrade reports "already
@@ -373,7 +373,7 @@ Grab the binary for your platform from the
 on macOS), then:
 
 ```bash
-sudo miabi setup --domain miabi.example.com --admin-email you@example.com
+sudo miabi system setup --domain miabi.example.com --admin-email you@example.com
 ```
 
 That's the whole install. It creates the two networks, the volumes, PostgreSQL, Redis, the gateway
@@ -412,7 +412,7 @@ To pin a release, pass `--version %MIABI_VERSION%`. To install something else, i
 registry, pass the image verbatim:
 
 ```bash
-sudo miabi setup --domain miabi.example.com --image registry.example.com/miabi:%MIABI_VERSION%
+sudo miabi system setup --domain miabi.example.com --image registry.example.com/miabi:%MIABI_VERSION%
 ```
 
 ### Everything else is the same binary
@@ -436,7 +436,7 @@ docker run --rm -it \
 ```
 
 `install`, `upgrade`, `restart`, `status` and `uninstall` all run this way. They are the same
-commands as `miabi setup` / `miabi system …` — one implementation, two front-ends —
+commands as `miabi system …` — one implementation, two front-ends —
 so neither path can drift from the other. Two differences: the image's `install` takes no
 `--version` (the image tag *is* the version), and its local database dumps are `db-backup`,
 `db-backups` and `db-restore` rather than `system backup …`:

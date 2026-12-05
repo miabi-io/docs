@@ -10,7 +10,7 @@ A managed install keeps its desired state in `/etc/miabi/miabi.yaml`, mode `0600
 file on the host rather than a database table, because PostgreSQL is *itself* part of the stack — the
 installer cannot read the database to learn how to start the database.
 
-`miabi setup` converges the stack to whatever this file says, and is safe to re-run.
+`miabi system setup` converges the stack to whatever this file says, and is safe to re-run.
 
 ## Document shape
 
@@ -101,7 +101,7 @@ Two fields are derived state, not settings:
 
 ## Changing it
 
-Edit the file and re-run `sudo miabi setup`. For environment variables, don't edit by hand:
+Edit the file and re-run `sudo miabi system setup`. For environment variables, don't edit by hand:
 
 ```bash
 sudo miabi system env ls
@@ -124,7 +124,7 @@ environment moved (`--apply` on an edit does both at once). The error names wher
 ## Converting an older manifest
 
 An install created before this release has a flat file starting `version: 1`. Both shapes load, and
-`miabi setup` writes back whichever it read — it never converts a file underneath you.
+`miabi system setup` writes back whichever it read — it never converts a file underneath you.
 
 **A whole-stack `miabi system upgrade` converts it** (not one that names a single component), keeping the
 original as `/etc/miabi/miabi.yaml.bak`. Every value is

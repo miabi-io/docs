@@ -69,7 +69,7 @@ If you are not sure which you have, ask:
 
 ```bash
 docker inspect miabi --format '{{index .Config.Labels "io.miabi.managed-by"}}'
-# miabi   → installed by `miabi setup`
+# miabi   → installed by `miabi system setup`
 # compose → Compose install
 ```
 
@@ -131,7 +131,7 @@ curl -fsSL https://get.miabi.io | sudo MIABI_DOMAIN=miabi.example.com \
 On a host that is already installed, it:
 
 1. installs the newest stable `miabi` CLI over the old one;
-2. runs `miabi setup` against your existing `/etc/miabi/miabi.yaml`, moving Miabi, the gateway and
+2. runs `miabi system setup` against your existing `/etc/miabi/miabi.yaml`, moving Miabi, the gateway and
    the runner image to the newest stable release and the versions it was tested with.
 
 Your secrets and data are kept — `setup` converges an existing install rather than reinstalling it.
@@ -180,7 +180,7 @@ sudo miabi system restart miabi-gateway  # or `miabi system restart` for the who
 ```
 
 The config is validated before anything is stopped, so a broken edit cannot take the gateway down.
-A restart cannot apply a *manifest* change — that needs `miabi setup`, which recreates — and it
+A restart cannot apply a *manifest* change — that needs `miabi system setup`, which recreates — and it
 says so rather than leaving the edit looking ignored.
 
 ### Changing anything else
@@ -189,7 +189,7 @@ Everything else — the gateway version, the registry, `TZ`, the log level — l
 `/etc/miabi/miabi.yaml`. Edit it and re-run:
 
 ```bash
-sudo miabi setup
+sudo miabi system setup
 ```
 
 Environment variables need no hand-editing at all:
@@ -286,7 +286,7 @@ registry route as an escape hatch. It is the lesser fix: it stops the loop witho
 the real client IP, which request logging, rate limiting and IP allowlists all depend on.
 
 :::note Not affected
-An install where the gateway itself terminates TLS — the default Compose and `miabi setup`
+An install where the gateway itself terminates TLS — the default Compose and `miabi system setup`
 topologies — needs no change. The connection really is HTTPS, so no forwarded header is consulted.
 :::
 

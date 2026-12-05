@@ -402,7 +402,7 @@ installs and operates a Miabi host — see
 
 | Command | What it does |
 |---|---|
-| `miabi setup [-d, --domain <host>] [--version <x.y.z>] [--image <ref>] [--yes]` | Install the stack on this host, or converge an existing install. Idempotent. A fresh install defaults to the latest published release. |
+| `miabi system setup [-d, --domain <host>] [--version <x.y.z>] [--image <ref>] [--yes]` | Install the stack on this host, or converge an existing install. Idempotent. A fresh install defaults to the latest published release. |
 | `miabi system upgrade [component] [--version <x.y.z>] [--image <ref>] [--yes]` | Roll the stack forward, rolling back automatically if the new image never becomes healthy. `--version` swaps only the tag (keeping a private registry); `--image` replaces the whole reference. Also available as `miabi upgrade`. |
 | `miabi system status` | What is running, its health, and any drift from the manifest. |
 | `miabi system apply [--yes]` | Bring the running stack in line with the manifest: lists the components whose spec changed, then recreates only those. Nothing changed means nothing restarts. |
@@ -424,8 +424,7 @@ sudo miabi system env set GOMA_LOG_LEVEL=debug --gateway
 sudo miabi system apply
 ```
 
-`system env` is also reachable as `miabi setup env …` — the same command under the verb an operator
-reaches for when configuring an install. Settings the manifest models with their own field (the
+Settings the manifest models with their own field (the
 registry's enablement, host, storage driver and platform token, the networks, the backup destination)
 are **refused** there, and the error names where the value actually lives. Other registry settings,
 such as `MIABI_REGISTRY_STORAGE_CLASS` or the S3 variables, are ordinary env entries.

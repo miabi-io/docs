@@ -29,7 +29,7 @@ Read-only: the values come from the environment or the
 
 The proxy subnet badge says which source won:
 
-- **configured**: `MIABI_PROXY_SUBNET`, which `miabi setup` fills from `spec.networking.proxy.subnet`.
+- **configured**: `MIABI_PROXY_SUBNET`, which `miabi system setup` fills from `spec.networking.proxy.subnet`.
 - **copied from the control plane**: the variable is unset, so remote nodes copy the subnet of the
   control plane's own proxy network. This covers installs whose manifest predates the setting.
 - **default**: neither exists, so nodes use `10.63.0.0/16`. A node where that range overlaps another

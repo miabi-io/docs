@@ -22,7 +22,7 @@ sudo ss -ltnp '( sport = :80 or sport = :443 )'
 ```
 
 The first command lists containers that publish the ports; the second also catches a proxy
-installed on the host itself. You don't have to get this right up front: `miabi setup` checks both
+installed on the host itself. You don't have to get this right up front: `miabi system setup` checks both
 ports before it creates anything, and stops with the name of whatever holds them.
 
 ## 2. Stop the old proxy
