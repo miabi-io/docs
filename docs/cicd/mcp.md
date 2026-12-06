@@ -220,8 +220,24 @@ one.
 **Deploy tools aren't offered.** Either the server was started without `--allow-write`, or the token's
 role can't deploy. Both are working as intended.
 
+## Agent skills
+
+MCP gives the agent live access; [**miabi-skills**](https://github.com/miabi-io/miabi-skills) gives it the
+knowledge to use it well. It is a set of agent skills for writing `miabi.io/v1` manifests, deploying,
+handling secrets and databases, setting up GitOps and CI, troubleshooting, and migrating from Docker
+Compose, Kubernetes, Traefik, Caddy and nginx. In Claude Code:
+
+```text
+/plugin marketplace add miabi-io/miabi-skills
+/plugin install miabi-skills@miabi
+```
+
+For Cursor, Codex and other agents, copy the `SKILL.md` files you need into the agent's rules directory;
+each one stands alone.
+
 ## See also
 
 - **[CLI](/docs/cicd/cli)** — the same connection config, and everything MCP exposes plus a great deal more
 - **[API Tokens](/docs/security/api-tokens)** — creating and revoking the token the agent inherits
 - **[Audit Log](/docs/operations/audit-log)** — what the agent did, and when
+- **[miabi-skills](https://github.com/miabi-io/miabi-skills)** — agent skills for operating and migrating to Miabi
