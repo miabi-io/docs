@@ -74,6 +74,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Domains, Networking & TLS',
       items: [
+        'networking/networks-and-subnets',
         'networking/domains',
         'networking/dns-providers',
         'networking/tls-certificates',
@@ -81,7 +82,6 @@ const sidebars: SidebarsConfig = {
         'networking/reverse-proxy-and-traefik',
         'networking/port-forwarding',
         'networking/workspace-networks',
-        'networking/networks-and-subnets',
       ],
     },
     {
