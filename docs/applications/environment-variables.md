@@ -50,6 +50,10 @@ Set it as a plain variable:
 |---|---|
 | `API_URL` | `http://api:8080` |
 
+Or reference it, so it is filled in at each deploy: `${{ applications.api.url }}` gives
+`http://api:8080`, and `host`, `alias`, `port` and `scheme` give the parts, e.g.
+`${{ applications.temporal.host }}:7233`.
+
 In a [manifest](/docs/cicd/manifest-reference#addressing-another-application) you can have Miabi
 build that address for you, so the port follows the app it belongs to:
 
