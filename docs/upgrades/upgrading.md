@@ -120,30 +120,36 @@ letting Compose own them.
 
 ### Upgrading with the install command
 
-`miabi system upgrade` moves the stack, not the `miabi` CLI itself. To upgrade both, re-run the command you
-installed with:
+`miabi system upgrade` moves the stack, not the `miabi` CLI itself. To upgrade both in one step:
 
 ```bash
-curl -fsSL https://get.miabi.io | sudo MIABI_DOMAIN=miabi.example.com \
-  MIABI_ADMIN_EMAIL=you@example.com bash
+curl -fsSL https://get.miabi.io | sudo bash -s -- --upgrade
 ```
 
-On a host that is already installed, it:
+It installs the newest stable `miabi` CLI over the old one, then runs `miabi system upgrade` against
+your existing `/etc/miabi/miabi.yaml`, with the same health check and automatic rollback. It needs
+no domain or email: everything is read from the manifest. Pin the release with
+`--version %MIABI_VERSION%`, and add `--yes` in automation. A failed upgrade exits with code `6`
+(see [exit codes](/docs/getting-started/installation#exit-codes-and-result-line)).
 
-1. installs the newest stable `miabi` CLI over the old one;
-2. runs `miabi system setup` against your existing `/etc/miabi/miabi.yaml`, moving Miabi, the gateway and
-   the runner image to the newest stable release and the versions it was tested with.
+The same command can change the control plane's configuration as it upgrades, with the flags the
+installer takes:
 
-Your secrets and data are kept — `setup` converges an existing install rather than reinstalling it.
-Pin any component with `MIABI_VERSION`, `GOMA_VERSION`, `RUNNER_VERSION` or `MIABI_CLI_VERSION`, as
-for a fresh [install](/docs/getting-started/installation#install-options).
+```bash
+curl -fsSL https://get.miabi.io | sudo bash -s -- --upgrade \
+  --env MIABI_PLAN_ENFORCEMENT=true --license-file /root/miabi.license
+```
 
-:::caution
-- Pass the **same `MIABI_DOMAIN`** you installed with. `setup` writes it to the manifest, so a
-  different one moves the panel to that hostname.
-- `setup` recreates changed containers directly. Unlike `miabi system upgrade`, it does **not** roll back
-  automatically when the new control plane fails to come up healthy — [back up first](#back-up-first), and use
-  `miabi system upgrade` when you want the rollback.
+`sudo miabi system upgrade` takes `--env`, `--env-file`, `--gateway-env`, `--allow-env` and
+`--license-file` too. They apply to a whole-stack upgrade only, not to one named component. When the
+stack is already at the target version, the upgrade asks before applying the environment changes
+(or applies them with `--yes`).
+
+:::note Re-running the plain install command
+Running the original install command again (without `--upgrade`) still works: it runs
+`miabi system setup` against your manifest. Pass the **same domain** you installed with, since
+`setup` writes it to the manifest. Unlike `--upgrade`, `setup` does **not** roll back when the new
+control plane fails to come up healthy, so prefer `--upgrade`.
 :::
 
 ### If the new version does not come up

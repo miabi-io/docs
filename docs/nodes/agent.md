@@ -75,43 +75,61 @@ binary — see [Binary](#binary)). The two required values are:
 | `MIABI_CONTROL_URL` | Your control plane's base URL, e.g. `https://miabi.example.com` |
 | `MIABI_NODE_TOKEN` | The node's join token (`mbn_…`), shown once when you added the node |
 
-After you create the node in the console, Miabi shows the exact command for that node in two forms —
-**Docker** (a `docker run`) and **Script** (the [install script](#install-script), which also installs
-Docker when it is missing). Copy one and run it on the host. The Docker form looks like this:
+After you create the node in the console, Miabi shows the exact command for that node. Copy it and
+run it on the host:
 
 ```bash
-docker run -d --name miabi-agent --restart unless-stopped \
-  -v /var/run/docker.sock:/var/run/docker.sock \
-  -e MIABI_CONTROL_URL=https://miabi.example.com \
-  -e MIABI_NODE_TOKEN=mbn_xxxxxxxx \
-  miabi/agent:latest
+curl -fsSL https://get.miabi.io/agent | sudo bash -s -- \
+  --control-url https://miabi.example.com --token mbn_xxxxxxxx
 ```
 
 ### Install script
 
-The install script does the same thing with a preflight check and status verification. It installs
-**Docker Engine** when the host has none (run it as root; the same way the
-[Miabi installer](/docs/getting-started/installation) does), then starts the agent and confirms it
+The install script installs **Docker Engine** when the host has none (the same way the
+[Miabi installer](/docs/getting-started/installation) does), starts the agent, and confirms it
 stayed up. It installs the agent's newest stable release, read from
-[versions.miabi.io](https://versions.miabi.io):
+[versions.miabi.io](https://versions.miabi.io).
+
+| Flag | Variable | Description |
+|------|----------|-------------|
+| `--control-url` | `MIABI_CONTROL_URL` | Control plane base URL. |
+| `--token` | `MIABI_NODE_TOKEN` | The node's join token. |
+| `--token-file` | — | Read the token from a file instead, so it stays out of shell history. |
+| `--version` | `AGENT_VERSION` | Pin a release, e.g. `v%AGENT_VERSION%`. |
+| `--image` | `MIABI_AGENT_IMAGE` | A full image reference, for a mirror or private registry. Skips the version lookup. |
+| `--name` | `MIABI_AGENT_NAME` | Container name (default `miabi-agent`). |
+| `--ca-cert` | `MIABI_CA_CERT_FILE` | CA that signed the control plane's certificate. See [Private certificate authorities](#private-certificate-authorities). |
+| `--insecure` | `MIABI_AGENT_INSECURE_SKIP_VERIFY` | Skip TLS verification. Last resort. |
+| `--upgrade` | — | Replace the running agent. See [Upgrading an agent](#upgrading-an-agent). |
+| — | `MIABI_SKIP_DOCKER_INSTALL` | `1` never touches the host's packages; Docker must already be there. |
+
+The token is passed to the container through a private env file, never on the `docker run` command
+line, where any user on the host could read it in the process list. Run with no values on an
+interactive shell and the script prompts for them.
+
+The script replaces an existing agent safely: it pulls the new image first, keeps the old container
+(renamed `miabi-agent-old`) until the new one has stayed up, and starts the old one again if it does
+not.
+
+### Other install methods
+
+The script is a wrapper around one container. To run that container yourself, for example from your
+own configuration management:
 
 ```bash
-curl -fsSL https://get.miabi.io/agent | \
-  MIABI_CONTROL_URL=https://miabi.example.com MIABI_NODE_TOKEN=mbn_xxxxxxxx bash
+docker run -d --name miabi-agent --restart unless-stopped \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  --label io.miabi.part-of=miabi --label io.miabi.role=agent \
+  --label io.miabi.managed-by=external --label io.miabi.protected=true \
+  -e MIABI_CONTROL_URL=https://miabi.example.com \
+  -e MIABI_NODE_TOKEN=mbn_xxxxxxxx \
+  miabi/agent:%AGENT_VERSION%
 ```
 
-You can also pass the values as flags (`--control-url`, `--token`), pin a release with
-`AGENT_VERSION=v%AGENT_VERSION%` or the whole image with `--image` / `MIABI_AGENT_IMAGE` (either skips the
-lookup), rename the container with `--name` / `MIABI_AGENT_NAME`, or skip TLS verification with
-`--insecure`. Set `MIABI_SKIP_DOCKER_INSTALL=1` on a host whose packages are managed elsewhere: the
-script then requires Docker to be present instead of installing it. Run with no values on an
-interactive shell and it prompts for them.
-
-:::note
-The install script has no option for a private certificate authority. If your control plane uses one,
-start the agent with `docker run` and `MIABI_CA_CERT` instead — see
-[Private certificate authorities](#private-certificate-authorities).
-:::
+The labels keep the agent out of the [Docker import](/docs/nodes/docker-import) list and stop Miabi
+from offering to stop or remove it. With Docker Compose, put the same settings in a service and upgrade
+it with `docker compose pull && docker compose up -d`. To run the agent as a host process instead, use
+the [binary](#binary).
 
 ### Binary
 
@@ -190,8 +208,17 @@ resort for someone who cannot get their CA onto the node.
 
 `MIABI_CA_CERT` accepts three forms, and the agent works out which:
 
-**A file path** — usually the best option. The node already trusts the CA; mount the file it already
-has, and it stays correct when the CA is rotated on the hosts:
+**A file path** — usually the best option. With the install script, pass `--ca-cert` the file the
+node already trusts:
+
+```bash
+curl -fsSL https://get.miabi.io/agent | sudo bash -s -- \
+  --control-url https://miabi.example.com --token mbn_xxxxxxxx \
+  --ca-cert /etc/pki/ca-trust/source/anchors/my-ca.crt
+```
+
+The script copies it to `/etc/miabi/agent/ca.crt`, mounts it read-only and sets `MIABI_CA_CERT`. With
+plain Docker, mount the file yourself so it stays correct when the CA is rotated on the hosts:
 
 ```bash
 docker run -d --name miabi-agent --restart unless-stopped \
@@ -263,14 +290,19 @@ by channel, so a candidate cannot reach your nodes even if it is published to th
 
 ### Upgrading an agent
 
-On the node's page, **Upgrade** beside the agent version produces a command to run on that host. It
-reads the running agent's token back out of its own container, so you do not need to regenerate one,
-and it pulls the new image **before** removing the old container — a pull that failed after the agent
-was gone would leave you without a way back into the node.
+On the node's page, **Upgrade** beside the agent version shows the command to run on that host:
 
-If you installed the agent with Docker Compose, prefer your own `docker compose pull && docker
-compose up -d`: it preserves the environment you configured, which a hand-written `docker run` does
-not.
+```bash
+curl -fsSL https://get.miabi.io/agent | sudo bash -s -- --upgrade --version v%AGENT_VERSION%
+```
+
+It needs no new token: the script reads the control-plane URL, token, CA and TLS setting back from
+the running agent (a flag you pass overrides one). It pulls the new image **before** touching the
+old container, so a failed pull changes nothing, and if the new agent does not stay up it starts the
+old one again and exits with code `6`. Leave out `--version` for the newest stable release.
+
+If you run the agent with Docker Compose, upgrade it with `docker compose pull && docker compose up
+-d`, which keeps the environment you configured.
 
 ## Related
 

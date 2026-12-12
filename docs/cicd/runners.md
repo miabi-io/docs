@@ -34,7 +34,43 @@ Any machine with Docker can be a runner — the control-plane host itself on a s
 
 1. In the console, open **GitOps & CI/CD → Runners → Add runner**. Give it a name, optional [labels](#labels-and-targeting), and a concurrency (how many jobs it may run at once).
 2. Miabi returns a **one-time registration token**, shown once and stored only as a hash — the same handling as a node [join token](/docs/nodes/adding-a-node). Copy it before you leave the page; you can regenerate it later, which invalidates the old one.
-3. On the build machine, run the `miabi-runner` container (or binary) with the token and your control-plane URL. Like the [node agent](/docs/nodes/agent), it dials **outbound** to the runner gateway — the machine needs no inbound ports open — authenticates, and appears **online** in the console.
+3. On the build machine, run the command Miabi shows. Like the [node agent](/docs/nodes/agent), the runner dials **outbound** to the runner gateway — the machine needs no inbound ports open — authenticates, and appears **online** in the console.
+
+```bash
+curl -fsSL https://get.miabi.io/runner | sudo bash -s -- \
+  --control-url https://miabi.example.com --token mbr_xxxxxxxx
+```
+
+The script installs Docker when the machine has none, creates the builds directory
+(`/srv/miabi/builds`), starts the runner container and checks that it stays up. It installs the
+runner's newest stable release from [versions.miabi.io](https://versions.miabi.io).
+
+| Flag | Variable | Description |
+|------|----------|-------------|
+| `--control-url` | `MIABI_CONTROL_URL` | Control plane base URL. |
+| `--token` | `MIABI_RUNNER_TOKEN` | The runner's registration token. |
+| `--token-file` | `MIABI_RUNNER_TOKEN_FILE` | Read the token from a file, so it stays out of shell history. |
+| `--version` | `RUNNER_VERSION` | Pin a release, e.g. `v0.2.0`. |
+| `--image` | `MIABI_RUNNER_IMAGE` | A full image reference, for a mirror or private registry. |
+| `--name` | `MIABI_RUNNER_NAME` | Container name (default `miabi-runner`). |
+| `--builds-dir` | `MIABI_RUNNER_BUILDS_DIR` | Host directory for build workspaces (default `/srv/miabi/builds`). |
+| `--insecure` | `MIABI_RUNNER_INSECURE_SKIP_VERIFY` | Skip TLS verification of the control plane. Development only. |
+| `--upgrade` | — | Replace the running runner. See [Upgrading a runner](#upgrading-a-runner). |
+
+### Upgrading a runner
+
+```bash
+curl -fsSL https://get.miabi.io/runner | sudo bash -s -- --upgrade
+```
+
+The script reads the control-plane URL, token and builds directory back from the running runner, so
+it needs no new token. It pulls the new image first, keeps the old container until the new one has
+stayed up, and starts the old one again (exit code `6`) if it does not. Add `--version` to pick a
+release.
+
+### Other install methods
+
+To run the runner container yourself, for example from your own configuration management:
 
 ```bash
 docker run -d --name miabi-runner --restart unless-stopped \
@@ -43,8 +79,10 @@ docker run -d --name miabi-runner --restart unless-stopped \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /srv/miabi/builds:/srv/miabi/builds \
   -e MIABI_RUNNER_BUILDS_DIR=/srv/miabi/builds \
-  miabi/runner:latest
+  miabi/runner:0.2.0
 ```
+
+Upgrade it by pulling the new tag and recreating the container with the same settings.
 
 A new runner starts **offline** and flips to **online** once its tunnel is live; it reports its OS, architecture, and version on connect, and its page shows an **available** badge naming the new version when a newer runner is released. From the runner's page you can edit its labels and concurrency, **cordon** it (hold it out of scheduling without disconnecting it), disable it, or remove it.
 
