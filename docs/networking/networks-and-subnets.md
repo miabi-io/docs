@@ -129,9 +129,9 @@ and your LAN or VPN:
 
 ```bash
 curl -fsSL https://get.miabi.io | sudo \
-  MIABI_DOMAIN=miabi.example.com \
   MIABI_SUBNET=10.63.0.0/16 \
-  MIABI_INTERNAL_SUBNET=10.62.0.0/16 bash
+  MIABI_INTERNAL_SUBNET=10.62.0.0/16 \
+  bash -s -- --domain miabi.example.com
 ```
 
 They are also flags on `miabi system setup` (`--subnet`, `--internal-subnet`) and are recorded in

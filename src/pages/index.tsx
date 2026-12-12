@@ -13,8 +13,8 @@ import styles from './index.module.css';
 const GITHUB_URL = 'https://github.com/miabi-io/miabi';
 const DEMO_URL = 'https://demo.miabi.io';
 
-const INSTALL_EXAMPLE = `curl -fsSL https://get.miabi.io | sudo MIABI_DOMAIN=miabi.example.com \\
-  MIABI_ADMIN_EMAIL=you@example.com bash`;
+const INSTALL_EXAMPLE = `curl -fsSL https://get.miabi.io | sudo bash -s -- \\
+  --domain miabi.example.com --admin-email you@example.com`;
 
 const MANIFEST_EXAMPLE = `apiVersion: miabi.io/v1
 kind: Database

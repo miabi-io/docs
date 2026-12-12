@@ -48,8 +48,8 @@ If the proxy is part of a Compose project, stop that one service with
 ## 3. Run the installer
 
 ```bash
-curl -fsSL https://get.miabi.io | sudo MIABI_DOMAIN=miabi.example.com \
-  MIABI_ADMIN_EMAIL=you@example.com bash
+curl -fsSL https://get.miabi.io | sudo bash -s -- \
+  --domain miabi.example.com --admin-email you@example.com
 ```
 
 This is the same [one-line install](/docs/getting-started/installation#one-line-install-recommended)
