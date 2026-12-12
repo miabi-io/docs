@@ -148,7 +148,9 @@ A small set of variables is also forwarded when it is simply exported in the env
 provisioning tools often set them that way: `MIABI_BILLING_*`, `MIABI_PLAN_ENFORCEMENT`,
 `MIABI_QUOTA_CPU_OVERCOMMIT`, `MIABI_MIGRATION_ENABLED`, `MIABI_WORKSPACE_CREATION`,
 `MIABI_REGISTRY_STORAGE*`, `MIABI_REGISTRY_S3_*`, `MIABI_REGISTRY_PLATFORM_TOKEN` and
-`MIABI_LICENSE`. Nothing else in your environment is read.
+`MIABI_LICENSE`. Nothing else in your environment is read. With a `miabi` CLI older than these options
+(pinned through `MIABI_CLI_VERSION`), those variables are skipped with a warning, and `--env`, `--env-file`,
+`--license-file` and `--bootstrap` stop the install.
 
 #### Connecting to a billing console
 
