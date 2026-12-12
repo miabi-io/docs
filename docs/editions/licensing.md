@@ -24,10 +24,15 @@ Keep your license key somewhere safe alongside your other operational secrets. Y
 
 ### Installing from a file
 
-For an install described as code, point Miabi at the license on disk instead of pasting it: set
-`spec.license.file` in the [install manifest](/docs/administration/install-manifest), or
-`MIABI_LICENSE_FILE` on a Compose install. The file is only read when the database holds no
-license, so a key installed from **Admin → License** takes precedence.
+For an install described as code, hand Miabi the license instead of pasting it:
+
+- `--license-file PATH` on the [install script](/docs/getting-started/installation#configuring-the-control-plane-at-install-time)
+  or on `miabi system setup` / `miabi system upgrade`. It stores the token in the
+  [install manifest](/docs/administration/install-manifest) as `spec.license.token`.
+- `MIABI_LICENSE` with the token itself, or `MIABI_LICENSE_FILE` with a path, on a Compose install.
+
+Either is only read when the database holds no license, so a key installed from **Admin → License**
+takes precedence. The token wins when both are set.
 
 ## What a license is bound to
 
@@ -37,6 +42,11 @@ A license can name the deployment it belongs to, and every binding it carries mu
 |---|---|
 | **Install ID** | This instance's Install ID exactly. It is generated once, stored in the database, and survives restarts and upgrades. |
 | **URL** | The hostname of the instance's configured web URL. At install, the host you are installing through also counts. Scheme, port and path are ignored. |
+| **Billing console** | The billing console the instance is [connected to](/docs/administration/miabi-console). One such license can serve every instance that console manages. |
+
+An instance with a console-bound license that is not connected to a console yet unlocks only the
+Billing API, so it can connect; the rest of the license applies as soon as it is connected to the
+console the license names. Connected to a different console, the license grants nothing.
 
 A key bound to a different instance is refused at install. If a binding stops matching later — a
 database restored onto a new instance, say — the license stays installed but grants **no**

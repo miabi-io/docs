@@ -65,8 +65,8 @@ longer does it for you.
 ## One-line install (recommended)
 
 ```bash
-curl -fsSL https://get.miabi.io | sudo MIABI_DOMAIN=miabi.example.com \
-  MIABI_ADMIN_EMAIL=you@example.com bash
+curl -fsSL https://get.miabi.io | sudo bash -s -- \
+  --domain miabi.example.com --admin-email you@example.com
 ```
 
 It installs Docker if missing, installs the `miabi` CLI to `/usr/local/bin`, then runs
@@ -76,14 +76,15 @@ It installs Docker if missing, installs the `miabi` CLI to `/usr/local/bin`, the
 That one address becomes both your admin login *and* your Let's Encrypt contact — see [One email is
 enough](#install-options).
 
-Answering prompts over a pipe is unreliable, so pass `MIABI_DOMAIN` and `MIABI_ADMIN_EMAIL` as above
-rather than letting it ask.
+Answering prompts over a pipe is unreliable, so pass `--domain` and `--admin-email` as above rather
+than letting it ask. The environment variables still work: `sudo MIABI_DOMAIN=… bash` is the same
+as `--domain …`, and a flag wins when you give both.
 
 The installer needs root. To install into your own home instead (`~/.local/bin` and `~/.miabi`),
 pass `--non-root`; a regular Docker daemon must then already be installed and usable by your user:
 
 ```bash
-curl -fsSL https://get.miabi.io | MIABI_DOMAIN=miabi.example.com bash -s -- --non-root
+curl -fsSL https://get.miabi.io | bash -s -- --non-root --domain miabi.example.com
 ```
 
 A rootless Docker daemon is not supported, with or without `--non-root`: the control plane gives the
@@ -97,9 +98,8 @@ password instead of reading a generated one from the output. Write it to a file 
 `MIABI_ADMIN_PASSWORD_FILE` at it, so it stays out of the process list and shell history:
 
 ```bash
-curl -fsSL https://get.miabi.io | sudo MIABI_DOMAIN=miabi.example.com \
-  MIABI_ADMIN_EMAIL=you@example.com \
-  MIABI_ADMIN_PASSWORD_FILE=/root/miabi-admin-password bash
+curl -fsSL https://get.miabi.io | sudo MIABI_ADMIN_PASSWORD_FILE=/root/miabi-admin-password \
+  bash -s -- --domain miabi.example.com --admin-email you@example.com --yes
 ```
 
 The password must be 12 characters to 72 bytes. A shorter or longer one stops the install before
@@ -113,6 +113,83 @@ it, for the gateway that release was tested with). A `GOMA_VERSION`, `RUNNER_VER
 `MIABI_CLI_VERSION` you set yourself always wins, and with all four set the script makes no lookup.
 If versions.miabi.io can't be reached, the install stops rather than falling back to `:latest`
 images.
+
+#### Configuring the control plane at install time
+
+Any [control-plane variable](/docs/getting-started/configuration) can be set from the install
+command, so an automated install needs no edit to `/etc/miabi/miabi.yaml` afterwards:
+
+```bash
+curl -fsSL https://get.miabi.io | sudo bash -s -- \
+  --domain miabi.example.com --admin-email you@example.com \
+  --env MIABI_PLAN_ENFORCEMENT=true \
+  --env MIABI_QUOTA_CPU_OVERCOMMIT=2 \
+  --env-file /root/miabi.env \
+  --license-file /root/miabi.license --yes
+```
+
+- `--env KEY=VALUE` sets one variable; repeat it. `--gateway-env KEY=VALUE` does the same for the
+  gateway.
+- `--env-file PATH` reads `KEY=VALUE` lines (comments, `export`, and single- or double-quoted values
+  are accepted; nothing is expanded). Keep secrets here rather than on the command line, where they
+  land in shell history and the process list. Repeat it to layer files: a later file wins, and `--env` wins over any file.
+- `--license-file PATH` installs an [Enterprise license](/docs/editions/licensing). `MIABI_LICENSE`
+  with the token itself does the same.
+- Names are checked against the variables Miabi reads, and a typo stops the install with a
+  suggestion (`MIABI_PLAN_ENFORCMENT — did you mean MIABI_PLAN_ENFORCEMENT?`). For a variable this
+  installer does not know yet, add `--allow-env NAME`.
+- Variables the installer manages itself (the database and Redis URLs, the encryption keys, the
+  registry wiring) are refused: use the matching flag, such as `--registry-host`.
+
+The values land in the manifest's `spec.server.env` (and `spec.gateway.env`), so they survive
+upgrades. The plan the installer prints masks every secret.
+
+A small set of variables is also forwarded when it is simply exported in the environment, because
+provisioning tools often set them that way: `MIABI_BILLING_*`, `MIABI_PLAN_ENFORCEMENT`,
+`MIABI_QUOTA_CPU_OVERCOMMIT`, `MIABI_MIGRATION_ENABLED`, `MIABI_WORKSPACE_CREATION`,
+`MIABI_REGISTRY_STORAGE*`, `MIABI_REGISTRY_S3_*`, `MIABI_REGISTRY_PLATFORM_TOKEN` and
+`MIABI_LICENSE`. Nothing else in your environment is read.
+
+#### Connecting to a billing console
+
+An install sold through a billing console connects itself at first boot when it gets an enrolment
+code:
+
+```bash
+--env MIABI_BILLING_API_ENABLED=true --env-file /root/billing.env   # holds MIABI_BILLING_ENROLMENT_CODE=mce1....
+```
+
+The server enrols in the background once it is up and retries while the console is unreachable. A
+code that was already used is ignored, so it can stay in the manifest. If enrolment fails for good, the
+platform admins get a notification that links to **Admin → Billing**.
+
+A billing console can also hand the whole configuration over in one step: `--bootstrap URL` fetches
+the env file from a one-time URL the console generates (https only). The console decides how long
+the URL lives; it works once.
+
+```bash
+curl -fsSL https://get.miabi.io | sudo bash -s -- --bootstrap https://<one-time-url> --yes
+```
+
+#### Exit codes and result line
+
+For automation, the script ends with one machine-readable line and a meaningful exit code:
+
+```text
+MIABI_RESULT {"status":"installed","url":"https://miabi.example.com","version":"v%MIABI_VERSION%"}
+```
+
+`status` is `installed` or `upgraded`. On failure the line is `MIABI_RESULT {"status":"failed","exit_code":N}`.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Installed or upgraded |
+| `2` | Bad input: an unknown flag, a missing domain, an unreadable file, an unknown variable |
+| `3` | Docker could not be installed or used |
+| `4` | `miabi system setup` failed |
+| `6` | The upgrade failed (it rolls back to the running version) |
+
+Pass `--yes` so the script never waits for an answer.
 
 :::caution An existing Compose install
 The installer **refuses** to run on a host that already runs Miabi under Compose, because the two do
@@ -151,7 +228,12 @@ which renames it.
 
 ### Install options
 
-| Env var | Flag | Meaning |
+The script takes `--domain`, `--admin-email`, `--acme-email`, `--registry-host`, `--control-url`,
+`--version`, `--env`, `--env-file`, `--gateway-env`, `--allow-env`, `--license-file`,
+`--bootstrap`, `--upgrade`, `--non-root` and `--yes` (`--help` lists them). The rest of the table
+are environment variables for the script, or flags of `miabi system setup` when you run it yourself.
+
+| Env var | `setup` flag | Meaning |
 |---|---|---|
 | `MIABI_DOMAIN` | `--domain` | Panel hostname. Required. |
 | `MIABI_ACME_EMAIL` | `--acme-email` | Let's Encrypt contact. |
@@ -168,6 +250,8 @@ which renames it.
 | `MIABI_SUBNET` | `--subnet` | CIDR for the shared app network (default `10.63.0.0/16`). |
 | `MIABI_INTERNAL_SUBNET` | `--internal-subnet` | CIDR for [the platform's private network](/docs/networking/networks-and-subnets#the-platforms-private-network) — control plane, database, cache (default `10.62.0.0/16`). |
 | `MIABI_NO_HOST_PROC` | `--no-host-proc` | Do **not** bind the host's `/proc`. See below. |
+| `MIABI_LICENSE` | `--license-file` | Enterprise license token, stored in the manifest as `spec.license.token`. |
+| `MIABI_BILLING_ENROLMENT_CODE` | `--env` | One-time code that connects the install to a billing console at first boot. Needs `MIABI_BILLING_API_ENABLED=true`. |
 | `MIABI_ETC` | — | Installer only: the directory the manifest is written to (default `/etc/miabi`, or `~/.miabi` with `--non-root`). |
 | `MIABI_CONFIG_FILE` | `--file` | Where `miabi system setup` reads the manifest (default `/etc/miabi/miabi.yaml`). The install script ignores it and always uses `$MIABI_ETC/miabi.yaml`. |
 | `MIABI_BIN_DIR` | — | Installer only: where the `miabi` CLI is installed (default `/usr/local/bin`, or `~/.local/bin` with `--non-root`). |

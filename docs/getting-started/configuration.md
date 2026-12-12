@@ -37,6 +37,9 @@ the ones you already have, so an edited manifest would appear to do nothing (it 
 spots this). Re-running `setup` on a live stack is safe and idempotent: it leaves containers whose
 spec is unchanged alone.
 
+At install time, pass them to the installer with `--env KEY=VALUE` or `--env-file PATH` — see
+[Configuring the control plane at install time](/docs/getting-started/installation#configuring-the-control-plane-at-install-time).
+
 The variable names and meanings below are the same either way; only where you write them differs.
 Miabi owns a handful of keys in that file (the database URL, the secrets, the domain) and rejects
 attempts to override them from `env:` — see [The manifest](/docs/getting-started/installation#the-manifest).
@@ -370,7 +373,9 @@ Self-service sign-up is off until you turn it on. See [Authentication](/docs/sec
 
 | Variable | Default | Description |
 |----------|---------|-------------|
+| `MIABI_LICENSE` | — | The signed license token itself, auto-installed on boot. Wins over `MIABI_LICENSE_FILE`; a DB-installed license still wins over both. The installer's `--license-file` sets it |
 | `MIABI_LICENSE_FILE` | — | Path to a signed license token auto-installed on boot (air-gapped / IaC friendly). A newer DB-installed license still wins |
+| `MIABI_BILLING_ENROLMENT_CODE` | — | One-time code that [connects the instance to Miabi Console](/docs/administration/miabi-console) at boot. Needs `MIABI_BILLING_API_ENABLED=true`; a code already used is ignored |
 
 ## Platform backups
 

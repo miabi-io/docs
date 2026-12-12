@@ -402,8 +402,8 @@ installs and operates a Miabi host — see
 
 | Command | What it does |
 |---|---|
-| `miabi system setup [-d, --domain <host>] [--version <x.y.z>] [--image <ref>] [--yes]` | Install the stack on this host, or converge an existing install. Idempotent. A fresh install defaults to the latest published release. |
-| `miabi system upgrade [component] [--version <x.y.z>] [--image <ref>] [--yes]` | Roll the stack forward, rolling back automatically if the new image never becomes healthy. `--version` swaps only the tag (keeping a private registry); `--image` replaces the whole reference. Also available as `miabi upgrade`. |
+| `miabi system setup [-d, --domain <host>] [--version <x.y.z>] [--image <ref>] [--yes]` | Install the stack on this host, or converge an existing install. Idempotent. A fresh install defaults to the latest published release. `--env KEY=VALUE`, `--env-file PATH`, `--gateway-env KEY=VALUE`, `--allow-env NAME` and `--license-file PATH` set the control plane's configuration in the same step; unknown names are refused with a suggestion. |
+| `miabi system upgrade [component] [--version <x.y.z>] [--image <ref>] [--yes]` | Roll the stack forward, rolling back automatically if the new image never becomes healthy. `--version` swaps only the tag (keeping a private registry); `--image` replaces the whole reference. Also available as `miabi upgrade`. A whole-stack upgrade takes the same `--env`, `--env-file`, `--gateway-env`, `--allow-env` and `--license-file` flags as `setup`. |
 | `miabi system status` | What is running, its health, and any drift from the manifest. |
 | `miabi system apply [--yes]` | Bring the running stack in line with the manifest: lists the components whose spec changed, then recreates only those. Nothing changed means nothing restarts. |
 | `miabi system restart [component] [--yes]` | Restart in place so containers re-read their on-disk config. A restart does not apply manifest changes — use `system apply`. |
@@ -412,7 +412,7 @@ installs and operates a Miabi host — see
 | `miabi system restore <dump> [--force] [--yes]` | Replace the platform database with a dump. `--force` accepts a dump taken by a newer Miabi than the one running. |
 | `miabi system uninstall [--volumes] [--yes]` | Remove the stack's containers; `--volumes` also destroys the database. |
 | `miabi system config migrate` | Rename the legacy `/etc/miabi/stack.yaml` to `/etc/miabi/miabi.yaml`. |
-| `miabi system env ls` / `get KEY` | Show the environment the manifest carries. `--gateway` reads the gateway's instead of the control plane's. |
+| `miabi system env ls` / `get KEY` | Show the environment the manifest carries, with secrets masked (`--show-secrets` reveals them). `--gateway` reads the gateway's instead of the control plane's. |
 | `miabi system env set KEY=VALUE […] [--apply]` | Write variables to the manifest and show what changes. The running stack keeps the old values until `miabi system apply`; `--apply` does both in one step. |
 | `miabi system env unset KEY […] [--apply]` | Remove variables. A variable Miabi seeds (`TZ`, `MIABI_LOG_LEVEL`) comes back at its default rather than disappearing, and the output says so. |
 

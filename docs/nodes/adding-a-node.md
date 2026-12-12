@@ -14,7 +14,7 @@ Adding a node lets Miabi schedule workloads on a **remote Docker host** alongsid
 
 Before you start, make sure the remote host has:
 
-- **Docker Engine** installed and running (`docker info` should succeed).
+- **Docker Engine**, or root access so the agent's install script can install it.
 - **Outbound HTTPS/WebSocket** access to your Miabi control plane. The agent dials out, so connecting it needs no inbound ports.
 - **Public ports `80` and `443`** open, if the node will serve apps to the internet. A new node runs its own gateway (see [Connectivity](#connectivity)).
 - A user able to access the local Docker socket (typically root or a member of the `docker` group).
@@ -27,7 +27,14 @@ The agent exposes the host's Docker socket to Miabi. Only add hosts you fully co
 
 1. Open **Nodes** in the console (a platform-admin area — see [Platform Administration](/docs/administration/platform-admin)) and choose **Add node**.
 2. Give the node a **display name**, and pick its **access mode** (below). Optionally enter its private address.
-3. For the **Agent** access mode, Miabi generates a **join token** and shows the exact agent command to run on the remote host, as a `docker run` (**Docker**) or through the install script (**Script**). The token is shown **once**.
+3. For the **Agent** access mode, Miabi generates a **join token** and shows the exact command to run on the remote host. The token is shown **once**:
+
+   ```bash
+   curl -fsSL https://get.miabi.io/agent | sudo bash -s -- \
+     --control-url https://miabi.example.com --token mbn_xxxxxxxx
+   ```
+
+   To run the agent container yourself instead, see [Other install methods](/docs/nodes/agent#other-install-methods).
 4. On the remote host, run the [agent](/docs/nodes/agent) with that token. It opens an outbound WebSocket tunnel back to the control plane.
 5. The node appears as **online** in the list once the tunnel is established and the Docker socket is reachable.
 
@@ -61,10 +68,10 @@ If a gateway already runs on the node — one you installed yourself — use **I
 
 The join token is the agent's credential: the agent presents it every time it connects, not just the first time. Miabi stores only its hash, so the token is shown **once**, when you add the node. It does not expire.
 
-If you lose it, or it may have leaked, choose **Regenerate token** on the node's page. That invalidates the old token; the dialog then shows the full Docker and Script commands with the new token filled in, so re-run the agent on the host with one of them. **Join command** on the same page shows both commands again, with a placeholder for the token.
+If you lose it, or it may have leaked, choose **Regenerate token** on the node's page. That invalidates the old token; the dialog then shows the install command with the new token filled in, so re-run it on the host. **Join command** on the same page shows the command again, with a placeholder for the token.
 
 :::tip
-Store the agent install command in your provisioning tooling (cloud-init, Ansible, etc.) so new hosts join automatically. Each node has its own token.
+Store the agent install command in your provisioning tooling (cloud-init, Ansible, etc.) so new hosts join automatically, with `--token-file` to keep the token out of the command line. Each node has its own token.
 :::
 
 ## After joining
