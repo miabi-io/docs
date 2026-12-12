@@ -52,11 +52,6 @@ Miabi is four containers: the control plane (API + embedded web console), Postgr
 Compose. Every container is labelled `io.miabi.managed-by=miabi`, which is what lets Miabi update
 its own components, including its own container, and roll back a bad image.
 
-:::info Why not Compose?
-Compose owns what Compose created. A container Miabi recreated out-of-band would be silently
-reverted by the next `docker compose up -d` — so a Compose-managed Miabi could never truthfully
-update itself. Changing the owner is what makes `miabi system upgrade` possible.
-
 Compose is still fully supported if you want to drive it yourself: see
 [Manual install with Docker Compose](#manual-install-with-docker-compose). The installer simply no
 longer does it for you.
