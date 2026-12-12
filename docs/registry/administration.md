@@ -54,7 +54,7 @@ An invalid `MIABI_REGISTRY_HOST` (a scheme, a path, a wildcard, or a single-labe
 |---------|-----|-------------|
 | **Enable the registry** | Configuration | Runs the container and seeds its gateway route. |
 | **Host** | Configuration | The public hostname for `docker login`. |
-| **Per-workspace quota (MB)** | Configuration | Caps each workspace namespace's total image size (`0` = unlimited). |
+| **Per-workspace quota (MB)** | Configuration | Caps each workspace namespace's total image size (`0` = unlimited). Plans and workspace overrides can replace it; see [Quotas from plans](#quotas-from-plans). |
 | **Enable tag deletion & garbage collection** | Configuration | Allows deleting tags and reclaiming space. |
 | **Storage driver** and its settings | Storage | Local volume, or S3/MinIO with bucket, region, endpoint and credentials. |
 
@@ -127,11 +127,31 @@ Selecting `s3` with no bucket is refused the same way.
 Changing the storage driver **recreates** the registry; existing images are **not** copied between drivers. Miabi asks you to confirm when the registry already holds images, and names how many. Plan a migration (re-push) if you switch.
 :::
 
+## Quotas from plans
+
+A workspace's registry quota is resolved in this order:
+
+1. its **workspace override** (**Admin → Workspaces → workspace → Overrides → Registry storage**);
+2. its **plan's** *Registry storage* limit;
+3. the platform **per-workspace quota** above.
+
+| Value on a plan or override | Meaning |
+|---|---|
+| blank | Use the next level down (a plan left blank uses the platform quota) |
+| `-1` | Unlimited, even when the platform sets a quota |
+| `0` | Pushes refused; images already there can still be pulled |
+| more than `0` | The quota in MB |
+
+Plans and overrides apply only while plan enforcement is on; the platform quota applies either way. The built-in
+*Unlimited* plan of the system workspace is set to `-1`, so the platform quota never blocks platform images.
+Lowering a quota deletes nothing: pushes are refused until the workspace is back under it.
+
 ## Usage
 
-The **Usage** tab lists every workspace's registry storage, largest first, against the per-workspace quota.
-Layers shared between workspaces count once per workspace, so the disk holds less than the sum. Workspaces not
-counted since the last restart show *Counting…* and fill in within seconds.
+The **Usage** tab lists every workspace's registry storage with its quota, the share used, and where the quota
+comes from (platform, plan or workspace override). Sort by **Most used** or **Fullest**, or tick **Over quota
+only**. Layers shared between workspaces count once per workspace, so the disk holds less than the sum. Workspaces
+not counted since the last restart show *Counting…* and fill in within seconds.
 
 ## Retention policy
 

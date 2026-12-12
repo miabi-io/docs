@@ -50,6 +50,7 @@ A quota is an upper bound on a countable resource. Typical quotas include:
 | Members | Workspace members, Owners included. |
 | Runners | Build and pipeline runners the workspace may register. |
 | GPUs | GPU units the workspace's running apps may hold. |
+| Registry storage | Images in the workspace's [built-in registry](/docs/registry/administration#quotas-from-plans). Blank uses the platform's per-workspace quota, `0` refuses pushes. Checked on push, not on create. |
 
 Quotas are checked **when a resource is created** — and, for CPU and memory, also when an app's limits or replica count change. If the change would exceed a quota, Miabi **rejects the request** with a clear error rather than silently degrading service.
 

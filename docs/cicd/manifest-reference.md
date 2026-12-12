@@ -170,7 +170,7 @@ spec:
 | `externalLabel` | Pins the external-access subdomain. Platform-wide unique: if taken, it is ignored and a generated label is used — the apply still succeeds. |
 | `ports` | See [port exposure](#port-exposure). |
 | `env` / `secretEnv` | Every `secretEnv` key must also appear in `env`. Values support [interpolation](#interpolation). A key that reads a secret or a database credential (`{{ .secrets.* }}`, `{{ .databases.<name>.password }}`, `.uri`) needs no `secretEnv`: it is stored as a vault reference and resolved at deploy, and a credential that has to be stored as its value is encrypted automatically — see [secrets in env](#secrets-in-env). List a key under `secretEnv` when you write a sensitive value into the manifest literally. |
-| `mounts` | Exactly one of `volume` or `config`, and both must be declared in the same bundle. `key` and `mode` are valid only with a `config` — setting them on a volume mount is an error, not a silent no-op. A config mount is always read-only. Privileged host binds are **not** manifest-expressible. |
+| `mounts` | Exactly one of `volume` or `config`, and both must be declared in the same bundle. Mounts may nest: a config file mounted inside a volume's path is layered over the volume, so the app sees the config file there and the rest of the volume stays writable — useful for an image that writes into its own config directory. `key` and `mode` are valid only with a `config` — setting them on a volume mount is an error, not a silent no-op. A config mount is always read-only. Privileged host binds are **not** manifest-expressible. |
 | `reloadPolicy` | `restart` (default) redeploys the app when a mounted [`Config`](#config)'s content changes; `none` leaves it running, for apps that watch their own config file. |
 | `miabiEnv` | `false` stops Miabi setting its [`MIABI_*` variables](/docs/applications/environment-variables#variables-miabi-sets) in the app and its jobs. Omit it to keep the choice made in the console; stated, a change converges at the next deploy. |
 | `reconcile.policy` | The app's [control manager](/docs/operations/reconciliation#per-app-override) override: `inherit` (default) follows the platform, `off`, `observe` or `enforce`. Omit it to keep the console's choice. |
@@ -1407,8 +1407,7 @@ Beyond the per-field rules above, a bundle is refused when it is parsed if:
   `auto`, a `deletePolicy` other than `orphan` or `cascade`, or a `path` that is absolute or contains `..`;
 - a `SealedSecret` has no `value`, or one that is not `sealed:v1:<version>:<data>`;
 - a name is declared both as a `Secret` and as a `SealedSecret`;
-- a mount `path` is not absolute, or a mount sits inside a path a volume is mounted at — the volume
-  would shadow it;
+- a mount `path` is not absolute, or two mounts target the same path;
 - a file `mode`, on a `Config` or a mount, is not 3 or 4 octal digits, or sets the setuid, setgid or
   sticky bit;
 - `resources.gpu` is outside `0`–`64`, or `resources.gpuCapabilities` names something other than
