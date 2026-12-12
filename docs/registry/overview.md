@@ -69,11 +69,22 @@ A token can only push or pull within its own workspace's namespace. A token for 
 
 The **Developers → Container Registry** page lists your repositories and their tags, with:
 
-- **Storage used** by the workspace, against the quota if there is one. Layers shared between images and
+- **Storage used** by the workspace, against the quota if there is one, and where that quota comes from: the
+  workspace's plan, a quota set for the workspace, or the platform's. Layers shared between images and
   repositories count once.
 - A **size** per repository; its tooltip says how much deleting the repository would free.
 
-At 90% of the quota, workspace admins get an **Approaching quota** alert. Past the quota, pushes are refused.
+At 90% of the quota, workspace admins get an **Approaching quota** alert. Past the quota, pushes are refused, and
+pipelines and Git deploys fail before they build rather than after. A plan can also leave registry pushes out
+entirely; images already in the registry can still be pulled.
+
+The quota is checked when a push starts, against usage counted at most a few minutes earlier, so one push can
+take a workspace past it. The next one is refused.
+
+Near or over the quota, workspace admins see **Free space**. It previews what the platform's
+[retention rule](/docs/registry/administration#retention-policy) would delete in this workspace, then deletes it
+on confirmation. It runs even if the workspace opted out of the nightly policy, and it needs tag deletion enabled.
+
 Space from deleted tags is reclaimed at the next nightly [garbage collection](/docs/registry/administration#garbage-collection),
 so the usage figure drops at once but the disk only then.
 
