@@ -112,7 +112,7 @@ How many cronjobs a workspace may have is a [plan](/docs/workspaces/plans-and-qu
 ## Jobs from manifests
 
 Cronjobs and jobs can also be declared as `kind: CronJob` and `kind: Job` in [apply and GitOps
-manifests](/docs/cicd/manifest-reference#cronjob), or with the Terraform provider's `miabi_cronjob`
+manifests](/docs/cicd/manifest-reference#cronjob), or with the [Terraform provider](/docs/cicd/terraform)'s `miabi_cronjob`
 and `miabi_job` resources.
 
 - A cronjob a Git source manages shows a **gitops** badge. It is read-only here: **Run now**, pause

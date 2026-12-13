@@ -8,7 +8,7 @@ description: Every miabi.io/v1 kind and field accepted by apply and GitOps — A
 
 Every resource Miabi can manage declaratively, and every field its `spec` accepts. One schema drives
 all four consumers: the [apply API](/docs/cicd/gitops#one-shot-apply), [GitOps
-reconciliation](/docs/cicd/gitops), the [`miabi` CLI](/docs/cicd/cli), and the Terraform provider.
+reconciliation](/docs/cicd/gitops), the [`miabi` CLI](/docs/cicd/cli), and the [Terraform provider](/docs/cicd/terraform).
 
 Manifests are **strictly parsed** — an unknown key is an error, not a silently ignored typo.
 
