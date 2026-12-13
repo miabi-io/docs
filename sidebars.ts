@@ -189,6 +189,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'cicd/cli',
         'cicd/mcp',
+        'cicd/terraform',
         'cicd/pipelines',
         'cicd/versioning',
         'cicd/runners',

@@ -61,7 +61,7 @@ field's variable (for example `url` → `SPRING_DATASOURCE_URL`), or untick it t
 Two links on the same app can't inject the same variable: Miabi refuses the link and names the
 clash, so set a prefix or rename the variables.
 
-The same options are available from the [CLI](/docs/cicd/cli) (`miabi db link`) and Terraform
+The same options are available from the [CLI](/docs/cicd/cli) (`miabi db link`) and [Terraform](/docs/cicd/terraform)
 (`miabi_database_link`).
 
 :::tip

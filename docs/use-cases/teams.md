@@ -76,7 +76,7 @@ Production on separate hardware is a placement question, not a separate install:
 Everything in the console is an API. Teams that manage infrastructure as code can drive Miabi from:
 
 - the [CLI](/docs/cicd/cli) and `miabi apply` in CI pipelines;
-- the [Terraform / OpenTofu provider](https://github.com/miabi-io/terraform-provider-miabi);
+- the [Terraform / OpenTofu provider](/docs/cicd/terraform);
 - [pipelines](/docs/cicd/pipelines) that build, test and deploy on push;
 - [`miabi mcp`](/docs/cicd/mcp), which exposes the platform to AI agents, read-only by default.
 
