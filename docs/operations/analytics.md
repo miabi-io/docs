@@ -37,7 +37,7 @@ Open **Analytics** in the sidebar. A shared header carries the time range
 absolute window the range resolves to — all four tabs share them.
 
 **Custom** picks a From and To date; both days are included, cut at your local midnight. It reaches
-at most 90 days back, and no further than the plan's [retention](#retention--export-community-vs-enterprise). Over the API it is
+at most 90 days back, and no further than the plan's [retention](#retention--export). Over the API it is
 `range=<from>..<to>`, each an RFC 3339 time or a `YYYY-MM-DD` date (UTC midnight), with `to`
 exclusive.
 
@@ -269,20 +269,19 @@ data to credit the source. Auto-downloading one would silently make that promise
 behalf, for your deployment, without you knowing it had been made. Handing you the choice
 is the honest version — and it costs one download.
 
-## Retention & export (Community vs Enterprise)
+## Retention & export
 
-The full dashboards — every tab, the world map, all breakdowns — are
-**Community**. Enterprise adds *scale and export*, not visibility:
+Every edition gets all dashboards and the world map, the read API, and retention that is
+configurable (90 days by default, `MIABI_ANALYTICS_RETENTION_DAYS`). CSV export is Enterprise:
 
 | | Community | Enterprise |
 |---|---|---|
 | All dashboards + world map | ✅ | ✅ |
-| Retention | up to **30 days** | configurable (90 days by default) |
-| CSV export + read API | — | ✅ (`analytics_export`) |
+| Read API | ✅ | ✅ |
+| Retention | configurable (90 days by default) | configurable (90 days by default) |
+| CSV export | — | ✅ (`analytics_export`) |
 
-In Community the range picker locks windows past the retention cap, and a custom range can't
-start before it; the
-**Export** button is enabled with an Enterprise license.
+The **Export** button is enabled with an Enterprise license.
 
 ## Troubleshooting
 
