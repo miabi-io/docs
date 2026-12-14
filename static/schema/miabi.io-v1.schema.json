@@ -54,7 +54,7 @@
           "type": "object"
         },
         "externalLabel": {
-          "description": "ExternalLabel is platform-wide unique; a claimed one is ignored for a generated label.",
+          "description": "ExternalLabel is platform-wide unique; one another application holds fails the apply.",
           "type": "string"
         },
         "healthcheck": {
