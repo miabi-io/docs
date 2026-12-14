@@ -80,15 +80,17 @@ Networks never span locations: attaching a resource of another location is refus
 
 Click a network to open its page:
 
-![A network's page: addressing from the pool, the nodes where it exists, and what is attached](/img/screenshots/network-detail.png)
+![A network's page: addressing from the pool and the nodes where it exists](/img/screenshots/network-detail.png)
 
-- **Addressing**: the reach, the IPv4 subnet and gateway, and IPv6 when it is on. A subnet marked
-  *From Miabi's pool* is the same on every node.
+- **Addressing**: the reach, how many applications and databases use the network, the IPv4 subnet
+  and gateway, and IPv6 when it is on. A subnet marked *From Miabi's pool* is the same on every node.
 - **Where it exists**: each node of the location, with the network **present**, **not created yet**,
   **unreachable**, or on a **different subnet**. Miabi creates a network on a node when the first
   container that needs it is placed there, so *not created yet* is normal. An overlay also only appears
   on a node once one of its containers attaches there.
-- **Attached**: the applications and databases on the network. Click one to open it.
+
+**Delete** stays disabled while any application or database is attached to the network; detach them
+first.
 
 A node on a **different subnet** holds a copy that does not match the pool, usually one created before
 the pool existed. Containers there still reach each other, but a platform admin should recreate it from

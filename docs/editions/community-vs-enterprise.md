@@ -62,7 +62,8 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 | Volume backup schedules | — | ✓ |
 | Platform announcements to user inboxes | — | ✓ |
 | Platform (control-plane) backup & restore | — | ✓ |
-| Workspace analytics | 30 days | ✓ extended retention + CSV export |
+| Workspace analytics (all dashboards, read API, configurable retention) | ✓ | ✓ |
+| Analytics CSV export | — | ✓ |
 | Private template registry (custom marketplace URL) | — | ✓ |
 | Platform image registry mirror | — | ✓ |
 | CLI + MCP server for AI agents (`miabi mcp`) | ✓ | ✓ |
@@ -72,16 +73,15 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 | GPU workloads (NVIDIA passthrough) | ✓ | ✓ |
 | White-label [branding](/docs/administration/branding) (accent policy, logos, favicon, sign-in notice) | — | ✓ |
 | Restricted (force non-root) security profile | — | ✓ |
-| Canary deployments (automatic weighted ramp) | ✓ | ✓ |
-| Manual canary control + routing by header/cookie/query/IP | — | ✓ |
+| Canary deployments (automatic ramp, or manual control with routing by header/cookie/query/IP) | ✓ | ✓ |
 | Support | Community (GitHub issues) | [Enterprise support](https://miabi.io/support) — commercial support and SLAs |
 
 :::tip
-The Community edition includes the entire core platform — deploying apps, custom domains, automatic TLS, managed databases, per-database backups, monitoring, the marketplace, and the built-in container registry (local storage) — plus **unlimited nodes, storage classes and build runners** (workspace-owned and platform-shared). The only caps are three plans, one SSO provider, and 30 days of workspace analytics. Audit events are recorded and pruned on schedule in every edition. Most individual developers, startups, and homelabs never need anything beyond it.
+The Community edition includes the entire core platform — deploying apps, custom domains, automatic TLS, managed databases, per-database backups, monitoring, the marketplace, and the built-in container registry (local storage) — plus **unlimited nodes, storage classes and build runners** (workspace-owned and platform-shared). The only caps are three plans and one SSO provider. Audit events are recorded and pruned on schedule in every edition. Most individual developers, startups, and homelabs never need anything beyond it.
 :::
 
 :::note
-Enterprise is about identity, governance and multi-tenancy, never about how much infrastructure you run: [organizations](/docs/workspaces/organizations) that turn one instance into several tenants, multiple and hidden SSO providers with group mapping, SAML, LDAP and SCIM, custom roles and per-resource policies, the audit log viewer with export and SIEM streaming, quota and per-user limit overrides, advanced multi-cluster placement and database sizes, announcements, platform backup, S3/MinIO storage for the container registry, a private template registry and image mirror, shared runners offered per plan, white-label branding, a restricted security profile, and [advanced canary control](/docs/applications/canary-deployments#manual-mode). It also adds [recovery points](/docs/storage/backups#recovery-points) that back up a whole database instance or a volume as one set. A commercial license also comes with [Enterprise support](https://miabi.io/support) — commercial support and SLAs, direct to the maintainers. A license can also set an explicit plan cap; see [Licensing](/docs/editions/licensing#limits).
+Enterprise is about identity, governance and multi-tenancy, never about how much infrastructure you run: [organizations](/docs/workspaces/organizations) that turn one instance into several tenants, multiple and hidden SSO providers with group mapping, SAML, LDAP and SCIM, custom roles and per-resource policies, the audit log viewer with export and SIEM streaming, quota and per-user limit overrides, advanced multi-cluster placement and database sizes, announcements, platform backup, S3/MinIO storage for the container registry, a private template registry and image mirror, shared runners offered per plan, white-label branding, a restricted security profile, and analytics CSV export. It also adds [recovery points](/docs/storage/backups#recovery-points) that back up a whole database instance or a volume as one set. A commercial license also comes with [Enterprise support](https://miabi.io/support) — commercial support and SLAs, direct to the maintainers. A license can also set an explicit plan cap; see [Licensing](/docs/editions/licensing#limits).
 :::
 
 ## Where to go next

@@ -99,13 +99,6 @@ late.
 
 ## Manual mode
 
-:::info Enterprise feature
-Manual mode and match rules are part of the **Enterprise** edition and stay locked until they are
-unlocked by a signed license key. The automatic ramp above is fully available in Community. See
-[Community vs Enterprise](/docs/editions/community-vs-enterprise) and
-[Licensing](/docs/editions/licensing).
-:::
-
 Switch the canary panel to **Manual** and the ramp stands down. The weight then only ever moves
 because you moved it — a canary can sit at 5% for as long as you want it to, through a business day
 or a weekend, while you watch metrics.
