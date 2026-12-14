@@ -43,6 +43,15 @@ steps:
 
 For a pipeline that uses every feature on this page, see [A complete example](#a-complete-example).
 
+Pipeline files are strictly parsed, so an unknown key fails the run. For completion and validation as you
+type, the Miabi VS Code extension detects
+`kind: Pipeline` files on its own. Other editors that use the YAML language server can pick up the
+schema from a first-line comment:
+
+```yaml
+# yaml-language-server: $schema=https://docs.miabi.io/schema/pipeline.miabi.io-v1.schema.json
+```
+
 ## Pipelines from your repository
 
 A pipeline comes from one of two places:
