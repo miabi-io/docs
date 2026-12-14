@@ -155,7 +155,8 @@ part of the current context in `~/.miabi/config.yaml`:
 
 ```bash
 miabi workspace list                 # name, display name, role  (alias: ws)
-miabi workspace switch acme          # set the active workspace
+miabi workspace switch acme          # set the active workspace  (alias: use)
+miabi ws use acme                    # the same switch, shorter; bare `miabi ws` lists
 miabi workspace show                 # the currently active workspace
 
 miabi use web                        # bind a default app for app-scoped commands
