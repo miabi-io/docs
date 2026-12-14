@@ -342,6 +342,21 @@ marked `--sensitive` additionally requires `--reveal` to print.
 Mounting a config into an app is declarative — see the
 [manifest reference](/docs/cicd/manifest-reference#config).
 
+### Routes, domains and jobs
+
+Read-only listings. Route, job and cronjob rows carry the application's name, and `-o json` gives the
+same fields to scripts and editors.
+
+```bash
+miabi routes ls                                     # hosts, path, app, TLS mode, status
+miabi domains ls                                    # verification state, TLS mode, wildcard
+miabi jobs ls                                       # declared jobs (kind: Job)
+miabi jobs runs [--app web]                         # recent runs, newest first (at most 200)
+miabi cronjobs ls                                   # schedule (UTC), app, enabled, last run
+```
+
+Create and change them with a [manifest](/docs/cicd/manifest-reference) or in the console.
+
 ### Container registry
 
 The workspace's [built-in registry](/docs/registry/overview). Repositories may contain a slash
