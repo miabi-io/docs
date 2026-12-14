@@ -181,7 +181,8 @@ argument**, or use the app bound with `miabi use`.
 | `miabi workspace ls \| show \| switch <name-or-id>` | List, show, or set the active workspace (alias: `ws`). |
 | `miabi workspace migration start \| status \| cancel` · `workspace import` · `workspace migrate` · `workspace unfreeze` | Move a workspace to another Miabi install — see [Migration](/docs/operations/migration). |
 | `miabi use [app] \| --clear` | Bind (or show/clear) the default app. |
-| `miabi apps ls` | List the workspace's applications (marks the bound app). |
+| `miabi apps ls` | List the workspace's applications with readiness, live status, restart count and image tag (marks the bound app). `-o wide` adds image, runtime and node. |
+| `miabi apps manifest [app]` | Print the application as a `miabi.io/v1` manifest (alias `export`; `--include-jobs` adds its Jobs and CronJobs). Secret env vars are listed by name with an empty value; an app owned by a GitSource is refused. |
 | `miabi apps create <name> (--image <img> [--tag] \| --git-repo <url> [--git-ref] [--build-method]) [--port] [--node <id>] [--use]` | Create an app from an image or Git source. `--build-method` is `auto`, `dockerfile`, or `buildpack`. |
 | `miabi apps deploy [app] [--tag <tag>] [--strategy <s>] [--no-cache] [--wait] [--timeout 10m]` | Deploy; `--wait` blocks and exits non-zero on failure. `--no-cache` rebuilds every layer (Git-source apps). |
 | `miabi apps start \| stop \| restart [app]` | Control the app's container. |
