@@ -23,7 +23,7 @@ metadata:
   name: web
 spec:
   image: miabi/guestbook
-  tag: "1.0.0"
+  tag: "3.4.0"
   ports:
     - container: 8080
       scheme: http
@@ -120,19 +120,19 @@ with the Git credential it clones with as a
 apiVersion: miabi.io/v1
 kind: GitRepository
 metadata:
-  name: acme-github
+  name: miabi-examples
 spec:
-  url: https://github.com/acme/deploy.git
+  url: https://github.com/miabi-io/examples.git
   auth: token
   secretRef: github-token      # a Secret or SealedSecret
 ---
 apiVersion: miabi.io/v1
 kind: GitSource
 metadata:
-  name: shop
+  name: guestbook
 spec:
-  repository: acme-github
-  path: shop
+  repository: miabi-examples
+  path: gitops/full-stack
   syncPolicy: auto
   prune: true
 ```

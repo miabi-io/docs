@@ -86,7 +86,7 @@ A typical Docker Compose service behind Traefik:
 ```yaml
 services:
   guestbook:
-    image: miabi/guestbook:2.0.0
+    image: miabi/guestbook:3.4.0
     labels:
       - traefik.enable=true
       - traefik.http.routers.guestbook.rule=Host(`guestbook.example.com`) || Host(`www.guestbook.example.com`)
@@ -118,7 +118,7 @@ kind: Application
 metadata: { name: guestbook }
 spec:
   image: miabi/guestbook
-  tag: "2.0.0"
+  tag: "3.4.0"
   ports:
     - container: 8080
 ---

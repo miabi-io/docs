@@ -41,7 +41,7 @@ kind: Application
 metadata:
   name: cms
 spec:
-  image: ghcr.io/acme/cms
+  image: miabi/guestbook
   placement:
     location: eu-central   # no node: it follows the volume
   deployment:

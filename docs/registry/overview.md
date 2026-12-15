@@ -46,11 +46,11 @@ The **Developers → Container Registry** page shows a ready-to-copy snippet pre
 Images are namespaced by workspace: `registry.<domain>/<workspace-name>/<image>:<tag>`.
 
 ```bash
-docker tag myapp registry.example.com/miabi/guestbook:1.0
-docker push registry.example.com/miabi/guestbook:1.0
+docker tag myapp registry.example.com/miabi/guestbook:3.4.0
+docker push registry.example.com/miabi/guestbook:3.4.0
 ```
 
-You can then deploy `registry.example.com/miabi/guestbook:1.0` as an [image-source app](/docs/applications/deploy-from-image).
+You can then deploy `registry.example.com/miabi/guestbook:3.4.0` as an [image-source app](/docs/applications/deploy-from-image).
 
 Miabi's **own** Git-source and pipeline builds push here automatically, named after the app and
 stored under the workspace's immutable id: `registry.<domain>/ws_<workspace-id>/<app-name>:<deployment-id>`,

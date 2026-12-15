@@ -40,7 +40,7 @@ kind: Application
 metadata: { name: guestbook }
 spec:
   image: miabi/guestbook
-  tag: "2.0.0"
+  tag: "3.4.0"
   ports:
     - container: 8080
 ---

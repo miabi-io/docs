@@ -25,6 +25,9 @@ releases, and the authoritative command reference live on GitHub:
 
 ## Install
 
+The console shows these commands under **Developers → CLI access**, filled in with its own URL and
+the workspace you have open.
+
 **Homebrew** (macOS and Linux):
 
 ```bash
@@ -94,6 +97,7 @@ Or log in once for interactive use. `miabi login` stores the URL + token in `~/.
 
 ```bash
 miabi login --server https://miabi.example.com   # opens the browser to sign in (password or SSO)
+miabi login --workspace acme                     # sign in and make acme the active workspace
 miabi login --no-browser                         # no local callback: paste a token from /request-token
 miabi --token "$MIABI_TOKEN" login               # non-interactive: validate and save this token
 ```
@@ -102,6 +106,11 @@ By default `login` opens the console's `/cli/authorize` page and captures the to
 one-time code sent to a local callback — nothing to copy and paste. When a token is already set with
 `--token` or `MIABI_TOKEN`, it validates and saves that instead; `--web` forces the browser flow
 anyway. Without `--server`, `login` re-authenticates the current context's server.
+
+`--workspace` (name, UID or id) also sets the context's active workspace, as `miabi workspace switch`
+would; the console's **CLI access** page fills it in with the workspace you have open. If the
+workspace isn't one of yours, the sign-in is still saved and `login` exits with an error, so fix it
+with `miabi workspace switch` rather than signing in again.
 
 ### Narrowing what the token may do
 
@@ -151,13 +160,15 @@ miabi --context prod apps ls         # target one context for a single command
 ## Context: workspace and app
 
 Most commands act on an app in a workspace. Rather than repeating those every time, set them once as
-part of the current context in `~/.miabi/config.yaml`:
+part of the current context in `~/.miabi/config.yaml` — or pick the workspace while signing in with
+`miabi login --workspace acme`:
 
 ```bash
 miabi workspace list                 # name, display name, role  (alias: ws)
 miabi workspace switch acme          # set the active workspace  (alias: use)
 miabi ws use acme                    # the same switch, shorter; bare `miabi ws` lists
 miabi workspace show                 # the currently active workspace
+miabi workspace create demo --use    # create a workspace you own and make it active
 
 miabi use web                        # bind a default app for app-scoped commands
 miabi use                            # show the current binding
@@ -165,7 +176,7 @@ miabi use --clear                    # unbind
 ```
 
 With an app bound, app commands need no argument (`miabi apps deploy` targets the bound app). The
-binding is **per workspace** and is cleared when you switch workspaces. You can always override
+binding is **per workspace** and is cleared when you switch to another workspace. You can always override
 per-command with a positional app argument or `--workspace/-w`. A workspace-bound token already
 targets its workspace, so it needs no `workspace switch`.
 
@@ -176,9 +187,10 @@ argument**, or use the app bound with `miabi use`.
 
 | Command | What it does |
 |---|---|
-| `miabi login [--no-browser \| --web] [--scopes read,write,deploy]` · `miabi whoami` | Sign in and save a context; show identity, scopes, and active context. |
+| `miabi login [--no-browser \| --web] [--scopes read,write,deploy] [--workspace <name>]` · `miabi whoami` | Sign in and save a context, optionally with its active workspace; show identity, scopes, and active context. |
 | `miabi context ls \| current \| use \| delete` | List, show, switch, or remove saved contexts (alias: `ctx`). |
 | `miabi workspace ls \| show \| switch <name-or-id>` | List, show, or set the active workspace (alias: `ws`). |
+| `miabi workspace create <name> [--display-name D] [--description D] [--use]` | Create a workspace you own; `--use` makes it the active one. A taken name gets a suffix, and the command prints the name it got. Whether you may create workspaces, and how many, follows the server's policy and your plan. |
 | `miabi workspace migration start \| status \| cancel` · `workspace import` · `workspace migrate` · `workspace unfreeze` | Move a workspace to another Miabi install — see [Migration](/docs/operations/migration). |
 | `miabi use [app] \| --clear` | Bind (or show/clear) the default app. |
 | `miabi apps ls` | List the workspace's applications with readiness, live status, restart count and image tag (marks the bound app). `-o wide` adds image, runtime and node. |
@@ -219,25 +231,25 @@ them. Instances are addressed by **slug** (or numeric id).
 ```bash
 miabi db ls                                   # list instances
 miabi db engines                              # engines + default versions
-miabi db create shop --engine postgres [--version 16] [--size-mb 2048] [--node <id>]
-miabi db get shop
-miabi db start | stop | restart shop
-miabi db logs shop [--follow] [--tail 200]
-miabi db credentials shop                     # reveal admin connection (admin)
-miabi db upgrade shop --to 17 [--stop-apps]
-miabi db backup shop [--database app_prod] [--comment "before v2"] [--wait] [--timeout 1h]
-miabi db rm shop [--yes]
+miabi db create guestbook --engine postgres [--version 16] [--size-mb 2048] [--node <id>]
+miabi db get guestbook
+miabi db start | stop | restart guestbook
+miabi db logs guestbook [--follow] [--tail 200]
+miabi db credentials guestbook                # reveal admin connection (admin)
+miabi db upgrade guestbook --to 17 [--stop-apps]
+miabi db backup guestbook [--database app_prod] [--comment "before v2"] [--wait] [--timeout 1h]
+miabi db rm guestbook [--yes]
 # logical databases on an instance:
-miabi db databases shop                              # list
-miabi db databases create shop app_prod [--app web]  # optionally attach to an app
-miabi db databases connection shop app_prod          # reveal connection (admin)
-miabi db databases rm shop app_prod [--yes]
+miabi db databases guestbook                         # list
+miabi db databases create guestbook app_prod [--app web]  # optionally attach to an app
+miabi db databases connection guestbook app_prod     # reveal connection (admin)
+miabi db databases rm guestbook app_prod [--yes]
 # link to an app (injects DB_URL, DB_HOST, … ; Redis injects REDIS_*):
-miabi db link shop app_prod --app web [--prefix ANALYTICS]
-miabi db link shop app_prod --app web --env url=SPRING_DATASOURCE_URL --env database_url=
+miabi db link guestbook app_prod --app web [--prefix ANALYTICS]
+miabi db link guestbook app_prod --app web --env url=SPRING_DATASOURCE_URL --env database_url=
 miabi db link cache --app web                        # Redis: link the whole instance
 miabi db links --app web                             # what is linked, and the vars it injects
-miabi db unlink shop app_prod --app web
+miabi db unlink guestbook app_prod --app web
 ```
 
 ### Volumes

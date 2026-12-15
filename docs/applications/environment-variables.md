@@ -83,7 +83,7 @@ workspace, and the reference can sit inside longer text.
 
 | Field | Resolves to |
 |---|---|
-| `public_url` | The app's custom domain if it has one, else its [external-access](/docs/applications/exposing-your-app) URL, e.g. `https://shop.example.com` |
+| `public_url` | The app's custom domain if it has one, else its [external-access](/docs/applications/exposing-your-app) URL, e.g. `https://guestbook.example.com` |
 | `public_host` | The same, without `https://` |
 | `external_url` | The generated external-access URL only, ignoring custom domains |
 

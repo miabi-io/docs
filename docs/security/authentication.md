@@ -43,7 +43,7 @@ Your username is also the directory-friendly handle Miabi keys off for the built
 2. You authenticate again — even if you are already signed in — and click **Authorize CLI**.
 3. The console hands a single-use code back to the CLI's local callback, and the CLI stores a short-lived personal [API key](/docs/security/api-tokens) in `~/.miabi/config.yaml`. The page then says you can return to your terminal.
 
-The key lives for `MIABI_LOGIN_TOKEN_TTL_HOURS` (default `24`), and a caller may ask for up to `MIABI_LOGIN_TOKEN_MAX_TTL_HOURS` (default `168`). On a machine that can't receive a local callback, run `miabi login --no-browser`: it prints the token page URL and reads the pasted token instead. In CI, skip the browser entirely with `--token` or `MIABI_TOKEN`.
+The key lives for `MIABI_LOGIN_TOKEN_TTL_HOURS` (default `24`), and a caller may ask for up to `MIABI_LOGIN_TOKEN_MAX_TTL_HOURS` (default `168`). On a machine that can't receive a local callback, run `miabi login --no-browser`: it prints the token page URL and reads the pasted token instead. In CI, skip the browser entirely with `--token` or `MIABI_TOKEN`. Add `--workspace <name>` to make that workspace the active one in the same step.
 
 ## Password reset
 

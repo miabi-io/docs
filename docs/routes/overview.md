@@ -7,7 +7,7 @@ description: What a route is in Miabi, the fields it is made of, and how Goma Ga
 # Understanding routes
 
 A **route** tells the gateway which requests belong to which application: *requests for
-`shop.example.com` under `/api` go to port `8080` of the `api` app, over HTTPS, after a rate limit.*
+`guestbook.example.com` under `/api` go to port `8080` of the `api` app, over HTTPS, after a rate limit.*
 Every request that reaches an app through the gateway does so because a route matched it.
 
 Routes are served by [Goma Gateway](https://goma.jkaninda.dev), the reverse proxy Miabi runs in front
