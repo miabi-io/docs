@@ -112,7 +112,7 @@ console **without downtime**.
 Browser / CLI / API clients
         │
         ▼
-Goma Gateway (routing, TLS/ACME) ─▶ Miabi (Go / Okapi) ─▶ Docker Engine (local + remote via agent)
+Goma Gateway (routing, TLS/ACME) ─▶ Miabi (Go) ─▶ Docker Engine (local + remote via agent)
                                           │  serves API + web UI (single binary)
                                           │  └─ asynq worker (deploys, provisioning, backups)
                                           └─ PostgreSQL (GORM) · Redis (cache / queue)

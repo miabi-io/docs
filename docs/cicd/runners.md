@@ -54,7 +54,10 @@ runner's newest stable release from [versions.miabi.io](https://versions.miabi.i
 | `--image` | `MIABI_RUNNER_IMAGE` | A full image reference, for a mirror or private registry. |
 | `--name` | `MIABI_RUNNER_NAME` | Container name (default `miabi-runner`). |
 | `--builds-dir` | `MIABI_RUNNER_BUILDS_DIR` | Host directory for build workspaces (default `/srv/miabi/builds`). |
-| `--insecure` | `MIABI_RUNNER_INSECURE_SKIP_VERIFY` | Skip TLS verification of the control plane. Development only. |
+| `--ca-cert` | `MIABI_CA_CERT_FILE` | CA that signed the control plane's certificate, for a private CA. Copied to `/etc/miabi/runner/ca.crt` and mounted into the runner. |
+| `--insecure` | `MIABI_RUNNER_INSECURE_SKIP_VERIFY` | Skip TLS verification of the control plane. Development only: prefer `--ca-cert`. |
+| `--env` | — | Any other [runner variable](#runner-configuration), as `KEY=VALUE`. Repeatable. |
+| `--env-file` | — | A file of `KEY=VALUE` lines for the runner. Repeatable. |
 | `--upgrade` | — | Replace the running runner. See [Upgrading a runner](#upgrading-a-runner). |
 
 ### Upgrading a runner
@@ -63,8 +66,9 @@ runner's newest stable release from [versions.miabi.io](https://versions.miabi.i
 curl -fsSL https://get.miabi.io/runner | sudo bash -s -- --upgrade
 ```
 
-The script reads the control-plane URL, token and builds directory back from the running runner, so
-it needs no new token. It pulls the new image first, keeps the old container until the new one has
+The script reads the control-plane URL, token, builds directory, CA certificate and any `--env`
+values back from the running runner, so it needs no new token. A flag given with `--upgrade`
+replaces the value it carries over. It pulls the new image first, keeps the old container until the new one has
 stayed up, and starts the old one again (exit code `6`) if it does not. Add `--version` to pick a
 release.
 
@@ -101,7 +105,9 @@ The runner is configured through environment variables:
 | `MIABI_RUNNER_BUILDER` | `docker` | Build backend: `docker` runs container steps and Dockerfile and buildpack builds against a Docker daemon; `buildkit` is rootless and daemonless, and builds Dockerfiles only. |
 | `MIABI_RUNNER_BUILDS_DIR` | the OS temp directory | Parent directory for each job's checkout and build context. Prefer a real, sized volume over `/tmp`. |
 | `MIABI_RUNNER_DEFAULT_BUILDER` | `paketobuildpacks/builder-jammy-base` | Buildpacks builder image, when a job names none. |
-| `MIABI_RUNNER_INSECURE_SKIP_VERIFY` | `false` | Skip TLS verification of the control plane. Development only. |
+| `MIABI_CA_CERT` | — | CA that signed the control plane's certificate, for a private CA: inline PEM, base64 PEM or a file path. The runner refuses to start if it is not a valid certificate. |
+| `MIABI_RUNNER_INSECURE_SKIP_VERIFY` | `false` | Skip TLS verification of the control plane. Development only: prefer `MIABI_CA_CERT`. |
+| `MIABI_RUNNER_PRUNE_AFTER` | `168h` | Docker backend: every 6 hours, remove build cache and dangling images unused for this long. `0` turns it off. Images a job builds are removed when the job ends. |
 | `MIABI_DEV_MODE` | `false` | Debug-level logs. |
 
 :::note
