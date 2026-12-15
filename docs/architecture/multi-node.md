@@ -170,17 +170,3 @@ worker slot.
 Nodes, clusters and `workspace_id` scoping exist from the first install, so going from one node to
 many, or from one cluster to several, adds rows — it never rewrites what is already there.
 :::
-
-## Technology stack
-
-| Layer | Choice |
-|-------|--------|
-| Backend | Go, [Okapi](https://github.com/jkaninda/okapi) framework, REST + OpenAPI |
-| ORM / DB | GORM over PostgreSQL |
-| Cache / queue | Redis — cache, rate limiting, asynq queue, analytics stream |
-| Scheduler | robfig/cron via a cron manager |
-| Runtime | Docker Engine via the Moby Go client (`github.com/moby/moby/client`); Docker Swarm opt-in per cluster |
-| Reverse proxy / TLS | Goma Gateway (routing + ACME); managed DNS-01 certs via go-acme/lego |
-| Object storage | S3 (`aws-sdk-go-v2`) or filesystem |
-| Metrics / logging | Prometheus client · `jkaninda/logger` |
-| Frontend | Vue 3 + Pinia + Vite + TypeScript, embedded in the binary |

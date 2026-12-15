@@ -124,7 +124,6 @@ const config: Config = {
             {label: 'GitHub', href: 'https://github.com/miabi-io/miabi'},
             {label: 'Goma Gateway', href: 'https://github.com/jkaninda/goma-gateway'},
             {label: 'Posta', href: 'https://github.com/goposta/posta'},
-            {label: 'Okapi', href: 'https://github.com/jkaninda/okapi'},
           ],
         },
       ],

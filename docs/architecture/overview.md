@@ -75,7 +75,7 @@ enqueued and picked up by the worker, so an API request never waits on an image 
 
 ### Control plane (`miabi`)
 
-A single Go binary on the [Okapi](https://github.com/jkaninda/okapi) framework. It serves the REST
+A single Go binary. It serves the REST
 API **and** the Vue console, which is compiled into the binary and served as a static SPA at `/`.
 That is why a Miabi deployment is one image rather than a frontend and a backend.
 

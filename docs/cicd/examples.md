@@ -17,7 +17,7 @@ change the code.
 | Example | Stack | Port | Shows |
 |---|---|---|---|
 | [`node`](https://github.com/miabi-io/examples/tree/main/node) | Node.js 22, Express | 3000 | Tests with `node:test`, calling another app by name |
-| [`go`](https://github.com/miabi-io/examples/tree/main/go) | Go, [Okapi](https://github.com/jkaninda/okapi), distroless | 8080 | Multi-arch builds, version stamping, a container with no capabilities |
+| [`go`](https://github.com/miabi-io/examples/tree/main/go) | Go, distroless | 8080 | Multi-arch builds, version stamping, a container with no capabilities |
 | [`python`](https://github.com/miabi-io/examples/tree/main/python) | Python 3.13, FastAPI | 8000 | A managed Postgres database wired in through `DB_URL` |
 | [`php`](https://github.com/miabi-io/examples/tree/main/php) | PHP 8.4 on `jkaninda/nginx-php-fpm` | 80 | Plain PHP, plus a managed Redis visit counter |
 | [`laravel`](https://github.com/miabi-io/examples/tree/main/laravel) | Laravel 13 on `jkaninda/nginx-php-fpm` | 80 | Postgres, Redis, a queue worker, migrations before each release, CronJobs |
