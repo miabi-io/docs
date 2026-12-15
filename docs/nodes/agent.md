@@ -100,6 +100,8 @@ stayed up. It installs the agent's newest stable release, read from
 | `--name` | `MIABI_AGENT_NAME` | Container name (default `miabi-agent`). |
 | `--ca-cert` | `MIABI_CA_CERT_FILE` | CA that signed the control plane's certificate. See [Private certificate authorities](#private-certificate-authorities). |
 | `--insecure` | `MIABI_AGENT_INSECURE_SKIP_VERIFY` | Skip TLS verification. Last resort. |
+| `--env` | — | Any other [agent variable](#all-settings), as `KEY=VALUE`, e.g. `MIABI_NODE_NAME=edge-1`. Repeatable. |
+| `--env-file` | — | A file of `KEY=VALUE` lines for the agent. Repeatable. |
 | `--upgrade` | — | Replace the running agent. See [Upgrading an agent](#upgrading-an-agent). |
 | — | `MIABI_SKIP_DOCKER_INSTALL` | `1` never touches the host's packages; Docker must already be there. |
 
@@ -171,9 +173,10 @@ Or use the equivalent flags — each defaults to its environment variable, and a
 | — | `DOCKER_HOST` | `unix:///var/run/docker.sock` | The local Docker endpoint (`unix://` or `tcp://`). |
 | — | `MIABI_DEV_MODE` | `false` | Debug-level, human-readable logs instead of JSON. |
 
-The analytics forwarder takes its settings from the control plane. `MIABI_NODE_SLUG`,
-`MIABI_GATEWAY_REDIS_ADDR`, `GATEWAY_REDIS_PASSWORD` and `MIABI_ANALYTICS_STREAM` override them if you
-need to pin one by hand.
+The analytics forwarder takes its settings from the control plane. `MIABI_NODE_NAME`,
+`MIABI_GATEWAY_REDIS_ADDR`, `MIABI_GATEWAY_REDIS_PASSWORD` and `MIABI_ANALYTICS_STREAM` override them
+if you need to pin one by hand. The older names `MIABI_NODE_SLUG` and `GATEWAY_REDIS_PASSWORD` are still
+read when the new ones are unset.
 
 :::tip
 Run the agent under a process supervisor (systemd `Restart=always` or `--restart unless-stopped`) so it reconnects automatically after reboots or transient network drops.
@@ -296,8 +299,8 @@ On the node's page, **Upgrade** beside the agent version shows the command to ru
 curl -fsSL https://get.miabi.io/agent | sudo bash -s -- --upgrade --version v%AGENT_VERSION%
 ```
 
-It needs no new token: the script reads the control-plane URL, token, CA and TLS setting back from
-the running agent (a flag you pass overrides one). It pulls the new image **before** touching the
+It needs no new token: the script reads the control-plane URL, token, CA, TLS setting and any `--env`
+values back from the running agent (a flag you pass overrides one). It pulls the new image **before** touching the
 old container, so a failed pull changes nothing, and if the new agent does not stay up it starts the
 old one again and exits with code `6`. Leave out `--version` for the newest stable release.
 
