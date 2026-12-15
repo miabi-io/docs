@@ -125,7 +125,7 @@ is what lets a config carry a rendered database password without a bootstrap scr
 spec:
   data:
     datasource.yml: |
-      url: postgres://{{ .databases.shop-db.user }}:{{ .databases.shop-db.password }}@{{ .databases.shop-db.host }}:{{ .databases.shop-db.port }}/{{ .databases.shop-db.name }}
+      url: postgres://{{ .databases.guestbook-db.user }}:{{ .databases.guestbook-db.password }}@{{ .databases.guestbook-db.host }}:{{ .databases.guestbook-db.port }}/{{ .databases.guestbook-db.name }}
       token: {{ .secrets.grafana-token }}
 ```
 
@@ -161,7 +161,7 @@ it, at deploy time**:
 
 ```yaml
 # app.conf
-database_password = ${{ secrets.shop-db-password }}
+database_password = ${{ secrets.guestbook-db-password }}
 public_url        = ${{ env.PUBLIC_URL }}
 ```
 

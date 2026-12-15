@@ -36,7 +36,7 @@ On **Stacks**, choose **Import Compose**, give the stack a name, pick a location
 ```yaml title="docker-compose.yml"
 services:
   web:
-    image: miabi/guestbook:3.3.0
+    image: miabi/guestbook:3.4.0
     ports:
       - "8080"
       - "9090"

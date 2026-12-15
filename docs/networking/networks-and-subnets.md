@@ -31,7 +31,7 @@ flowchart TB
         end
         subgraph proxy["miabi-proxy · 10.63.0.0/16 · shared"]
             A1["routed app: web"]
-            A2["routed app: shop"]
+            A2["routed app: guestbook"]
         end
         subgraph wsA["workspace acme · default network · pool slice"]
             W1["web"]

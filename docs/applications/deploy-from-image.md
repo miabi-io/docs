@@ -14,7 +14,7 @@ If you already have a built image — from your CI pipeline, a public registry, 
 
 When creating an application, choose **Docker image** as the source.
 
-1. **Image reference** — enter the full reference, for example `ghcr.io/miabi-io/guestbook:2.0.0` or `docker.io/library/nginx`.
+1. **Image reference** — enter the full reference, for example `ghcr.io/miabi-io/guestbook:3.4.0` or `docker.io/library/nginx`.
 2. **Tag or digest** — pin the version you want to run (see below).
 3. **Registry credentials** — select stored credentials if the image is private.
 
@@ -22,7 +22,7 @@ When creating an application, choose **Docker image** as the source.
 
 You can reference an image by **tag** or by **digest**:
 
-- **Tag** (`guestbook:2.0.0`) — readable and convenient. A mutable tag like `latest` can change underneath you, so prefer version tags.
+- **Tag** (`guestbook:3.4.0`) — readable and convenient. A mutable tag like `latest` can change underneath you, so prefer version tags.
 - **Digest** (`guestbook@sha256:…`) — pins an exact, immutable image. Best for reproducible deploys where you must guarantee the bytes never change.
 
 :::tip
@@ -54,8 +54,8 @@ apiVersion: miabi.io/v1
 kind: Application
 metadata: { name: api }
 spec:
-  image: ghcr.io/acme/api
-  tag: v1.4.0
+  image: ghcr.io/miabi-io/guestbook
+  tag: "3.4.0"
   registry: ghcr        # a Registry resource, or a credential already in the workspace
 ```
 

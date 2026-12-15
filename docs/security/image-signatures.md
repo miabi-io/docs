@@ -22,8 +22,6 @@ event is logged in the public [Rekor](https://docs.sigstore.dev/logging/overview
 | `miabi/agent`, `ghcr.io/miabi-io/agent` | `miabi-io/agent` |
 | `miabi/runner`, `ghcr.io/miabi-io/runner` | `miabi-io/runner` |
 | `miabi/cli`, `ghcr.io/miabi-io/cli` | `miabi-io/cli` |
-| `miabi/hostd`, `ghcr.io/miabi-io/hostd` | `miabi-io/hostd` |
-| `miabi/pack`, `ghcr.io/miabi-io/pack` | `miabi-io/pack` |
 | `miabi/sync`, `ghcr.io/miabi-io/sync` | `miabi-io/sync` |
 | `miabi/marketplace`, `ghcr.io/miabi-io/marketplace` | `miabi-io/marketplace` |
 | `miabi/guestbook`, `ghcr.io/miabi-io/guestbook` | `miabi-io/guestbook` |

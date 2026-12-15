@@ -75,7 +75,7 @@ With two saved CLI [contexts](/docs/cicd/cli), one per install, a single command
 starts the migration on `old`, imports on `new`, and prints the report.
 
 ```bash
-miabi workspace migrate --from old --to new --workspace shop --freeze --deploy
+miabi workspace migrate --from old --to new --workspace guestbook --freeze --deploy
 ```
 
 ## 3. After the import

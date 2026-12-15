@@ -37,7 +37,7 @@ deploys to staging and production unchanged.
 
 | Field | Type | Description |
 |---|---|---|
-| `name` | string | **Required.** Lowercase `[a-z0-9-]`, starting alphanumeric. For a `Domain` it is a real hostname instead (`shop.example.com`). |
+| `name` | string | **Required.** Lowercase `[a-z0-9-]`, starting alphanumeric. For a `Domain` it is a real hostname instead (`guestbook.example.com`). |
 | `uid` | string | The resource's Miabi uid, which is specific to one install. Omit it in manifests. |
 | `labels` | map | Short identifying key/values for selection and grouping. Keys and values follow the Kubernetes rules (optional `prefix/`, max 63 chars). Reserved `miabi.io/` keys are stripped. Stored only on `Application` and `Registry` resources. |
 | `annotations` | map | Free-form descriptive metadata — owners, links, tooling hints. Keys are validated; **values are arbitrary text**. |
@@ -79,13 +79,13 @@ kind: Application
 metadata:
   name: web
 spec:
-  image: ghcr.io/acme/web
-  tag: "1.4.0"
+  image: ghcr.io/miabi-io/guestbook
+  tag: "3.4.0"
   digest: sha256:…            # immutable pin; wins over tag
   registry: ghcr              # credential for a private image
   command: ["server", "--port=8080"]
-  stack: shop                 # join a Stack (must be declared in the bundle)
-  externalLabel: shop         # pins the public URL to shop.<base-domain>
+  stack: guestbook            # join a Stack (must be declared in the bundle)
+  externalLabel: guestbook    # pins the public URL to guestbook.<base-domain>
   placement:                  # where it runs
     location: eu-central      # omit for its stack's, its databases' or the workspace default
     constraints:              # service only, Swarm syntax
@@ -124,7 +124,7 @@ spec:
       hostPort: 19090         # omit or 0 to auto-allocate
   env:
     APP_ENV: production
-    DATABASE_URL: "{{ .databases.shop-db.uri }}"
+    DATABASE_URL: "{{ .databases.guestbook-db.uri }}"
     API_KEY: "{{ .secrets.api-key }}"   # kept as a vault reference, resolved at deploy
     LICENSE_KEY: "lic-1234"
   secretEnv:                  # literal values to store encrypted at rest
@@ -154,7 +154,7 @@ spec:
 
 | Field | Notes |
 |---|---|
-| `image` | **Required** unless `source` is set — exactly one of the two. A repository, e.g. `ghcr.io/acme/web`, optionally with its tag: `image: nginx:1.25` is the same as `image: nginx` with `tag: "1.25"`. A registry port (`registry.example.com:5000/team/web`) is not a tag. |
+| `image` | **Required** unless `source` is set — exactly one of the two. A repository, e.g. `miabi/guestbook`, optionally with its tag: `image: nginx:1.25` is the same as `image: nginx` with `tag: "1.25"`. A registry port (`registry.example.com:5000/team/web`) is not a tag. |
 | `tag` | The tag to pull. Defaults to the tag in `image`, else `latest`. Setting it alongside a tag in `image` is allowed only when both match. |
 | `digest` | A `sha256:…` pin. CI writes it; GitOps converges the runtime to it. |
 | `registry` | Names a [`Registry`](#registry) credential. It need not be declared in the same bundle — an undeclared name resolves against the workspace's existing credentials. An unknown name is an error, not a silent anonymous pull. |
@@ -253,7 +253,7 @@ kind: Application
 metadata: { name: guestbook }
 spec:
   image: miabi/guestbook
-  tag: "3.0.0"
+  tag: "3.4.0"
   ports: [{ container: 8080, externalAccess: true }]
   healthcheck:
     type: http
@@ -292,14 +292,14 @@ kind: Application
 metadata: { name: web }
 spec:
   source:
-    git: https://github.com/acme/web
+    git: https://github.com/miabi-io/guestbook
     ref: main                     # branch, tag or commit; default branch when omitted
     buildMethod: auto             # auto | dockerfile | buildpack
     builder: paketobuildpacks/builder-jammy-base   # buildpack builds only
     buildpacks: [paketo-buildpacks/go]             # buildpack builds only
     buildEnv:                     # available to the BUILD, not the running container
       BP_GO_VERSION: "1.26"
-    repository: acme-github       # stored Git credential, for a private repo
+    repository: miabi-examples    # stored Git credential, for a private repo
   ports: [{ container: 8080 }]
 ```
 
@@ -357,15 +357,15 @@ apps genuinely belong together, not to solve a hostname.
 apiVersion: miabi.io/v1
 kind: Stack
 metadata:
-  name: shop
+  name: guestbook
 spec:
   description: Storefront — web, worker and its datastores
   placement:
     location: eu-central # optional; the workspace default when omitted
   env:                   # shared by every member; an app's own key of the same name wins
-    DB_HOST: "{{ .databases.shop-db.host }}"
-    DB_PASSWORD: "{{ .databases.shop-db.password }}"
-    API_TOKEN: "{{ .secrets.shop-api-token }}"
+    DB_HOST: "{{ .databases.guestbook-db.host }}"
+    DB_PASSWORD: "{{ .databases.guestbook-db.password }}"
+    API_TOKEN: "{{ .secrets.guestbook-api-token }}"
 ```
 
 Member applications that declare no `placement.location` of their own are created in the stack's location. One
@@ -389,7 +389,7 @@ dedicated logical database with its own credentials.
 apiVersion: miabi.io/v1
 kind: Database
 metadata:
-  name: shop-db
+  name: guestbook-db
 spec:
   engine: postgres      # postgres | mysql | mariadb | redis | mongodb | libsql
   version: "17-alpine"
@@ -498,7 +498,7 @@ With Enterprise [database sizes](/docs/workspaces/plans-and-quotas#database-size
 names a size instead of `memory` and `cpu` (setting both is an error). In a workspace whose plan offers
 sizes, plain `memory` and `cpu` get the smallest offered size covering them.
 
-Reference the result from an app's env with `{{ .databases.shop-db.* }}` — see
+Reference the result from an app's env with `{{ .databases.guestbook-db.* }}` — see
 [interpolation](#interpolation). The database is also attached to the app that references it, so it
 appears under that app with its scoped connection revealable there.
 
@@ -815,9 +815,9 @@ A Git credential: a repository URL and how to authenticate to it. Applications b
 apiVersion: miabi.io/v1
 kind: GitRepository
 metadata:
-  name: acme-github
+  name: miabi-examples
 spec:
-  url: https://github.com/acme/web.git
+  url: https://github.com/miabi-io/examples.git
   auth: token            # public | token | ssh
   username: x-access-token   # optional
   secretRef: github-token    # the Secret or SealedSecret holding the token or SSH key
@@ -860,11 +860,11 @@ step with Git.
 apiVersion: miabi.io/v1
 kind: GitSource
 metadata:
-  name: shop
+  name: guestbook
 spec:
-  repository: acme-github     # a GitRepository; or repo: <url> for a public repository
+  repository: miabi-examples  # a GitRepository; or repo: <url> for a public repository
   ref: main
-  path: deploy/shop
+  path: gitops/full-stack
   syncPolicy: auto
   prune: true
   requireSealedSecrets: true
@@ -909,7 +909,7 @@ An HTTP routing rule: hostnames (and an optional path) to an application's port,
 apiVersion: miabi.io/v1
 kind: Route
 metadata:
-  name: shop-web
+  name: guestbook-web
 spec:
   hosts:                    # one route can answer on several hostnames
     - example.com
@@ -1079,11 +1079,11 @@ volumes — on a cron schedule. `metadata.name` is unique in the workspace.
 apiVersion: miabi.io/v1
 kind: CronJob
 metadata:
-  name: nightly-report
+  name: nightly-cleanup
 spec:
-  app: shop-api                # the Application it runs in
+  app: guestbook               # the Application it runs in
   schedule: "0 2 * * *"        # 5-field cron, UTC
-  command: ["./shop-api", "report", "send"]
+  command: ["cleanup"]
   entrypoint: []               # optional: override the image's entrypoint
   image: ""                    # optional: another image; omitted runs the app's active release
   registry: ghcr               # optional: Registry that pulls image (only with image)
@@ -1096,7 +1096,7 @@ spec:
   placement:
     node: worker-2             # optional; see below
   env:                         # optional: the run's own variables, on top of the app's
-    REPORT_FORMAT: pdf
+    LOG_LEVEL: info
     SMTP_PASSWORD: "{{ .secrets.smtp-password }}"
   secretEnv: []                # env keys whose literal values are stored encrypted
   inheritEnv: true             # false: runs get only env and MIABI_*, not the app's
@@ -1130,8 +1130,8 @@ kind: Job
 metadata:
   name: migrate
 spec:
-  app: shop-api
-  command: ["./shop-api", "migrate", "up"]
+  app: guestbook
+  command: ["migrate"]
   runPolicy: beforeRelease   # onChange (default) | once | onRelease | beforeRelease
   timeoutSeconds: 600        # required for beforeRelease
   historyLimit: 5
@@ -1236,9 +1236,9 @@ updated or pruned.
 apiVersion: miabi.io/v1
 kind: Project
 metadata:
-  name: shop
+  name: guestbook
 spec:
-  description: Storefront and its dependencies
+  description: Guestbook and its dependencies
   resources:
     - apiVersion: miabi.io/v1
       kind: Volume
@@ -1248,7 +1248,7 @@ spec:
       kind: Application
       metadata: { name: web }
       spec:
-        image: ghcr.io/acme/web
+        image: miabi/guestbook
         mounts:
           - volume: web-data
             path: /data
@@ -1271,7 +1271,7 @@ Config's file contents are rendered as templates before they are applied. Four c
 Helper functions: `randAlphaNum`, `randHex`, `base64`, `default`, `lower`, `upper`.
 
 An unresolvable reference is a **hard error**, never a silently empty value. Names containing hyphens
-work (`{{ .databases.shop-db.uri }}`).
+work (`{{ .databases.guestbook-db.uri }}`).
 
 ### Addressing another application
 
@@ -1283,13 +1283,13 @@ resolves at runtime:
 kind: Application
 metadata: { name: api }
 spec:
-  image: ghcr.io/acme/api
+  image: miabi/guestbook
   ports: [{ container: 8080 }]
 ---
 kind: Application
 metadata: { name: web }
 spec:
-  image: ghcr.io/acme/web
+  image: nginx:1.27
   env:
     API_URL: "{{ .applications.api }}"          # http://api:8080
     API_HOST: "{{ .applications.api.host }}"    # api
@@ -1328,12 +1328,12 @@ a `Stack`'s, or a `Job`'s or `CronJob`'s, filled in when the run starts):
 kind: Application
 metadata: { name: web }
 spec:
-  image: ghcr.io/acme/web
+  image: miabi/guestbook
   ports: [{ container: 8080, externalAccess: true }]
   env:
-    PUBLIC_URL: "{{ .applications.web.public_url }}"                    # https://shop.example.com
+    PUBLIC_URL: "{{ .applications.web.public_url }}"                    # https://guestbook.example.com
     OAUTH_CALLBACK: "{{ .applications.web.public_url }}/auth/callback"
-    HOST: "{{ .apps.web.public_host }}"                                 # shop.example.com
+    HOST: "{{ .apps.web.public_host }}"                                 # guestbook.example.com
 ```
 
 | Field | Value |
