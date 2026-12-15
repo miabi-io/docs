@@ -45,7 +45,7 @@ There is no separate "agent account" to provision or revoke. Revoking the token 
 The **[CLI](/docs/cicd/cli)**, installed and authenticated:
 
 ```bash
-brew install miabi-io/tap/miabi
+brew install miabi-io/tap/miabi      # Windows: irm https://raw.githubusercontent.com/miabi-io/cli/main/install.ps1 | iex
 
 export MIABI_SERVER="https://miabi.example.com"
 export MIABI_TOKEN="mb_…"          # Developers → API Keys

@@ -25,6 +25,9 @@ releases, and the authoritative command reference live on GitHub:
 
 ## Install
 
+The console shows these commands under **Developers → CLI access**, filled in with its own URL and
+the workspace you have open.
+
 **Homebrew** (macOS and Linux):
 
 ```bash
@@ -94,6 +97,7 @@ Or log in once for interactive use. `miabi login` stores the URL + token in `~/.
 
 ```bash
 miabi login --server https://miabi.example.com   # opens the browser to sign in (password or SSO)
+miabi login --workspace acme                     # sign in and make acme the active workspace
 miabi login --no-browser                         # no local callback: paste a token from /request-token
 miabi --token "$MIABI_TOKEN" login               # non-interactive: validate and save this token
 ```
@@ -102,6 +106,11 @@ By default `login` opens the console's `/cli/authorize` page and captures the to
 one-time code sent to a local callback — nothing to copy and paste. When a token is already set with
 `--token` or `MIABI_TOKEN`, it validates and saves that instead; `--web` forces the browser flow
 anyway. Without `--server`, `login` re-authenticates the current context's server.
+
+`--workspace` (name, UID or id) also sets the context's active workspace, as `miabi workspace switch`
+would; the console's **CLI access** page fills it in with the workspace you have open. If the
+workspace isn't one of yours, the sign-in is still saved and `login` exits with an error, so fix it
+with `miabi workspace switch` rather than signing in again.
 
 ### Narrowing what the token may do
 
@@ -151,7 +160,8 @@ miabi --context prod apps ls         # target one context for a single command
 ## Context: workspace and app
 
 Most commands act on an app in a workspace. Rather than repeating those every time, set them once as
-part of the current context in `~/.miabi/config.yaml`:
+part of the current context in `~/.miabi/config.yaml` — or pick the workspace while signing in with
+`miabi login --workspace acme`:
 
 ```bash
 miabi workspace list                 # name, display name, role  (alias: ws)
@@ -165,7 +175,7 @@ miabi use --clear                    # unbind
 ```
 
 With an app bound, app commands need no argument (`miabi apps deploy` targets the bound app). The
-binding is **per workspace** and is cleared when you switch workspaces. You can always override
+binding is **per workspace** and is cleared when you switch to another workspace. You can always override
 per-command with a positional app argument or `--workspace/-w`. A workspace-bound token already
 targets its workspace, so it needs no `workspace switch`.
 
@@ -176,7 +186,7 @@ argument**, or use the app bound with `miabi use`.
 
 | Command | What it does |
 |---|---|
-| `miabi login [--no-browser \| --web] [--scopes read,write,deploy]` · `miabi whoami` | Sign in and save a context; show identity, scopes, and active context. |
+| `miabi login [--no-browser \| --web] [--scopes read,write,deploy] [--workspace <name>]` · `miabi whoami` | Sign in and save a context, optionally with its active workspace; show identity, scopes, and active context. |
 | `miabi context ls \| current \| use \| delete` | List, show, switch, or remove saved contexts (alias: `ctx`). |
 | `miabi workspace ls \| show \| switch <name-or-id>` | List, show, or set the active workspace (alias: `ws`). |
 | `miabi workspace migration start \| status \| cancel` · `workspace import` · `workspace migrate` · `workspace unfreeze` | Move a workspace to another Miabi install — see [Migration](/docs/operations/migration). |
