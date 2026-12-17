@@ -534,6 +534,7 @@ status to gate a pipeline on the rollout.
 ## Related
 
 - [AI agents (MCP)](/docs/cicd/mcp) — expose the panel to Claude, Cursor, or any MCP client via `miabi mcp`.
+- [VS Code extension](/docs/cicd/vscode) ([Marketplace](https://marketplace.visualstudio.com/items?itemName=miabi-io.miabi)) — validate manifests, preview plans and deploy from the editor, running this CLI underneath.
 - [API tokens](/docs/security/api-tokens) — create the token the CLI authenticates with.
 - [GitOps](/docs/cicd/gitops) — the declarative counterpart driven by `miabi apply` / `miabi delete`.
 - [GitHub Actions](/docs/cicd/github-actions) — the official action that wraps `miabi apps deploy`.
