@@ -10,7 +10,8 @@ Every resource Miabi can manage declaratively, and every field its `spec` accept
 all four consumers: the [apply API](/docs/cicd/gitops#one-shot-apply), [GitOps
 reconciliation](/docs/cicd/gitops), the [`miabi` CLI](/docs/cicd/cli), and the [Terraform provider](/docs/cicd/terraform).
 
-Manifests are **strictly parsed** — an unknown key is an error, not a silently ignored typo.
+Manifests are **strictly parsed** — an unknown key is an error, not a silently ignored typo. The
+[VS Code extension](/docs/cicd/vscode) completes and validates them against this schema as you type.
 
 ## Document shape
 

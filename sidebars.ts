@@ -190,6 +190,7 @@ const sidebars: SidebarsConfig = {
         'cicd/cli',
         'cicd/mcp',
         'cicd/terraform',
+        'cicd/vscode',
         'cicd/pipelines',
         'cicd/versioning',
         'cicd/runners',

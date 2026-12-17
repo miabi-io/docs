@@ -11,7 +11,7 @@ secrets, middlewares and routes in HCL, then `plan` and `apply` them like the re
 infrastructure. It works the same with **Terraform** and **OpenTofu**.
 
 - Registry: [`miabi-io/miabi`](https://registry.terraform.io/providers/miabi-io/miabi/latest) on the
-  Terraform Registry
+  Terraform Registry and [the OpenTofu Registry](https://search.opentofu.org/provider/miabi-io/miabi/latest)
 - Source: [github.com/miabi-io/terraform-provider-miabi](https://github.com/miabi-io/terraform-provider-miabi)
 - Per-resource reference: the [registry docs](https://registry.terraform.io/providers/miabi-io/miabi/latest/docs)
 
@@ -64,11 +64,6 @@ provider "miabi" {
 export MIABI_TOKEN="mb_…"
 terraform init
 ```
-
-:::note OpenTofu
-The provider's listing in the OpenTofu registry is pending. If `tofu init` can't find `miabi-io/miabi`,
-give the full address: `source = "registry.terraform.io/miabi-io/miabi"`.
-:::
 
 The provider reads the same settings as the `miabi` CLI:
 
