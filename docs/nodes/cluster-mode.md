@@ -275,7 +275,7 @@ This is what makes cross-node work.
 
 Outside cluster mode, a workspace's default network is a node-local **bridge** — recreated on each node with the same name and subnet, but as disconnected islands. In cluster mode it becomes a **Swarm overlay**: one network that spans every node, attachable, and encrypted.
 
-Because every app and every database already joins the workspace's default network, that single change is what lets an app on one node resolve and reach a database on another, by name, with no published ports.
+Because every app and every database already joins the workspace's default network, that single change is what lets an app on one node resolve and reach a database on another, at its in-network address, with no published ports.
 
 ### Applying it to existing workspaces
 

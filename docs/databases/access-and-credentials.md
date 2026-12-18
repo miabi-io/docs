@@ -32,7 +32,7 @@ and Miabi injects the connection details as **environment variables** backed by 
 |---|---|
 | `DB_URL` | The full connection URL, as a reference to its managed secret |
 | `DATABASE_URL` | Same as `DB_URL`. **Deprecated**: kept for existing apps, use `DB_URL` |
-| `DB_HOST` / `DB_PORT` | The in-network host and port |
+| `DB_HOST` / `DB_PORT` | The in-network host and port: the database's generated host (such as `mb-db-0fmqogzo-43`), shown on its page as **In-network address**. A database does not answer to its name |
 | `DB_NAME` | The logical database |
 | `DB_USER` | The database's own scoped user |
 | `DB_PASSWORD` | That user's password, as a reference to its managed secret |

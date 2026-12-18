@@ -45,7 +45,7 @@ A quota is an upper bound on a countable resource. Typical quotas include:
 | CPU & memory | CPU and memory across all apps. A replicated service app counts once per replica. |
 | Cron jobs | Scheduled jobs. |
 | Volumes / Total storage | Managed volumes, and total disk across volumes and database data volumes. |
-| Networks | Custom Docker networks. |
+| Networks | Docker networks, the workspace's default network included. |
 | API keys | [API keys](/docs/security/api-tokens) bound to the workspace. Account-wide keys don't count. |
 | Members | Workspace members, Owners included. |
 | Runners | Build and pipeline runners the workspace may register. |

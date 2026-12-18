@@ -34,12 +34,15 @@ their names.*
 
 Every workspace has a **default network** from the moment it is created.
 
-- Every **application**, **database** and **job** in the workspace joins it, so they reach each other
-  by name. Each container answers to its resource's own name, which is what
-  `{{ .applications.<name>.host }}` resolves to in a
-  [manifest](/docs/cicd/manifest-reference#addressing-another-application).
+- Every **application**, **database** and **job** in the workspace joins it, so they reach each other.
+- An application answers to its own name, which is what `{{ .applications.<name>.host }}` resolves to
+  in a [manifest](/docs/cicd/manifest-reference#addressing-another-application).
+- A database answers to its generated host, such as `mb-db-0fmqogzo-43`, not to its name. Its page
+  shows it as **In-network address**, and an attached app gets it as `DB_HOST`. See
+  [Access and credentials](/docs/databases/access-and-credentials).
 - It cannot be deleted and nothing can be detached from it.
-- It does not count against the plan's network quota.
+- It counts as one network in the plan's [Networks quota](/docs/workspaces/plans-and-quotas): with a
+  quota of `1`, the workspace has no room for a custom network.
 
 Address another resource by its name, never by IP. A container's address changes on every redeploy.
 
@@ -72,7 +75,7 @@ the network page shows the result under **Reach**:
 | Location | Driver | Reach |
 |---|---|---|
 | A single node, or a cluster without Swarm | `bridge` | **Local to each node.** Each node running one of the network's containers gets its own copy, with the same name and subnet, but the copies are not connected. An app on one node cannot reach a database on another, and Miabi refuses to attach them. |
-| A [swarm cluster](/docs/nodes/cluster-mode) | `overlay` | **Spans the location, encrypted.** An app on one node reaches a database on another by name, with no published port. |
+| A [swarm cluster](/docs/nodes/cluster-mode) | `overlay` | **Spans the location, encrypted.** An app on one node reaches a database on another at its in-network address, with no published port. |
 
 Networks never span locations: attaching a resource of another location is refused.
 

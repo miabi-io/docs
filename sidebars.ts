@@ -12,6 +12,7 @@ const sidebars: SidebarsConfig = {
         'getting-started/configuration',
         'getting-started/quickstart',
         'getting-started/existing-server',
+        'getting-started/migrating-from-kubernetes',
       ],
     },
     {
