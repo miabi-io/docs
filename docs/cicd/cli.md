@@ -196,7 +196,7 @@ argument**, or use the app bound with `miabi use`.
 | `miabi use [app] \| --clear` | Bind (or show/clear) the default app. |
 | `miabi apps ls` | List the workspace's applications with readiness, live status, restart count and image tag (marks the bound app). `-o wide` adds image, runtime and node. |
 | `miabi apps manifest [app]` | Print the application as a `miabi.io/v1` manifest (alias `export`; `--include-jobs` adds its Jobs and CronJobs). Secret env vars are listed by name with an empty value; an app owned by a GitSource is refused. |
-| `miabi apps create <name> (--image <img> [--tag] \| --git-repo <url> [--git-ref] [--build-method]) [--port] [--node <id>] [--use]` | Create an app from an image or Git source. `--build-method` is `auto`, `dockerfile`, or `buildpack`. |
+| `miabi apps create <name> (--image <img> [--tag] \| --git-repo <url> [--git-ref] [--build-method]) [--port] [--command <args>] [--entrypoint <args>] [--node <id>] [--use]` | Create an app from an image or Git source. `--build-method` is `auto`, `dockerfile`, or `buildpack`. `--command` and `--entrypoint` replace the image's `CMD` and `ENTRYPOINT` (space-separated); `--entrypoint ""` clears the image's entrypoint, as with `docker run`. |
 | `miabi apps deploy [app] [--tag <tag>] [--strategy <s>] [--no-cache] [--wait] [--timeout 10m]` | Deploy; `--wait` blocks and exits non-zero on failure. `--no-cache` rebuilds every layer (Git-source apps). |
 | `miabi apps start \| stop \| restart [app]` | Control the app's container. |
 | `miabi apps rollback [app] (--to <version> \| --to-previous) [--yes] [--wait] [--timeout 10m]` | Roll back to a previous release; `--wait` blocks until the rollback deployment finishes and exits non-zero on failure. |

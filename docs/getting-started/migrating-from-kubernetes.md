@@ -104,7 +104,6 @@ spec:
           ports: [{ containerPort: 8080 }]
           env:
             - { name: LOG_LEVEL, value: info }
-          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 10 }
           resources: { limits: { memory: 512Mi, cpu: 500m } }
       nodeSelector: { disk: ssd }
 ```
@@ -122,15 +121,14 @@ spec:
   deployment: { runtime: service, replicas: 3, strategy: rolling }
   placement: { constraints: [node.labels.disk==ssd] }
   ports: [{ name: http, container: 8080 }]
-  healthcheck: { type: http, path: /healthz, intervalSeconds: 10 }
   resources: { memory: 512Mi, cpu: "0.5" }
   env:
     LOG_LEVEL: info
 ```
 
 - The namespace becomes the workspace you apply to. It is not written in the manifest.
-- Kubernetes `args` becomes `command`. Kubernetes `command` replaces the image's ENTRYPOINT, which an
-  `Application` can't do: put the entrypoint in the image.
+- Kubernetes `args` becomes `command`, and Kubernetes `command` becomes `entrypoint`. See
+  [command and entrypoint](/docs/cicd/manifest-reference#command-and-entrypoint).
 - CPU in millicores becomes cores: `500m` is `"0.5"`. Memory units stay the same.
 - The Service and Ingress in front of `api` become a [`Route`](/docs/routes/creating-routes), or
   `externalAccess: true` on the port for a URL on the platform's domain.

@@ -61,6 +61,7 @@ Miabi creates one application per service, inside the new stack:
 | `ports` | Declared container ports. A published host port (`"8443:443"`) becomes a [host-port request](/docs/security/security-center#host-ports) an admin approves, unless the workspace is privileged. One already in use is still filed, and the import names what holds it. |
 | `environment` | The app's environment variables, in map or list form. They are imported as plain variables: mark passwords and tokens as secrets afterwards. |
 | `command` | The app's command, in string or list form. |
+| `entrypoint` | The app's entrypoint, in string or list form. An empty value (`""` or `[]`) clears the image's entrypoint, as in Compose. |
 | `deploy.resources.reservations.devices`, `gpus` | An NVIDIA GPU reservation becomes the app's [GPU request](/docs/applications/gpus): `count` sets how many GPUs, and `capabilities` other than `gpu` become its driver capabilities. `count: all` and `gpus: all` import as 1 GPU, and `device_ids` import as that many GPUs without the specific IDs. If the workspace's plan does not allow GPUs, the app is created without them and the import says why. |
 | `volumes` | A named volume becomes a Miabi [volume](/docs/storage/volumes) called `<stack>-<volume>`, shared by every service that mounts it. An anonymous volume (`/data`) gets one of its own. A bind mount (`./config:/etc/app`) is skipped. |
 

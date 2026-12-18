@@ -47,6 +47,13 @@
           "description": "sha256:… (immutable pin)",
           "type": "string"
         },
+        "entrypoint": {
+          "description": "Entrypoint overrides the image's ENTRYPOINT; [\"\"] clears it.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "env": {
           "additionalProperties": {
             "type": "string"
@@ -54,7 +61,7 @@
           "type": "object"
         },
         "externalLabel": {
-          "description": "ExternalLabel is platform-wide unique; one another application holds fails the apply.",
+          "description": "ExternalLabel is platform-wide unique; a claimed one is ignored for a generated label.",
           "type": "string"
         },
         "healthcheck": {

@@ -85,6 +85,7 @@ spec:
   digest: sha256:…            # immutable pin; wins over tag
   registry: ghcr              # credential for a private image
   command: ["server", "--port=8080"]
+  entrypoint: ["/tini", "--"] # optional: replaces the image ENTRYPOINT
   stack: guestbook            # join a Stack (must be declared in the bundle)
   externalLabel: guestbook    # pins the public URL to guestbook.<base-domain>
   placement:                  # where it runs
@@ -159,7 +160,8 @@ spec:
 | `tag` | The tag to pull. Defaults to the tag in `image`, else `latest`. Setting it alongside a tag in `image` is allowed only when both match. |
 | `digest` | A `sha256:…` pin. CI writes it; GitOps converges the runtime to it. |
 | `registry` | Names a [`Registry`](#registry) credential. It need not be declared in the same bundle — an undeclared name resolves against the workspace's existing credentials. An unknown name is an error, not a silent anonymous pull. |
-| `command` | Overrides the image's command (argv form). |
+| `command` | Replaces the image's `CMD` (argv form). Omit it to keep the image's. |
+| `entrypoint` | Replaces the image's `ENTRYPOINT` (argv form); `command` is passed to it as arguments. `[""]` clears the image's entrypoint, so `command` runs on its own. Omit it to keep the image's. Not allowed with `source.buildMethod: buildpack`, whose launcher is the entrypoint. See [command and entrypoint](#command-and-entrypoint). |
 | `stack` | Must name a [`Stack`](#stack) **in the same bundle**. Members share a network and resolve each other by name. Joins the app to the stack on create, and moves it when changed; omit it to keep a membership set in the console. A single-app export leaves it out, since it carries no Stack. |
 | `placement.location` | The [location](/docs/nodes/cluster-mode#locations) the app is created in, by name. Omit it to use its stack's location; else, when every database it references sits in one location, that location; else the workspace default. An app that mounts a volume is created on that volume's node. Fixed once created — see [locations](#locations). |
 | `placement.constraints` | Service only. Swarm placement constraints, such as `node.labels.disk==ssd` or `node.role!=manager`, narrowing the nodes of the app's location it runs on. An empty list clears them; omitting the field keeps them. A plan's [node pool](/docs/nodes/cluster-mode#node-pools) still applies on top. |
@@ -196,6 +198,27 @@ and `security.addCapabilities`, are read as `security.runAsUser`, `deployment.st
 `security.capabilities.add`. Setting an old spelling together with its new one is an error, and an
 export always writes the new ones.
 :::
+
+### Command and entrypoint
+
+`command` and `entrypoint` use Docker Compose's meaning, not Kubernetes'. The container runs
+`entrypoint` followed by `command`, and each one left out falls back to the image's own.
+
+| Miabi | Dockerfile | Compose | Kubernetes |
+|---|---|---|---|
+| `entrypoint` | `ENTRYPOINT` | `entrypoint` | `command` |
+| `command` | `CMD` | `command` | `args` |
+
+```yaml
+spec:
+  image: ghcr.io/acme/api
+  entrypoint: ["/usr/bin/tini", "--"]
+  command: ["api", "serve", "--port", "8080"]
+```
+
+`entrypoint: [""]` clears the image's entrypoint, so `command` runs as the whole command line. An
+empty list, or leaving the field out, keeps the image's. A [Job or CronJob](#cronjob) on the app's
+release keeps the app's `entrypoint` unless it sets its own.
 
 ### Pinning to a node
 
@@ -1108,6 +1131,7 @@ spec:
 | `app` | **Required.** Can't change: moving a schedule to another app is a delete and a create. |
 | `schedule` | **Required.** Checked when the plan is built, so a bad expression fails before anything applies. Missed fires while the control plane is down are not run afterwards. |
 | `command` | **Required.** A list of arguments, not a shell line. |
+| `entrypoint` | Replaces the image's `ENTRYPOINT`. Omitted, a run on the app's release keeps the app's `entrypoint`, like `docker compose run`; a run on another `image` keeps that image's. `[""]` clears it. |
 | `concurrencyPolicy` | What a fire does while the previous run is active: start another, skip this fire, or cancel the running one. |
 | `suspend` | Only compared when stated. Leave it out and a pause made in the console survives the next sync. |
 | `env` / `secretEnv` | The run's own variables, added on top of the app's and replacing any of the same name. Values support [interpolation](#interpolation) as an application's env does: a secret or database credential is kept as a vault reference and resolved when the run starts. List a key under `secretEnv` to store a literal value encrypted. Owned by the manifest: a key removed from `env` is removed from the schedule. |
@@ -1426,7 +1450,7 @@ A `Secret` with neither `value` nor `generate: true` fails when it is created, r
 The plan compares desired state against a live snapshot. Not every field participates, so a converged
 resource never shows phantom drift:
 
-**Diffed** — image, tag, digest, the build `source`, command, registry, resource caps, non-secret env,
+**Diffed** — image, tag, digest, the build `source`, command, entrypoint, registry, resource caps, non-secret env,
 container labels, the `security` block, and per-port exposure (`externalAccess` / `publish` as present-or-not).
 
 **Diffed only when stated** — `deployment` (runtime, replicas, strategy, update), `placement`
