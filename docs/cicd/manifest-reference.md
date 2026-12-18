@@ -93,8 +93,8 @@ spec:
     constraints:              # service only, Swarm syntax
       - node.labels.disk==ssd
   deployment:                 # how it runs and rolls out
-    runtime: service          # container (default) | service — a replicated Swarm service
-    replicas: 3               # service only; omit to keep the current count
+    runtime: service          # container (default) | service; replicas above 1 imply service
+    replicas: 3               # above 1 runs a service; omit to keep the current count
     strategy: rolling         # recreate | rolling | canary; omit to keep the app's
     update:                   # service only — how a release rolls out
       parallelism: 1
@@ -166,10 +166,10 @@ spec:
 | `placement.location` | The [location](/docs/nodes/cluster-mode#locations) the app is created in, by name. Omit it to use its stack's location; else, when every database it references sits in one location, that location; else the workspace default. An app that mounts a volume is created on that volume's node. Fixed once created — see [locations](#locations). |
 | `placement.constraints` | Service only. Swarm placement constraints, such as `node.labels.disk==ssd` or `node.role!=manager`, narrowing the nodes of the app's location it runs on. An empty list clears them; omitting the field keeps them. A plan's [node pool](/docs/nodes/cluster-mode#node-pools) still applies on top. |
 | `placement.node` | A node of the app's location, by its [node name](/docs/nodes/node-placement#node-names). A container runs there; a service gets it as a constraint at each deploy. Omitting it keeps the current pin. See [pinning to a node](#pinning-to-a-node). |
-| `deployment.runtime` | `container` (default) runs one Docker container; `service` runs a replicated Swarm service, which needs a location that runs a swarm — see [cluster mode](/docs/nodes/cluster-mode). Omitted, a new app is a container and an existing app keeps its runtime; stated, a change converges. |
-| `deployment.replicas` | Service only, 1–100. Omit it to keep the count the app runs at, so a scale made in the console is not undone. |
+| `deployment.runtime` | `container` (default) runs one Docker container; `service` runs a replicated Swarm service, which needs a location that runs a swarm — see [cluster mode](/docs/nodes/cluster-mode). Omitted, `replicas` above 1, `deployment.update` or `placement.constraints` make the app a service; otherwise a new app is a container and an existing app keeps its runtime. Stated, a change converges, and it always wins. |
+| `deployment.replicas` | 1–100. Above 1 runs the app as a service, so `runtime: service` can be left out. `replicas: 1` never changes the runtime: a service scaled to one stays a service, and turning it back into a container takes `runtime: container`. Omit it to keep the count the app runs at, so a scale made in the console is not undone. |
 | `deployment.strategy` | How a new release replaces the running one: `recreate`, `rolling` (default) or `canary`. **Omit it** to leave whatever the app is configured with in the console. A canary needs a running release to shift traffic against, so the first deploy of an app is always a straight rollout. Canary weights and interval stay console-side — they tune a rollout in flight rather than describing desired state. |
-| `deployment.update` | Service only. `parallelism` tasks are replaced at a time, with `delaySeconds` between batches. Omit it to keep the app's setting. Setting `deployment.replicas`, `deployment.update` or `placement.constraints` without `deployment.runtime: service` is an error, not a silent no-op. |
+| `deployment.update` | Service only. `parallelism` tasks are replaced at a time, with `delaySeconds` between batches. Omit it to keep the app's setting. Setting it, `deployment.replicas` above 1 or `placement.constraints` alongside `runtime: container` is an error, not a silent no-op. |
 | `externalLabel` | Pins the external-access subdomain. Platform-wide unique: one another application holds fails the apply. Omitted, the app keeps its current label. |
 | `ports` | See [port exposure](#port-exposure). |
 | `env` / `secretEnv` | Every `secretEnv` key must also appear in `env`. Values support [interpolation](#interpolation). A key that reads a secret or a database credential (`{{ .secrets.* }}`, `{{ .databases.<name>.password }}`, `.uri`) needs no `secretEnv`: it is stored as a vault reference and resolved at deploy, and a credential that has to be stored as its value is encrypted automatically — see [secrets in env](#secrets-in-env). List a key under `secretEnv` when you write a sensitive value into the manifest literally. |
