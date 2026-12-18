@@ -86,6 +86,10 @@ Miabi checks the membership whenever a platform role changes, at startup and eve
 an install that predates this rule converges on its own. Every change is in the audit log with the
 reason `platform-admin-sync`.
 
+The workspace itself is protected: it can't be deleted, renamed or [restricted](#restricting-a-workspace). It is
+[privileged](#privileged-workspaces), and pinned to the **Unlimited** system plan, which gives it every capability
+and no quota (see [Plans & Quotas](/docs/workspaces/plans-and-quotas)).
+
 ## Privileged workspaces
 
 A workspace can be marked **privileged**, which relaxes the guards that exist to protect

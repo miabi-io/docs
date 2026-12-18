@@ -275,7 +275,7 @@ This is what makes cross-node work.
 
 Outside cluster mode, a workspace's default network is a node-local **bridge** — recreated on each node with the same name and subnet, but as disconnected islands. In cluster mode it becomes a **Swarm overlay**: one network that spans every node, attachable, and encrypted.
 
-Because every app and every database already joins the workspace's default network, that single change is what lets an app on one node resolve and reach a database on another, by name, with no published ports.
+Because every app and every database already joins the workspace's default network, that single change is what lets an app on one node resolve and reach a database on another, at its in-network address, with no published ports.
 
 ### Applying it to existing workspaces
 
@@ -328,7 +328,7 @@ If your control plane uses a **self-signed or private-CA certificate**, the agen
 
 With cluster mode on, new apps created **in the console** default to the replicated **service** runtime: replicas, rolling updates, and rescheduling across nodes. You can switch any app back to a single **container**.
 
-Declarative sources — [GitOps](/docs/cicd/gitops), Terraform, marketplace templates — are deliberately **excluded** from that default, so a manifest produces the same runtime every apply regardless of whether cluster mode happened to be on. They stay containers unless the manifest sets [`deployment.runtime: service`](/docs/cicd/manifest-reference#application), along with `deployment.replicas`, `deployment.update` and `placement.constraints`, and they still join the workspace overlay, so they reach databases on other nodes just fine.
+Declarative sources — [GitOps](/docs/cicd/gitops), Terraform, marketplace templates — are deliberately **excluded** from that default, so a manifest produces the same runtime every apply regardless of whether cluster mode happened to be on. They stay containers unless the manifest sets [`deployment.runtime: service`](/docs/cicd/manifest-reference#application) or a service-only setting: `deployment.replicas` above 1, `deployment.update` or `placement.constraints`. They still join the workspace overlay, so they reach databases on other nodes just fine.
 
 Miabi also keeps **stateful** apps (those holding node-local storage) as node-pinned containers, so their data is never left behind.
 
