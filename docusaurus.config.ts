@@ -126,6 +126,13 @@ const config: Config = {
             {label: 'Posta', href: 'https://github.com/goposta/posta'},
           ],
         },
+        {
+          title: 'Community',
+          items: [
+            {label: 'YouTube', href: 'https://www.youtube.com/@miabi-io'},
+            {label: 'GitHub Discussions', href: 'https://github.com/miabi-io/miabi/discussions'},
+          ],
+        },
       ],
       copyright: `Copyright © ${new Date().getFullYear()} Miabi. Community edition licensed under AGPL-3.0-or-later.`,
     },
