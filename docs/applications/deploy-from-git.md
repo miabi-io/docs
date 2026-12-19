@@ -16,20 +16,47 @@ When creating an application, choose **Git repository** as the source. Any Git h
 HTTPS works — GitHub, GitLab, and Bitbucket are simply the common cases; there is no provider to
 select.
 
-1. **Repository** — pick a saved repository to reuse its URL and credentials, or leave it on
-   **Public URL** for a public repo.
-2. **Repository URL** — the HTTPS clone URL (optional when a saved repository is selected).
+1. **Repository** — pick a saved repository, or **Enter a repository URL**.
+2. **Repository URL** — the clone URL, when no saved repository is picked. Miabi adds it to
+   **Sources → Git Repositories** and attaches the app to it; if the URL is already saved, the app
+   uses that repository instead.
 3. **Branch / ref** — the branch to deploy (for example `main` or `production`).
 4. **Build method** — see [How builds work](#how-builds-work).
+5. **Source path** — the folder to build from, for a monorepo. Leave it empty for the repository
+   root.
 
-Miabi builds from the repository root. There is currently no per-application build-context or
-subdirectory setting, so monorepos need a `Dockerfile` at the root.
+The repository record owns the URL and its credentials: changing the URL there moves every app that
+uses it, and a repository's page lists the apps, pipelines and GitOps projects using it.
+
+### Monorepos
+
+Point **Source path** at the service's folder. The Dockerfile is looked up there (or at the path
+set under **Dockerfile options**, relative to the source path), and the folder is the build
+context. In a manifest:
+
+```yaml
+kind: Application
+metadata: { name: api }
+spec:
+  source:
+    git: https://github.com/miabi-io/examples.git
+    path: go
+  ports: [{ container: 8080 }]
+```
+
+From the CLI:
+
+```bash
+miabi apps create api --git-repo https://github.com/miabi-io/examples.git --path go
+```
 
 ## Git credentials
 
-For private repositories, Miabi needs access. Save the repository under **Sources → Git
-Repositories** with an access **token**: the credential is stored per workspace, encrypted at rest,
-and reused across applications. To keep it in Git too, declare it as a
+For private repositories, Miabi needs access. Add an access **token** to the repository under
+**Sources → Git Repositories**; a repository Miabi created from a URL you entered is marked
+*Auto-created* and starts without one. When its connection check fails, the app page shows a banner
+with an **Add credentials** link. The credential is stored per workspace, encrypted at rest, and
+reused by every application on that repository. To keep it in Git too, declare it as a
 [`GitRepository`](/docs/cicd/manifest-reference#gitrepository) manifest that references the token
 in the vault.
 
@@ -50,6 +77,20 @@ The app's **Build method** decides how the image is built:
 - **Auto** (the default) — builds the repository's `Dockerfile` when there is one, otherwise uses buildpacks.
 - **Dockerfile** — always builds the `Dockerfile`. This gives you full control over the runtime.
 - **Buildpacks** — Cloud Native Buildpacks detect the language and produce a runnable image without you writing any Docker configuration. An optional **Builder image** overrides the platform's default builder.
+
+### Dockerfile options
+
+Under **Dockerfile options** (and the `build.dockerfile` block of a
+[manifest](/docs/cicd/manifest-reference#building-from-source)):
+
+- **Dockerfile** — the file to build, relative to the source path. Default `Dockerfile`.
+- **Target stage** — builds one stage of a multi-stage Dockerfile.
+- **Build args** — passed as `--build-arg`. A value containing `${{ secrets.NAME }}` is resolved
+  from the vault at build time and passed as a build secret instead, so it never lands in an image
+  layer. Read it with `RUN --mount=type=secret,id=NAME`; see
+  [build secrets](/docs/cicd/manifest-reference#build-secrets).
+
+These options, and a source path on a buildpack build, need a runner on version 0.5.0 or later.
 
 Every build runs on a registered [runner](/docs/cicd/runners), which pushes the image to the registry;
 the node only pulls it. There is no fallback to building on the node: with no runner available, the
@@ -110,7 +151,10 @@ Note that switching away from Git removes any pipeline adopted from the reposito
 
 ## Redeploying
 
-Trigger a new build manually from the **Deployments** tab at any time, or add a pipeline with a push trigger so a push to your branch builds and ships a release with no manual step. See [Deploy on push](/docs/cicd/git-push-deploy) and [Pipelines](/docs/cicd/pipelines).
+Trigger a new build manually from the **Deployments** tab at any time. An application has no
+build-on-push setting of its own: to build and ship a release on every push, or for anything beyond
+these build options (tests before the build, several images, approvals), write a
+[pipeline](/docs/cicd/pipelines) with a push trigger. See [Deploy on push](/docs/cicd/git-push-deploy).
 
 :::tip
 Every Git deploy produces a tracked release. If a build ships a regression, roll back instantly from the [Releases](/docs/applications/releases-and-rollbacks) tab.

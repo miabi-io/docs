@@ -179,7 +179,7 @@ tags.
 
 ## Garbage collection
 
-Deleting a tag removes its manifest but not the underlying blobs. **Garbage collection** reclaims that space. Because collecting while images are being pushed is unsafe, Miabi runs it with the registry in **read-only mode** — pulls keep working, pushes pause briefly — then restores read-write automatically.
+Deleting a tag removes its manifest but not the underlying blobs. **Garbage collection** reclaims that space. Because collecting while images are being pushed is unsafe, Miabi runs it with the registry in **read-only mode** — pulls keep working, pushes pause briefly — then restores read-write automatically. It also removes repositories left with no tags, so an emptied image drops out of the workspace's repository list.
 
 - A **daily** GC runs automatically when the registry is enabled with deletes on.
 - You can also run it **on demand** from the **Maintenance** tab.

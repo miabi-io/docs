@@ -161,7 +161,7 @@ spec:
 | `digest` | A `sha256:…` pin. CI writes it; GitOps converges the runtime to it. |
 | `registry` | Names a [`Registry`](#registry) credential. It need not be declared in the same bundle — an undeclared name resolves against the workspace's existing credentials. An unknown name is an error, not a silent anonymous pull. |
 | `command` | Replaces the image's `CMD` (argv form). Omit it to keep the image's. |
-| `entrypoint` | Replaces the image's `ENTRYPOINT` (argv form); `command` is passed to it as arguments. `[""]` clears the image's entrypoint, so `command` runs on its own. Omit it to keep the image's. Not allowed with `source.buildMethod: buildpack`, whose launcher is the entrypoint. See [command and entrypoint](#command-and-entrypoint). |
+| `entrypoint` | Replaces the image's `ENTRYPOINT` (argv form); `command` is passed to it as arguments. `[""]` clears the image's entrypoint, so `command` runs on its own. Omit it to keep the image's. Not allowed with `source.build.method: buildpack`, whose launcher is the entrypoint. See [command and entrypoint](#command-and-entrypoint). |
 | `stack` | Must name a [`Stack`](#stack) **in the same bundle**. Members share a network and resolve each other by name. Joins the app to the stack on create, and moves it when changed; omit it to keep a membership set in the console. A single-app export leaves it out, since it carries no Stack. |
 | `placement.location` | The [location](/docs/nodes/cluster-mode#locations) the app is created in, by name. Omit it to use its stack's location; else, when every database it references sits in one location, that location; else the workspace default. An app that mounts a volume is created on that volume's node. Fixed once created — see [locations](#locations). |
 | `placement.constraints` | Service only. Swarm placement constraints, such as `node.labels.disk==ssd` or `node.role!=manager`, narrowing the nodes of the app's location it runs on. An empty list clears them; omitting the field keeps them. A plan's [node pool](/docs/nodes/cluster-mode#node-pools) still applies on top. |
@@ -318,22 +318,94 @@ spec:
   source:
     git: https://github.com/miabi-io/guestbook
     ref: main                     # branch, tag or commit; default branch when omitted
-    buildMethod: auto             # auto | dockerfile | buildpack
-    builder: paketobuildpacks/builder-jammy-base   # buildpack builds only
-    buildpacks: [paketo-buildpacks/go]             # buildpack builds only
-    buildEnv:                     # available to the BUILD, not the running container
-      BP_GO_VERSION: "1.26"
-    repository: miabi-examples    # stored Git credential, for a private repo
+    path: .                       # folder to build from; the repository root when omitted
+    build:
+      method: dockerfile          # auto | dockerfile | buildpack
+      dockerfile:
+        file: Dockerfile          # relative to path
+        target: runtime           # multi-stage target
+        args:
+          VERSION: "1.2.0"
+          NPM_TOKEN: ${{ secrets.npm-token }}   # passed as a build secret, never as an ARG
   ports: [{ container: 8080 }]
 ```
 
-`image` and `source` are **mutually exclusive** — a manifest declaring both is refused rather than
-having the engine pick one. `buildEnv` is build-time only; variables the running container needs
-belong in `env`.
+`image` and `source` are **mutually exclusive**: a manifest declaring both is refused rather than
+having the engine pick one.
 
-`repository` names a Git credential: a [`GitRepository`](#gitrepository) declared in the same bundle,
-or one that already exists in the workspace, so a token created once in the console can be reused
-across manifests.
+| Field | Meaning |
+|-------|---------|
+| `git` | Clone URL. Miabi attaches the app to the saved [Git repository](#gitrepository) with that URL, and adds one when there is none. Optional when `repository` is set. |
+| `repository` | Name of a saved Git repository, declared in the same bundle or already in the workspace. Its URL and credentials are used. When `git` is also set, the two must name the same repository. |
+| `ref` | Branch, tag or commit. The repository's default branch when omitted. |
+| `path` | Folder inside the repository to build from, for a monorepo. Relative, without `..`. |
+| `build.method` | `auto` (default: the `Dockerfile` when there is one, otherwise buildpacks), `dockerfile` or `buildpack`. |
+| `build.dockerfile.file` | The Dockerfile, relative to `path`. Default `Dockerfile`. |
+| `build.dockerfile.target` | The stage of a multi-stage Dockerfile to build. |
+| `build.dockerfile.args` | Build args. A value containing `${{ secrets.NAME }}` is resolved at build time and passed as a [build secret](#build-secrets), not as an `ARG`. |
+| `build.buildpack.builder` | Builder image. The platform default when omitted. |
+| `build.buildpack.buildpacks` | Buildpacks to run, in order, instead of detection. |
+| `build.buildpack.env` | Variables for the buildpack build (`BP_*`), not for the running container. |
+
+The `build.dockerfile` block is refused with `method: buildpack`, and `build.buildpack` with
+`method: dockerfile`. Variables the running container needs belong in `env`.
+
+A buildpack build from a subfolder:
+
+```yaml
+spec:
+  source:
+    repository: acme-mono         # a saved repository, with its credentials
+    path: services/worker
+    build:
+      method: buildpack
+      buildpack:
+        builder: paketobuildpacks/builder-jammy-base
+        buildpacks: [paketo-buildpacks/go]
+        env:
+          BP_GO_VERSION: "1.26"
+```
+
+#### The repository behind a URL
+
+The repository record is the only place a clone URL and its credentials live. Giving an app a URL,
+in a manifest, the console or the CLI, attaches it to the saved repository with the same URL
+(compared without case, a trailing `.git` or `/`, and a default port), and creates one when there is
+none, named after the URL (`acme-web`, then `acme-web-2` on a clash). An auto-created repository
+is marked *Auto-created* in **Sources → Git Repositories**. To make a private repository work, add a
+token to it there, or declare a [`GitRepository`](#gitrepository) with the same name and URL: apply
+takes it over, and every app using it picks the credential up.
+
+A token pasted into the URL (`https://user:token@host/…`) is moved into the repository's encrypted
+credential and dropped from the URL.
+
+#### Build secrets
+
+A build arg whose value references the vault is passed to BuildKit as a secret with the arg's name
+as its id. Read it in a `RUN` step with a secret mount:
+
+```dockerfile
+RUN --mount=type=secret,id=NPM_TOKEN NPM_TOKEN="$(cat /run/secrets/NPM_TOKEN)" npm ci
+```
+
+The value is mounted only for that step: it is not written to an image layer, and it is masked in
+the build log. Build
+secrets, `target` and `path` with a buildpack build need a runner on version 0.5.0 or later; a
+deploy waits for one rather than sending options an older runner would ignore.
+
+#### Older field names
+
+Earlier releases spelt the build settings as flat fields. They are still read, and the plan
+(`miabi apply --dry-run`) warns about them:
+
+| Old field | New field |
+|-----------|-----------|
+| `source.buildMethod` | `source.build.method` |
+| `source.builder` | `source.build.buildpack.builder` |
+| `source.buildpacks` | `source.build.buildpack.buildpacks` |
+| `source.buildEnv` | `source.build.buildpack.env` |
+
+Setting both spellings of a field in one manifest is an error. Exported manifests use the new names.
 
 :::tip Generate it from an existing app
 An application created in the console can be exported as a manifest: **App → Settings → GitOps
