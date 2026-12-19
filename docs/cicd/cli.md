@@ -393,6 +393,12 @@ confirm. `--dry-run` stops after the preview and `--yes` skips the question. `--
 (`30d`, `2w`) pick images by build time; together, both must hold. Images in use and images with no known
 build time are never picked. `registry rm` deletes nothing if any of the repository's images is in use.
 
+`ls`, `usage` and `tags ls` work with any token that has **Read**. `tags rm` and `rm` also need registry
+delete: plain `miabi login` grants it through **Write**; an [API key](/docs/security/api-tokens#registry-only-keys)
+needs **Write**, or **Read** with **Pull, push and delete**, the narrower choice for a cleanup job. A
+registry-only key (no **Read**) works for `docker login` but not here, since the CLI looks up the workspace
+first. The role applies too: `tags rm` needs **developer**, `rm` a workspace **admin**.
+
 ### AI agents
 
 `miabi mcp` runs a [Model Context Protocol](https://modelcontextprotocol.io) server, so an AI agent

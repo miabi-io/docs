@@ -313,8 +313,8 @@ Also in this release:
 
 - A **Registry: Push** key can push without also carrying **Registry: Pull**. Before, `docker push` failed
   with `403`, because docker checks which layers the registry already has before it uploads.
-- Registry-only keys can call the workspace's registry routes of the API (`…/registry/…`, what
-  `miabi registry` uses), not just `docker login`.
+- Registry-only keys can call the workspace's registry routes of the API (`…/registry/…`), not just
+  `docker login`.
 - Deleting is no longer refused when the workspace is over its registry quota, since deleting is how it gets
   back under it.
 

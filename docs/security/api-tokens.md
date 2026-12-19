@@ -40,8 +40,9 @@ The plaintext key is shown only once and cannot be retrieved later. If you lose 
 
 A key with a **Container registry** level and no other scope is limited to the built-in
 [container registry](/docs/registry/overview): `docker login`, pull and push, and the workspace's registry
-routes of the API (`…/registry/…`, what `miabi registry` uses). The rest of the API refuses it. Untick
-**Read** to make one: a good fit for a CI job that only publishes images, or a cleanup job.
+routes of the API (`…/registry/…`). The rest of the API refuses it. Untick **Read** to make one: a good fit
+for a CI job that only publishes images. [`miabi registry`](/docs/cicd/cli#container-registry) also needs
+**Read**, so a cleanup job run with the CLI takes **Read** and **Pull, push and delete**.
 
 | Level | Scope | Allows |
 |---|---|---|
