@@ -27,22 +27,22 @@ change the code.
 Every app answers on the same routes, so you can check any of them the same way: `/` names the
 version and the container that served it, `/healthz` (`/up` for Laravel) is the health check, and
 `/api/info` returns the same details as JSON. Under `miabi`, `/api/info` also lists the
-[variables Miabi set](/docs/applications/environment-variables#variables-miabi-sets) in the
+[variables Miabi set](/applications/environment-variables#variables-miabi-sets) in the
 container, such as `MIABI_RELEASE`, `MIABI_NODE`, `MIABI_REPLICA` and `MIABI_PUBLIC_URL`, and the page
 shows the release and the node.
 
 Alongside the apps:
 
 - [`gitops/`](https://github.com/miabi-io/examples/tree/main/gitops) holds one folder per
-  [Git source](/docs/cicd/gitops): each app on its own, a `Stack`, a `Volume` and a `Config`, a
+  [Git source](/cicd/gitops): each app on its own, a `Stack`, a `Volume` and a `Config`, a
   `DatabaseInstance` shared by two apps, replicated storage in a swarm cluster, a multi-app `Project`
   with a custom domain and a rate-limited route, and the same app as `staging` and `production`.
 - [`pipelines/`](https://github.com/miabi-io/examples/tree/main/pipelines) holds
-  [pipeline](/docs/cicd/pipelines) specs that build straight from the monorepo, a build-only image,
-  a [versioned](/docs/cicd/versioning) release with a Trivy scan and a Slack notice, and two
-  [GitHub Actions](/docs/cicd/github-actions) workflows.
+  [pipeline](/cicd/pipelines) specs that build straight from the monorepo, a build-only image,
+  a [versioned](/cicd/versioning) release with a Trivy scan and a Slack notice, and two
+  [GitHub Actions](/cicd/github-actions) workflows.
 - [`compose/`](https://github.com/miabi-io/examples/tree/main/compose) holds a Docker Compose file
-  to import as a [stack](/docs/applications/stacks).
+  to import as a [stack](/applications/stacks).
 
 ## Four ways to deploy one
 
@@ -65,8 +65,8 @@ revert is a rollback. Fork the repository to change anything.
 `compose/docker-compose.yml` into an app in a stack.
 
 **Build from source.** Copy an example folder into its own repository and create an app from it.
-Miabi finds `.miabi/pipeline.yaml` and [offers to adopt it](/docs/cicd/pipelines#pipelines-from-your-repository):
-from then on every deploy runs the tests, builds the image on your [runner](/docs/cicd/runners),
+Miabi finds `.miabi/pipeline.yaml` and [offers to adopt it](/cicd/pipelines#pipelines-from-your-repository):
+from then on every deploy runs the tests, builds the image on your [runner](/cicd/runners),
 and rolls it out. To build from the monorepo instead, bind a spec from `pipelines/monorepo` to the
 app; its `context` points the build at one directory.
 
@@ -91,17 +91,17 @@ The Laravel folder declares its jobs next to the app:
 
 - `laravel-migrate` is a `Job` with `runPolicy: beforeRelease`: each deploy runs the migration in
   the new image before the release starts, and a failed migration fails the deploy while the
-  current release keeps serving. See [Before each release](/docs/applications/jobs#before-each-release).
+  current release keeps serving. See [Before each release](/applications/jobs#before-each-release).
 - `laravel-prune-messages` is a nightly `CronJob` with its own `LOG_LEVEL`.
 - `laravel-vacuum` runs `psql` from the `postgres` image with `inheritEnv: false`, so it gets only
   the database credentials it names, not the app's other secrets. See
-  [the job's environment](/docs/applications/jobs#the-jobs-environment).
+  [the job's environment](/applications/jobs#the-jobs-environment).
 
-See the [manifest reference](/docs/cicd/manifest-reference) for every kind and field.
+See the [manifest reference](/cicd/manifest-reference) for every kind and field.
 
 ## Related
 
-- [Pipelines](/docs/cicd/pipelines)
-- [GitOps](/docs/cicd/gitops)
-- [Build runners](/docs/cicd/runners)
-- [GitHub Actions](/docs/cicd/github-actions)
+- [Pipelines](/cicd/pipelines)
+- [GitOps](/cicd/gitops)
+- [Build runners](/cicd/runners)
+- [GitHub Actions](/cicd/github-actions)

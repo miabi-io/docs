@@ -29,12 +29,12 @@ built-in option nor through the generic OIDC path.
 5. Register Miabi's callback URL with your provider. It isn't shown in the form: it is `https://<your-miabi-host>/api/v1/auth/oauth/<name>/callback`, where `<name>` is the provider's **Name**.
 6. Optionally restrict **Allowed domains**, and set **Auto-join workspace** so new SSO users join a workspace with a chosen role.
 7. Optionally pick an **Organization**. Accounts registered through this provider then belong to that
-   [tenant realm](/docs/workspaces/organizations) — see [Which organization SSO users land in](#which-organization-sso-users-land-in).
+   [tenant realm](/workspaces/organizations) — see [Which organization SSO users land in](#which-organization-sso-users-land-in).
 8. Leave **Auto-register users** checked to create a Miabi account on a person's first sign-in; unchecked, only people who already have an account can sign in.
 9. Leave **Accept addresses the provider has not verified** off unless your provider never sends `email_verified` (see below).
 10. Make sure **Enabled** is checked, then save. There is no connection test, so try signing in.
 
-The client secret is treated as a secret and is [encrypted at rest](/docs/security/encryption).
+The client secret is treated as a secret and is [encrypted at rest](/security/encryption).
 
 ### Unverified email addresses
 
@@ -56,7 +56,7 @@ matching Miabi account.
 Once a provider is configured, users see a **Sign in with…** button on the login screen. Authenticating with the provider creates or links a Miabi account, and the user lands in their workspace.
 
 :::note
-SSO governs how users sign in. Their permissions inside a workspace are still determined by their [role](/docs/workspaces/roles-and-permissions).
+SSO governs how users sign in. Their permissions inside a workspace are still determined by their [role](/workspaces/roles-and-permissions).
 :::
 
 ## Workspace roles from OIDC groups
@@ -141,7 +141,7 @@ them after the fact. They become read-only only if the provider creates them aga
 ## Which organization SSO users land in
 
 An account created through a provider belongs to the provider's
-[organization](/docs/workspaces/organizations), so a customer's people sign in with the customer's
+[organization](/workspaces/organizations), so a customer's people sign in with the customer's
 identity provider and land in the customer's realm. A provider with no organization registers into
 the default one.
 
@@ -164,10 +164,10 @@ the default one.
 | Enforced SSO (disable password login) | — | ✅ |
 | SCIM 2.0 user provisioning | — | ✅ (API only) |
 
-The **Community** edition supports a single configured SSO provider. The **Enterprise** edition adds multiple simultaneous providers, **hidden** providers, **group mapping**, **LDAP / Active Directory**, **SAML 2.0**, **enforced SSO**, and **SCIM 2.0** for automated user provisioning and deprovisioning. See [Community vs Enterprise](/docs/editions/community-vs-enterprise) for the full comparison.
+The **Community** edition supports a single configured SSO provider. The **Enterprise** edition adds multiple simultaneous providers, **hidden** providers, **group mapping**, **LDAP / Active Directory**, **SAML 2.0**, **enforced SSO**, and **SCIM 2.0** for automated user provisioning and deprovisioning. See [Community vs Enterprise](/editions/community-vs-enterprise) for the full comparison.
 
 - **Hidden providers.** Check **Hidden** on a provider to keep its button off the login page. Users reach it through **Continue with SSO**, which asks for their email address to find their sign-in provider.
-- **SAML, SCIM and enforced SSO** have no console page yet; you set them up through the API. See [SAML & SCIM](/docs/security/saml-and-scim).
+- **SAML, SCIM and enforced SSO** have no console page yet; you set them up through the API. See [SAML & SCIM](/security/saml-and-scim).
 
 ## LDAP / Active Directory
 
@@ -176,5 +176,5 @@ On Enterprise (`sso_ldap`), Miabi can authenticate users against an LDAP or Acti
 Directory users sign in on the normal login form: when a password doesn't match a local account, Miabi tries the directory. A successful bind creates the Miabi account on first sign-in (or links an existing one by email). **Group mappings** then grant platform-admin rights, or a workspace role, to members of a directory group. Without mappings, directory users get an account but no admin or workspace access.
 
 :::tip
-Pair SSO with [Two-Factor Authentication](/docs/security/two-factor-auth) at your identity provider for layered protection.
+Pair SSO with [Two-Factor Authentication](/security/two-factor-auth) at your identity provider for layered protection.
 :::

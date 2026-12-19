@@ -6,7 +6,7 @@ description: Group related applications compose-style within a workspace, import
 
 # Stacks
 
-A **stack** groups related applications that make up a single system — a web frontend, an API, a worker, a cache — so you can manage them together, compose-style, within a [workspace](/docs/workspaces/overview).
+A **stack** groups related applications that make up a single system — a web frontend, an API, a worker, a cache — so you can manage them together, compose-style, within a [workspace](/workspaces/overview).
 
 ![A stack grouping several related applications](/img/screenshots/stacks.png)
 
@@ -14,7 +14,7 @@ A **stack** groups related applications that make up a single system — a web f
 
 Many real systems are more than one process. A typical app might be a web service plus a background worker, talking to a database and a cache. A stack lets you treat those related applications as one logical group instead of a loose collection of separate apps. It's the Miabi equivalent of a Compose file: the pieces are defined together and belong together.
 
-Each application in a stack is still a full Miabi application — it has its own [releases](/docs/applications/releases-and-rollbacks), [environment](/docs/applications/environment-variables), [scaling](/docs/applications/scaling-and-resources), and [logs](/docs/applications/logs-and-timeline). The stack is the grouping that ties them together.
+Each application in a stack is still a full Miabi application — it has its own [releases](/applications/releases-and-rollbacks), [environment](/applications/environment-variables), [scaling](/applications/scaling-and-resources), and [logs](/applications/logs-and-timeline). The stack is the grouping that ties them together.
 
 ## Names
 
@@ -22,7 +22,7 @@ A stack has two names, and only one of them can change:
 
 - **Name** — the permanent handle, a lowercase slug unique within the workspace. It is the stack's
   identity: the Docker Compose project name stamped onto every member container's labels, the
-  per-stack Docker network, and the key a [GitOps](/docs/cicd/gitops) bundle matches the stack by
+  per-stack Docker network, and the key a [GitOps](/cicd/gitops) bundle matches the stack by
   are all derived from it when the stack is created. **It cannot be changed** — renaming would
   detach the stack from its own resources and make an apply create a duplicate. To use a different
   name, create a new stack and move the apps across.
@@ -57,13 +57,13 @@ Miabi creates one application per service, inside the new stack:
 
 | Compose | Becomes |
 |---|---|
-| `image` | The app's image and tag. A service with only `build:` is skipped: build it, push the image, or [deploy it from Git](/docs/applications/deploy-from-git). |
-| `ports` | Declared container ports. A published host port (`"8443:443"`) becomes a [host-port request](/docs/security/security-center#host-ports) an admin approves, unless the workspace is privileged. One already in use is still filed, and the import names what holds it. |
+| `image` | The app's image and tag. A service with only `build:` is skipped: build it, push the image, or [deploy it from Git](/applications/deploy-from-git). |
+| `ports` | Declared container ports. A published host port (`"8443:443"`) becomes a [host-port request](/security/security-center#host-ports) an admin approves, unless the workspace is privileged. One already in use is still filed, and the import names what holds it. |
 | `environment` | The app's environment variables, in map or list form. They are imported as plain variables: mark passwords and tokens as secrets afterwards. |
 | `command` | The app's command, in string or list form. |
 | `entrypoint` | The app's entrypoint, in string or list form. An empty value (`""` or `[]`) clears the image's entrypoint, as in Compose. |
-| `deploy.resources.reservations.devices`, `gpus` | An NVIDIA GPU reservation becomes the app's [GPU request](/docs/applications/gpus): `count` sets how many GPUs, and `capabilities` other than `gpu` become its driver capabilities. `count: all` and `gpus: all` import as 1 GPU, and `device_ids` import as that many GPUs without the specific IDs. If the workspace's plan does not allow GPUs, the app is created without them and the import says why. |
-| `volumes` | A named volume becomes a Miabi [volume](/docs/storage/volumes) called `<stack>-<volume>`, shared by every service that mounts it. An anonymous volume (`/data`) gets one of its own. A bind mount (`./config:/etc/app`) is skipped. |
+| `deploy.resources.reservations.devices`, `gpus` | An NVIDIA GPU reservation becomes the app's [GPU request](/applications/gpus): `count` sets how many GPUs, and `capabilities` other than `gpu` become its driver capabilities. `count: all` and `gpus: all` import as 1 GPU, and `device_ids` import as that many GPUs without the specific IDs. If the workspace's plan does not allow GPUs, the app is created without them and the import says why. |
+| `volumes` | A named volume becomes a Miabi [volume](/storage/volumes) called `<stack>-<volume>`, shared by every service that mounts it. An anonymous volume (`/data`) gets one of its own. A bind mount (`./config:/etc/app`) is skipped. |
 
 Services reach each other by service name on the stack's network, as they did under Compose, so
 `redis://cache:6379` keeps working. Every app and volume lands on the same node.
@@ -75,12 +75,12 @@ long form (`target:` / `published:`) is refused as invalid Compose. The import r
 and what it skipped.
 
 Nothing is deployed yet. Review the apps, mark sensitive variables as secrets, add
-[routes](/docs/routes/overview) for the services you want public, then **Deploy all** from the stack
+[routes](/routes/overview) for the services you want public, then **Deploy all** from the stack
 page.
 
 :::tip Compose projects already running
 To bring containers you already run with Docker Compose under Miabi without redeploying them, use
-[Docker Import](/docs/nodes/docker-import) instead: it adopts the running containers in place.
+[Docker Import](/nodes/docker-import) instead: it adopts the running containers in place.
 :::
 
 ## Shared environment
@@ -107,7 +107,7 @@ the worker beside it.
 
 That is **not** a reason to create one, though: every application in a workspace already reaches its
 siblings by name on the workspace network, stack or no stack. See
-[Pointing one application at another](/docs/applications/environment-variables#pointing-one-application-at-another).
+[Pointing one application at another](/applications/environment-variables#pointing-one-application-at-another).
 Group apps into a stack because they belong together, not to give them a hostname.
 
 ## When to use a stack
@@ -116,7 +116,7 @@ Use a stack when several apps:
 
 - **Belong to the same system** — they're deployed, versioned, and reasoned about together.
 - **Share configuration** — they read the same [shared environment](#shared-environment),
-  [secrets](/docs/applications/environment-variables) and database credentials.
+  [secrets](/applications/environment-variables) and database credentials.
 - **Are deployed as a unit** — **Deploy all** ships every member at once.
 
 If an application is genuinely standalone, it doesn't need a stack — create it on its own.
@@ -128,5 +128,5 @@ If an application is genuinely standalone, it doesn't need a stack — create it
 | Two unrelated apps that happen to share a server | No — keep separate |
 
 :::note
-A stack is a grouping within a single workspace. To isolate entirely separate projects or teams, use separate [workspaces](/docs/workspaces/overview) instead.
+A stack is a grouping within a single workspace. To isolate entirely separate projects or teams, use separate [workspaces](/workspaces/overview) instead.
 :::

@@ -12,7 +12,7 @@ Two-factor authentication (2FA) adds a second step to login: after your password
 
 ## Why enable 2FA
 
-A password alone can be phished or leaked. With 2FA, an attacker also needs the rotating code from your device, dramatically reducing the risk of account takeover. We recommend it for every account, and especially for [Owners and Admins](/docs/workspaces/roles-and-permissions).
+A password alone can be phished or leaked. With 2FA, an attacker also needs the rotating code from your device, dramatically reducing the risk of account takeover. We recommend it for every account, and especially for [Owners and Admins](/workspaces/roles-and-permissions).
 
 ## Enabling 2FA
 
@@ -26,7 +26,7 @@ Once confirmed, every future login will prompt for a TOTP code after your passwo
 
 ## Passkeys and 2FA
 
-A [passkey](/docs/security/passkeys) counts as both factors, so signing in with one skips the TOTP prompt. 2FA still protects every password sign-in, and adding a passkey asks for a current authenticator code when 2FA is on.
+A [passkey](/security/passkeys) counts as both factors, so signing in with one skips the TOTP prompt. 2FA still protects every password sign-in, and adding a passkey asks for a current authenticator code when 2FA is on.
 
 ## Recovery codes
 
@@ -44,10 +44,10 @@ Store recovery codes somewhere safe and offline (a password manager or printed c
 
 ## Disabling or resetting 2FA
 
-You can turn 2FA off from **Account → Security** with **Disable**, confirming with a current authenticator code or a recovery code. If you've lost both your device and your recovery codes, a workspace Admin cannot bypass your 2FA — contact your platform administrator, who can assist through the [platform admin](/docs/administration/platform-admin) tools.
+You can turn 2FA off from **Account → Security** with **Disable**, confirming with a current authenticator code or a recovery code. If you've lost both your device and your recovery codes, a workspace Admin cannot bypass your 2FA — contact your platform administrator, who can assist through the [platform admin](/administration/platform-admin) tools.
 
 ## Related
 
-- 2FA protects interactive logins; programmatic access uses [API Tokens](/docs/security/api-tokens).
-- Sign in without a password or code using [Passkeys](/docs/security/passkeys).
-- For organization-wide sign-in policies, see [SSO](/docs/security/sso).
+- 2FA protects interactive logins; programmatic access uses [API Tokens](/security/api-tokens).
+- Sign in without a password or code using [Passkeys](/security/passkeys).
+- For organization-wide sign-in policies, see [SSO](/security/sso).

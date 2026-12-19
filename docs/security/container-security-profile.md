@@ -31,7 +31,7 @@ other tenants means forging ARP replies and reading traffic that was not address
 nothing needs it, so it is not part of the restricted opt-in.
 
 An app that genuinely does need raw sockets — `ping`, `traceroute`, packet capture — asks for the
-`NET_RAW` [capability grant](/docs/applications/capabilities-and-devices), which adds it back. Under
+`NET_RAW` [capability grant](/applications/capabilities-and-devices), which adds it back. Under
 the restricted profile no grant is admitted, so there it is dropped for good.
 
 :::note What changes for you
@@ -40,9 +40,9 @@ images never use them; an image whose healthcheck shells out to `ping` is the ca
 the capability to that app, or use a TCP healthcheck instead.
 :::
 
-A profile only ever takes capabilities away. Granting one to an individual application is a separate, opt-in mechanism — see [Capabilities & devices](/docs/applications/capabilities-and-devices) — and the restricted profile admits none of them, so the two cannot be combined.
+A profile only ever takes capabilities away. Granting one to an individual application is a separate, opt-in mechanism — see [Capabilities & devices](/applications/capabilities-and-devices) — and the restricted profile admits none of them, so the two cannot be combined.
 
-An individual app can also harden itself further on either profile — a read-only root filesystem, no-new-privileges, dropped capabilities — see [Hardening an app](/docs/applications/capabilities-and-devices#hardening-an-app). It can never loosen the profile: a manifest setting `security.noNewPrivileges: false` in a restricted workspace is refused. The profile's hardening applies to replicated service apps as well as containers.
+An individual app can also harden itself further on either profile — a read-only root filesystem, no-new-privileges, dropped capabilities — see [Hardening an app](/applications/capabilities-and-devices#hardening-an-app). It can never loosen the profile: a manifest setting `security.noNewPrivileges: false` in a restricted workspace is refused. The profile's hardening applies to replicated service apps as well as containers.
 
 Under the restricted profile, application **and** one-off/cron **job** containers are started as
 `MIABI_RESTRICTED_UID:0` (GID `0`, the arbitrary-UID convention). Images that hard-depend on being
@@ -52,10 +52,10 @@ Under the restricted profile, application **and** one-off/cron **job** container
 
 The restricted profile can be turned on two ways:
 
-- **Per plan / workspace** — an admin sets the security profile to *Restricted* on a [plan](/docs/workspaces/plans-and-quotas) (or as a per-workspace override). This is an **Enterprise** capability; on Community, or once a license lapses, the effective profile is clamped back to *Default*.
+- **Per plan / workspace** — an admin sets the security profile to *Restricted* on a [plan](/workspaces/plans-and-quotas) (or as a per-workspace override). This is an **Enterprise** capability; on Community, or once a license lapses, the effective profile is clamped back to *Default*.
 - **Globally** — set `MIABI_FORCE_NON_ROOT_USER=true` to force every workspace's containers non-root regardless of plan. This is an absolute operator mandate and is not relaxed by the exemption below.
 
-Relevant settings (see [Configuration](/docs/getting-started/configuration)):
+Relevant settings (see [Configuration](/getting-started/configuration)):
 
 | Setting | Controls |
 |---------|----------|
@@ -67,7 +67,7 @@ Relevant settings (see [Configuration](/docs/getting-started/configuration)):
 
 An app can pin the account its container runs as, instead of taking the image's default or the
 platform UID — the equivalent of `docker run --user`. Set **Run as user** in the app's **Settings**
-tab, `security.runAsUser` in a [manifest](/docs/cicd/manifest-reference), or `run_as_user` on the API. A
+tab, `security.runAsUser` in a [manifest](/cicd/manifest-reference), or `run_as_user` on the API. A
 one-off or scheduled **job** can pin its own too, at creation; blank inherits the app's.
 
 Accepted forms are `uid`, `uid:gid`, `name` and `name:group`. Blank keeps the image's own user.
@@ -108,7 +108,7 @@ You don't configure any of this — it happens automatically on deploy and for j
 
 ## Official marketplace apps
 
-Many curated [marketplace](/docs/marketplace/overview) images (WordPress, Ghost, Nextcloud, and
+Many curated [marketplace](/marketplace/overview) images (WordPress, Ghost, Nextcloud, and
 database engines) need their own baked-in user or a brief `root` startup and break when forced to
 an arbitrary UID. Rather than dropping the whole workspace back to *Default* and losing hardening
 for your own apps, a plan can grant the **Allow official image user** capability:
@@ -121,7 +121,7 @@ for your own apps, a plan can grant the **Allow official image user** capability
 - The exemption never overrides a platform-wide `MIABI_FORCE_NON_ROOT_USER` mandate.
 
 Toggle it on the plan next to the security profile selector (see
-[Plans & Quotas](/docs/workspaces/plans-and-quotas)).
+[Plans & Quotas](/workspaces/plans-and-quotas)).
 
 :::tip
 Roll the restricted profile out to a test workspace first. Your own apps are usually fine; the

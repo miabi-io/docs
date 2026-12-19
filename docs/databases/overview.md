@@ -27,7 +27,7 @@ workspace and ready for your apps to consume — no manual container wrangling r
 **single** database (you can't create additional logical databases on it), clients speak
 **HTTP/Hrana** rather than a wire protocol (so there's no `psql`-style shell), and it
 authenticates with a **JWT auth token** instead of a username/password. See
-[Access & Credentials](/docs/databases/access-and-credentials#libsql-token-auth).
+[Access & Credentials](/databases/access-and-credentials#libsql-token-auth).
 :::
 
 ## What "managed" means
@@ -46,8 +46,8 @@ to the rest of your workspace.
 ## Lifecycle
 
 1. **Provision** — pick an engine, version, and size. See
-   [Provisioning](/docs/databases/provisioning).
-2. **Connect** — apps consume the [credentials](/docs/databases/access-and-credentials)
+   [Provisioning](/databases/provisioning).
+2. **Connect** — apps consume the [credentials](/databases/access-and-credentials)
    over the internal network.
 3. **Operate** — monitor, back up, and upgrade over time.
 4. **Decommission** — delete when no longer needed (take a backup first).
@@ -55,14 +55,14 @@ to the rest of your workspace.
 ## Where related features live
 
 - **Access from your machine** — databases aren't exposed to the host by default; use
-  [port forwarding](/docs/networking/port-forwarding) for temporary external access.
+  [port forwarding](/networking/port-forwarding) for temporary external access.
 - **Backups** — manual and scheduled backups, and instance-wide recovery points, are covered in
-  [Backups](/docs/storage/backups).
-- **Upgrades** — engine [version upgrades](/docs/databases/version-upgrades), with an automatic
+  [Backups](/storage/backups).
+- **Upgrades** — engine [version upgrades](/databases/version-upgrades), with an automatic
   safety backup and rollback.
 - **Lost data volumes** — if a database's data volume disappears, Miabi raises an alert and refuses
   to start the database on an empty one. See
-  [Volumes](/docs/storage/volumes#when-a-volumes-data-goes-missing).
+  [Volumes](/storage/volumes#when-a-volumes-data-goes-missing).
 
 :::note
 Redis backups are **not yet supported**. Treat Redis as a cache/queue you can rebuild,

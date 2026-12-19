@@ -7,7 +7,7 @@ description: Install Miabi on any Linux host — with Docker Compose, or let Mia
 # Installation
 
 Miabi runs as four containers: the control plane (API + embedded web console), PostgreSQL, Redis,
-and [Goma Gateway](/docs/networking/routing-and-middlewares) (routing + TLS). You can have Docker
+and [Goma Gateway](/networking/routing-and-middlewares) (routing + TLS). You can have Docker
 Compose create them, or let Miabi create them itself — see [the two modes](#how-miabi-runs).
 
 ## Requirements
@@ -29,11 +29,11 @@ consume additional resources on top of the control plane.
 Miabi does **not** need a clean, dedicated host. It runs alongside whatever Docker workloads are
 already on the machine — the control plane only manages the containers, volumes, and networks it
 creates (plus any you explicitly adopt). If you already have containers running, you can
-[import them](/docs/nodes/docker-import) into Miabi and take over their lifecycle **without
+[import them](/nodes/docker-import) into Miabi and take over their lifecycle **without
 downtime** — they keep running and simply start showing up in the console. And you don't have to use
 the installer script: the [manual Docker Compose path](#manual-install-with-docker-compose) gives you
 the exact same stack. Moving off an existing reverse proxy? See
-[Installing on an existing server](/docs/getting-started/existing-server).
+[Installing on an existing server](/getting-started/existing-server).
 :::
 
 ## Supported Docker Engine versions
@@ -46,7 +46,7 @@ Docker **25, 26, 27, 28 and 29**.
 ## How Miabi runs
 
 Miabi is four containers: the control plane (API + embedded web console), PostgreSQL, Redis, and
-[Goma Gateway](/docs/networking/routing-and-middlewares) (routing + TLS).
+[Goma Gateway](/networking/routing-and-middlewares) (routing + TLS).
 
 **The installer builds them itself**, straight against the Docker API — it does not use Docker
 Compose. Every container is labelled `io.miabi.managed-by=miabi`, which is what lets Miabi update
@@ -111,7 +111,7 @@ images.
 
 #### Configuring the control plane at install time
 
-Any [control-plane variable](/docs/getting-started/configuration) can be set from the install
+Any [control-plane variable](/getting-started/configuration) can be set from the install
 command, so an automated install needs no edit to `/etc/miabi/miabi.yaml` afterwards:
 
 ```bash
@@ -128,7 +128,7 @@ curl -fsSL https://get.miabi.io | sudo bash -s -- \
 - `--env-file PATH` reads `KEY=VALUE` lines (comments, `export`, and single- or double-quoted values
   are accepted; nothing is expanded). Keep secrets here rather than on the command line, where they
   land in shell history and the process list. Repeat it to layer files: a later file wins, and `--env` wins over any file.
-- `--license-file PATH` installs an [Enterprise license](/docs/editions/licensing). `MIABI_LICENSE`
+- `--license-file PATH` installs an [Enterprise license](/editions/licensing). `MIABI_LICENSE`
   with the token itself does the same.
 - Names are checked against the variables Miabi reads, and a typo stops the install with a
   suggestion (`MIABI_PLAN_ENFORCMENT — did you mean MIABI_PLAN_ENFORCEMENT?`). For a variable this
@@ -199,7 +199,7 @@ To migrate: back up, `docker compose down`, re-run with `MIABI_FORCE_STACK=1`, r
 
 ## What the installer leaves behind
 
-`/usr/local/bin/miabi` — the [Miabi CLI](/docs/cicd/cli). It is one tool for two jobs: the panel's
+`/usr/local/bin/miabi` — the [Miabi CLI](/cicd/cli). It is one tool for two jobs: the panel's
 API client you already knew, and the manager of the stack on this host.
 
 ```bash
@@ -237,15 +237,15 @@ are environment variables for the script, or flags of `miabi system setup` when 
 | `MIABI_ADMIN_EMAIL` | `--admin-email` | First admin's login. |
 | `MIABI_ADMIN_PASSWORD` | — | First admin's password, 12 characters to 72 bytes (default: generated). Read from the environment by `miabi system setup`, never a flag. |
 | `MIABI_ADMIN_PASSWORD_FILE` | — | Installer only: read `MIABI_ADMIN_PASSWORD` from this file. |
-| `MIABI_NETWORK_IPV6` | `--ipv6` | Dual-stack IPv6 for the shared app network and every workspace network. Docker 26 or later allocates the IPv6 subnets. On an existing install, `miabi system setup --ipv6` recreates the app network; see [Turning IPv6 on for an existing install](/docs/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install). |
+| `MIABI_NETWORK_IPV6` | `--ipv6` | Dual-stack IPv6 for the shared app network and every workspace network. Docker 26 or later allocates the IPv6 subnets. On an existing install, `miabi system setup --ipv6` recreates the app network; see [Turning IPv6 on for an existing install](/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install). |
 | `MIABI_NON_ROOT` | — | Installer only: same as `--non-root`. |
 | `GOMA_VERSION` | `--gateway-image` | Goma Gateway version (default: tested with the Miabi release). |
 | `RUNNER_VERSION` | `--runner-image` | Runner version shown in the CI runner enrollment command (default: tested with the Miabi release). |
 | `MIABI_CONTROL_URL` | `--control-url` | URL remote nodes and agents dial back on. Defaults to the panel's own URL. |
-| `MIABI_REGISTRY_HOST` | `--registry-host` | Enables the [built-in registry](/docs/registry/overview) on this hostname. Needs its own DNS record — it gets its own certificate. |
+| `MIABI_REGISTRY_HOST` | `--registry-host` | Enables the [built-in registry](/registry/overview) on this hostname. Needs its own DNS record — it gets its own certificate. |
 | — | `--goma-config` | Gateway config file, relative to the manifest's directory (default `goma.yml`). |
 | `MIABI_SUBNET` | `--subnet` | CIDR for the shared app network (default `10.63.0.0/16`). |
-| `MIABI_INTERNAL_SUBNET` | `--internal-subnet` | CIDR for [the platform's private network](/docs/networking/networks-and-subnets#the-platforms-private-network) — control plane, database, cache (default `10.62.0.0/16`). |
+| `MIABI_INTERNAL_SUBNET` | `--internal-subnet` | CIDR for [the platform's private network](/networking/networks-and-subnets#the-platforms-private-network) — control plane, database, cache (default `10.62.0.0/16`). |
 | `MIABI_NO_HOST_PROC` | `--no-host-proc` | Do **not** bind the host's `/proc`. See below. |
 | `MIABI_LICENSE` | `--license-file` | Enterprise license token, stored in the manifest as `spec.license.token`. |
 | `MIABI_BILLING_ENROLMENT_CODE` | `--env` | One-time code that connects the install to a billing console at first boot. Needs `MIABI_BILLING_API_ENABLED=true`. |
@@ -339,7 +339,7 @@ cannot be read by an older CLI, so rolling the CLI back means restoring it.
 
 :::note It used to be `stack.yaml`
 The manifest was `/etc/miabi/stack.yaml` before this release, which collided with the `stack.yaml`
-name used for [declarative manifests](/docs/cicd/manifest-reference). The old path is **no longer
+name used for [declarative manifests](/cicd/manifest-reference). The old path is **no longer
 read**, but it is detected: point a command at a host that still has one and it says so, and
 `sudo miabi system config migrate` renames it.
 :::
@@ -388,7 +388,7 @@ log timestamps agree.
 
 `GOMA_ANALYTICS_ENABLED` is seeded to `true` because Miabi's analytics consumer runs by default;
 without the gateway emitting its event stream, every [Workspace
-Analytics](/docs/operations/analytics) dashboard would sit empty. Set it to `"false"` to turn the
+Analytics](/operations/analytics) dashboard would sit empty. Set it to `"false"` to turn the
 stream off — it is a seeded default, not a managed variable, so your value stands.
 
 ```yaml
@@ -406,8 +406,8 @@ spec:
 `trustedProxies` lists the IPs or CIDRs of proxies in front of the gateway — a CDN such as Cloudflare,
 or a TLS-terminating load balancer. Only connections from these may set the client IP through
 forwarded headers; leave it unset when the gateway faces the internet directly. `countryHeader` sends
-each client's country to your apps in [`X-Goma-Country`](/docs/operations/analytics#country-header-for-your-apps);
-it needs a [GeoIP database](/docs/operations/analytics#geoip-database).
+each client's country to your apps in [`X-Goma-Country`](/operations/analytics#country-header-for-your-apps);
+it needs a [GeoIP database](/operations/analytics#geoip-database).
 
 The gateway config key has exactly one home: `spec.secrets.gomaConfigEncryptionKey` (`gateway.env`
 in the older flat manifest). Miabi encrypts the config that Goma decrypts, so it forwards the key to
@@ -435,7 +435,7 @@ The document models more than the example above shows — the managed-network po
 range, the default cluster's external domain, platform backup, the license file and the ACME
 directory. Where the console also edits such a setting, stating it here locks the console's field.
 See
-[Install Manifest](/docs/administration/install-manifest) for every field.
+[Install Manifest](/administration/install-manifest) for every field.
 
 ### `--no-host-proc`
 
@@ -462,7 +462,7 @@ and the control plane, writes `/etc/miabi/miabi.yaml`, and prints the admin pass
 
 Two networks, because the platform does not sit on the same one your apps do: PostgreSQL, Redis and
 the control plane live on a private `miabi-internal` bridge that only the gateway also joins. See
-[The platform's private network](/docs/networking/networks-and-subnets#the-platforms-private-network).
+[The platform's private network](/networking/networks-and-subnets#the-platforms-private-network).
 
 Drop `--admin-email` and Miabi falls back to `admin@miabi.example.com`.
 
@@ -605,7 +605,7 @@ The stack comes up on **two** networks: `miabi-proxy`, shared with every app you
 `miabi-internal`, private to PostgreSQL, Redis and the control plane. Only the gateway is on both.
 Compose creates the private one for you, and `.env.example` already sets the matching
 `MIABI_INTERNAL_NETWORK`. See
-[The platform's private network](/docs/networking/networks-and-subnets#the-platforms-private-network).
+[The platform's private network](/networking/networks-and-subnets#the-platforms-private-network).
 
 Fill these in `.env` before the first `docker compose up`:
 
@@ -639,7 +639,7 @@ scaled-out worker — plus a **Traefik** variant. It is the only Compose stack M
 
 :::caution
 Mounting the Docker socket is equivalent to root on the host. Run Miabi on a dedicated
-host or VM and restrict who can reach the admin API. See [Security](/docs/security/authentication).
+host or VM and restrict who can reach the admin API. See [Security](/security/authentication).
 :::
 
 ### Running unprivileged
@@ -678,12 +678,12 @@ dev while the admin password is empty or left at its built-in default.
 
 From there:
 
-1. Create a [workspace](/docs/workspaces/overview).
-2. Deploy an [application](/docs/applications/overview).
-3. Attach a [domain](/docs/networking/domains) and get [automatic SSL](/docs/networking/tls-certificates).
-4. Provision a [database](/docs/databases/overview) and [back it up](/docs/storage/backups).
+1. Create a [workspace](/workspaces/overview).
+2. Deploy an [application](/applications/overview).
+3. Attach a [domain](/networking/domains) and get [automatic SSL](/networking/tls-certificates).
+4. Provision a [database](/databases/overview) and [back it up](/storage/backups).
 
-See the [Quick Start](/docs/getting-started/quickstart) for a guided walkthrough.
+See the [Quick Start](/getting-started/quickstart) for a guided walkthrough.
 
 ## Verifying the deployment
 

@@ -54,7 +54,7 @@ call to action. `-white` is transparent and single-colour.
 The badges are served from `https://miabi.io/badges/<file>`. Link them back to Miabi:
 
 ```markdown title="README.md"
-[![Deploy on Miabi](https://miabi.io/badges/deploy-on-miabi-purple.svg)](https://docs.miabi.io/docs/getting-started/quickstart?ref=badge)
+[![Deploy on Miabi](https://miabi.io/badges/deploy-on-miabi-purple.svg)](https://docs.miabi.io/getting-started/quickstart?ref=badge)
 ```
 
 ```markdown title="README.md"

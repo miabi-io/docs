@@ -28,7 +28,7 @@ clients' sites and apps, and anyone selling "deploy your app" as a product.
 
 ## Turning plans into products
 
-A [plan](/docs/workspaces/plans-and-quotas) is a product tier: quotas, capabilities and, with
+A [plan](/workspaces/plans-and-quotas) is a product tier: quotas, capabilities and, with
 Enterprise, where its workspaces run.
 
 - **Quotas.** Apps, databases, CPU, memory, storage, members, runners.
@@ -38,34 +38,34 @@ Enterprise, where its workspaces run.
   its plan; an app without limits would run unbounded.
 - **Capabilities as upsells.** Custom TLS certificates, DNS providers, shell access, the replicated
   service runtime, GPUs and custom container labels are each switched on per plan.
-- **Storage tiers.** Offer a fast [storage class](/docs/storage/storage-classes) only on higher plans.
+- **Storage tiers.** Offer a fast [storage class](/storage/storage-classes) only on higher plans.
 - **Database sizes** (Enterprise): named sizes such as `small` and `large` that a plan offers.
 
 ## Premium and dedicated hardware (Enterprise)
 
 | Product | Feature |
 |---|---|
-| Premium nodes inside a shared cluster | Put them in a [node pool](/docs/nodes/cluster-mode#node-pools) and name the pool on the plan. A plan without a pool never lands on pooled nodes |
-| A region as an option | [Plan placement](/docs/workspaces/plans-and-quotas#placement) lists the locations a plan may use |
-| A customer's own servers | [Dedicate a location](/docs/workspaces/organizations#where-its-workloads-run) to the customer's organization; nobody else sees it |
+| Premium nodes inside a shared cluster | Put them in a [node pool](/nodes/cluster-mode#node-pools) and name the pool on the plan. A plan without a pool never lands on pooled nodes |
+| A region as an option | [Plan placement](/workspaces/plans-and-quotas#placement) lists the locations a plan may use |
+| A customer's own servers | [Dedicate a location](/workspaces/organizations#where-its-workloads-run) to the customer's organization; nobody else sees it |
 | A bigger allowance for one customer | Per-workspace quota overrides |
 
 ## Running the platform
 
-- **Sign-up.** Open self-service [registration](/docs/administration/users-and-accounts#opening-self-service-sign-up)
+- **Sign-up.** Open self-service [registration](/administration/users-and-accounts#opening-self-service-sign-up)
   with email verification, or create accounts from your own system through the API.
 - **Holding a workspace.** Set it **read-only** or **suspended** from **Platform admin → Workspaces**,
   for abuse or an unpaid invoice, without deleting anything. See
-  [Restricting a workspace](/docs/administration/workspace-oversight#restricting-a-workspace).
+  [Restricting a workspace](/administration/workspace-oversight#restricting-a-workspace).
 - **Billing.** Miabi does not charge customers itself. Drive it from your billing system through the
   API: create workspaces, assign plans, restrict and lift restrictions.
-- **Your brand** (Enterprise). [Branding](/docs/administration/branding) replaces Miabi's name, logos
+- **Your brand** (Enterprise). [Branding](/administration/branding) replaces Miabi's name, logos
   and accent on the sign-in page and console.
-- **Hardening** (Enterprise). The [restricted security profile](/docs/security/container-security-profile)
-  runs every customer container as non-root; the [Security Center](/docs/security/security-center)
-  sets the host-port policy; [announcements](/docs/administration/announcements) reach every customer's
+- **Hardening** (Enterprise). The [restricted security profile](/security/container-security-profile)
+  runs every customer container as non-root; the [Security Center](/security/security-center)
+  sets the host-port policy; [announcements](/administration/announcements) reach every customer's
   inbox before maintenance.
-- **Moving a customer.** [Migrate](/docs/operations/migration) a workspace to a dedicated install when a
+- **Moving a customer.** [Migrate](/operations/migration) a workspace to a dedicated install when a
   customer outgrows shared hosting, or into yours when they arrive.
 
 ## Agencies
@@ -75,16 +75,16 @@ An agency is a small hosting provider whose customers are its clients:
 1. **One workspace per client**, named after the client, with the client's domains, apps and
    databases.
 2. **Invite the client** as a Viewer to see their apps, logs and analytics, or as a Developer if
-   their own team deploys too. See [Roles & permissions](/docs/workspaces/roles-and-permissions).
+   their own team deploys too. See [Roles & permissions](/workspaces/roles-and-permissions).
 3. **Hand over** when the engagement ends: promote the client to Owner, or
-   [migrate the workspace](/docs/operations/migration) to the client's own Miabi.
+   [migrate the workspace](/operations/migration) to the client's own Miabi.
 
-[Workspace analytics](/docs/operations/analytics) gives each client traffic, performance and visitor
+[Workspace analytics](/operations/analytics) gives each client traffic, performance and visitor
 numbers for their sites, with nothing to install in the site.
 
 ## Where to go next
 
-- [Several organizations](/docs/use-cases/multiple-organizations) — customers with their own users,
+- [Several organizations](/use-cases/multiple-organizations) — customers with their own users,
   SSO and limits.
-- [Several clusters as regions](/docs/use-cases/multi-region) — locations as products.
-- [Plans & quotas](/docs/workspaces/plans-and-quotas) — every quota and capability.
+- [Several clusters as regions](/use-cases/multi-region) — locations as products.
+- [Plans & quotas](/workspaces/plans-and-quotas) — every quota and capability.

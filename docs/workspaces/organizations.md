@@ -13,7 +13,7 @@ people, their workspaces, their hardware, and the identity provider they sign in
 
 Every install has one. Community keeps the single built-in `default` organization it has always
 had, and every workspace and user belongs to it. **Creating a second organization is an
-[Enterprise](/docs/editions/community-vs-enterprise) feature** — it is the point at which one Miabi
+[Enterprise](/editions/community-vs-enterprise) feature** — it is the point at which one Miabi
 instance starts serving more than one customer.
 
 ![The organizations list](/img/screenshots/admin-organizations.png)
@@ -21,7 +21,7 @@ instance starts serving more than one customer.
 ## When you need one
 
 You do not need organizations to separate projects, environments, or teams — use
-[workspaces](/docs/workspaces/overview), which already isolate data, secrets, networking and
+[workspaces](/workspaces/overview), which already isolate data, secrets, networking and
 members. Reach for an organization when the tenants are **different customers**, and one of these
 is true:
 
@@ -63,8 +63,8 @@ three, set from **Admin → Organizations → (organization)**:
 
 The two per-user limits offer three choices: **inherit the platform default**, **unlimited**, or a
 number. Inherit is what every organization starts on, so
-[Platform Settings](/docs/operations/platform-settings) decides them until an organization sets its
-own. A [per-user override](/docs/administration/users-and-accounts#per-user-limits) on an individual account
+[Platform Settings](/operations/platform-settings) decides them until an organization sets its
+own. A [per-user override](/administration/users-and-accounts#per-user-limits) on an individual account
 beats both.
 
 :::note Enterprise
@@ -88,13 +88,13 @@ Limits count workspaces; this setting decides who may start one at all. It has t
 | Mode | Who may create a workspace |
 |---|---|
 | **Anyone** | Every user. |
-| **Anyone except invited users** *(default)* | Every user except those who [created their account from an invitation](/docs/workspaces/members-and-invitations#signing-up-from-an-invitation). |
+| **Anyone except invited users** *(default)* | Every user except those who [created their account from an invitation](/workspaces/members-and-invitations#signing-up-from-an-invitation). |
 | **Admins only** | Platform admins and the organization's [owner](#ownership). |
 
 Platform admins can always create workspaces. The platform-wide mode is in
-[Platform Settings](/docs/operations/platform-settings); with an Enterprise licence each organization
+[Platform Settings](/operations/platform-settings); with an Enterprise licence each organization
 can set its own, and an admin can **allow** or **deny** one user from their
-[account page](/docs/administration/users-and-accounts#per-user-limits), which beats both.
+[account page](/administration/users-and-accounts#per-user-limits), which beats both.
 
 The default changes nothing for existing accounts: only accounts created from an invitation are
 affected. Use it so the teammates a customer invites can't start workspaces nobody is accountable
@@ -128,11 +128,11 @@ longer exists.
 
 Ownership here is **accountability, not permission**. It records who answers for the tenant; it
 grants nothing on its own. What a person may do is still decided by their
-[platform-admin status and per-workspace role](/docs/workspaces/roles-and-permissions).
+[platform-admin status and per-workspace role](/workspaces/roles-and-permissions).
 
 ## Signing in: attaching an SSO provider
 
-An [OAuth 2.0 / OIDC provider](/docs/security/sso) can be attached to an organization. Every account
+An [OAuth 2.0 / OIDC provider](/security/sso) can be attached to an organization. Every account
 **registered through that provider** then belongs to it, with no per-user step: the customer's
 people sign in with the customer's identity provider and land in the customer's realm.
 
@@ -157,7 +157,7 @@ sign in through the provider rather than with a local password.
 
 ## Where its workloads run
 
-An organization can be given a **default location** — the [cluster](/docs/nodes/cluster-mode#locations) its new
+An organization can be given a **default location** — the [cluster](/nodes/cluster-mode#locations) its new
 workspaces place resources in when they name none.
 
 Beyond that, a cluster can be **dedicated** to an organization. A dedicated location is seen only by
@@ -172,8 +172,8 @@ Clusters → *cluster* → Belongs to → Change**. It is refused while the loca
 organization's workloads — they would keep running somewhere their own workspace could no longer
 see, scale, or place beside. Move or delete them first.
 
-See [Cluster mode](/docs/nodes/cluster-mode#locations) for what a location is, and
-[Plans & Quotas](/docs/workspaces/plans-and-quotas) for how placement policy interacts with plans.
+See [Cluster mode](/nodes/cluster-mode#locations) for what a location is, and
+[Plans & Quotas](/workspaces/plans-and-quotas) for how placement policy interacts with plans.
 
 ## Structure
 
@@ -232,7 +232,7 @@ people separate workspaces.
 
 Members are assigned at the **workspace** level, each with one of the four roles. An organization
 groups workspaces and accounts; it does not change the per-workspace
-[role enforcement](/docs/workspaces/roles-and-permissions), and it is not a permission scope.
+[role enforcement](/workspaces/roles-and-permissions), and it is not a permission scope.
 
 **A workspace member must have a Miabi account.** Membership is granted only by accepting an
 invitation while signed in, so there is no way to add a person who has never registered:
@@ -243,7 +243,7 @@ invitation while signed in, so there is no way to add a person who has never reg
 - Accepting binds the invitation to the **signed-in user**, and an in-app invitation is only offered
   to the account whose email it names. Invitations expire after 7 days.
 - An invitee with no account can
-  [create one from the invitation](/docs/workspaces/members-and-invitations#signing-up-from-an-invitation),
+  [create one from the invitation](/workspaces/members-and-invitations#signing-up-from-an-invitation),
   even while self-service sign-up is closed, unless an admin turned that off. Otherwise a platform
   admin, or the invitee's SSO provider, creates the account first.
 
@@ -251,11 +251,11 @@ Accepting also counts against the invitee's own limits: an owner-role invitation
 *workspaces owned*, any other role against *workspaces joined as member*. A user at their limit
 cannot accept until one is freed.
 
-See [Members & Invitations](/docs/workspaces/members-and-invitations) for the full flow.
+See [Members & Invitations](/workspaces/members-and-invitations) for the full flow.
 
 :::note
 Plans and quotas are applied **per workspace**, not per organization. The organization's own limit is
-the workspace limits below. See [Plans & Quotas](/docs/workspaces/plans-and-quotas).
+the workspace limits below. See [Plans & Quotas](/workspaces/plans-and-quotas).
 :::
 
 ## Deleting one
@@ -272,7 +272,7 @@ new workspaces, users and providers attach to, promote it with **Make default** 
 
 ## Multi-tenant isolation
 
-An organization does not replace [workspace isolation](/docs/workspaces/overview#multi-tenant-isolation)
+An organization does not replace [workspace isolation](/workspaces/overview#multi-tenant-isolation)
 — it stacks on top of it. Data, secrets, networks and members are still scoped per workspace and
 enforced by `workspace_id`, whether two workspaces belong to the same organization or not.
 
@@ -282,7 +282,7 @@ containers are allowed to run on.
 
 ## Next steps
 
-- Manage who belongs to each workspace in [Members & Invitations](/docs/workspaces/members-and-invitations).
-- Review what each role can do in [Roles & Permissions](/docs/workspaces/roles-and-permissions).
-- Attach an identity provider in [SSO](/docs/security/sso).
-- Give a tenant its own hardware in [Cluster mode](/docs/nodes/cluster-mode#locations).
+- Manage who belongs to each workspace in [Members & Invitations](/workspaces/members-and-invitations).
+- Review what each role can do in [Roles & Permissions](/workspaces/roles-and-permissions).
+- Attach an identity provider in [SSO](/security/sso).
+- Give a tenant its own hardware in [Cluster mode](/nodes/cluster-mode#locations).

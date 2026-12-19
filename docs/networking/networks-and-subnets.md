@@ -11,10 +11,10 @@ subnets or nodes. There are two families:
 
 - **Workspace networks** belong to a workspace: its default network, the custom networks its members
   create, and each stack's private network. Members manage them under **Networks**; see
-  [Workspace networks](/docs/networking/workspace-networks).
+  [Workspace networks](/networking/workspace-networks).
 - **Platform networks** belong to the install: the proxy network the gateway shares with routed apps,
   the private network of Miabi's own components, and in a swarm cluster the ingress overlay. Platform
-  admins see them, and every subnet, under [Admin → Networks](/docs/administration/networks).
+  admins see them, and every subnet, under [Admin → Networks](/administration/networks).
 
 ```mermaid
 flowchart TB
@@ -61,9 +61,9 @@ its workspace network; an app without a route stays on its workspace network onl
 
 Each workspace gets a default network that every app, database and job joins, and members can add
 custom ones. In a swarm cluster they are encrypted overlays spanning the nodes; elsewhere they are
-node-local bridges. [Workspace networks](/docs/networking/workspace-networks) covers creating,
+node-local bridges. [Workspace networks](/networking/workspace-networks) covers creating,
 attaching and reading them. Enabling cluster mode converts existing workspaces; see
-[Applying it to existing workspaces](/docs/nodes/cluster-mode#applying-it-to-existing-workspaces).
+[Applying it to existing workspaces](/nodes/cluster-mode#applying-it-to-existing-workspaces).
 
 ## The shared gateway network
 
@@ -79,7 +79,7 @@ per-workspace networks above:
   with the subnet in `MIABI_PROXY_SUBNET`, which `miabi system setup` writes from the manifest. Unset, nodes
   copy the control plane's proxy network, and without one they use `10.63.0.0/16`. Only that unset
   default yields to Docker's pool on a host where it overlaps another network; a subnet you set is never
-  second-guessed. [Admin → Networks](/docs/administration/networks#configuration) shows which source
+  second-guessed. [Admin → Networks](/administration/networks#configuration) shows which source
   is in force.
 - **Distinct from the workspace pool.** Its CIDR must not overlap `MIABI_NETWORK_POOL_CIDR` (the
   `10.64.0.0/12` pool below) or your LAN. The default `10.63.0.0/16` sits just outside the pool.
@@ -112,7 +112,7 @@ The reason is that everything on the shared network can dial everything else on 
 control-plane database has a **single superuser password** covering every workspace and every stored
 secret, and Redis holds the background job queue — so one exposed application being compromised
 should not put them within reach. After the split, the only way into the platform is through the
-gateway, where your [routes and middlewares](/docs/networking/routing-and-middlewares) — rate limits,
+gateway, where your [routes and middlewares](/networking/routing-and-middlewares) — rate limits,
 IP allowlists, security policies — actually apply.
 
 The built-in registry sits on the private network only for the same reason: it relies on the gateway
@@ -147,13 +147,13 @@ spec:
 The same block also carries the [managed subnet pool](#managed-subnet-allocation) (`pool`), the host
 port range (`hostPorts`), the **default cluster's** wildcard domain for one-click app URLs (`external`
 — other clusters set theirs in the cluster's **Edit** dialog, see
-[Cluster mode](/docs/nodes/cluster-mode#external-access)) and the managed-DNS
-interval (`dns`) — see the [Install Manifest](/docs/administration/install-manifest).
+[Cluster mode](/nodes/cluster-mode#external-access)) and the managed-DNS
+interval (`dns`) — see the [Install Manifest](/administration/install-manifest).
 
 On a remote node that runs a gateway, `miabi-proxy` takes `MIABI_PROXY_SUBNET`. Set it, or
 `spec.networking.proxy.subnet` in the manifest, so every node uses the range you chose. A node created
 before the change keeps its old subnet until its proxy network is recreated;
-[Admin → Networks](/docs/administration/networks#node-network-check) lists such nodes.
+[Admin → Networks](/administration/networks#node-network-check) lists such nodes.
 
 :::note Upgrading an existing install
 The split happens on your next `miabi system upgrade`. The private network is created, every component is
@@ -190,7 +190,7 @@ networks:
 
 ## The ingress overlay
 
-In a [swarm cluster](/docs/nodes/cluster-mode), apps run on any member, but the cluster's gateways run
+In a [swarm cluster](/nodes/cluster-mode), apps run on any member, but the cluster's gateways run
 on a few. Miabi connects them with one encrypted overlay per cluster, `miabi-ingress`:
 
 - the cluster's gateways and every routed app of the cluster join it, under an alias only the gateway
@@ -236,7 +236,7 @@ How it behaves:
   stack network gets the same range on every node it is created on, and a swarm's ingress overlay is
   carved from the pool too.
 
-[Admin → Networks](/docs/administration/networks#subnet-allocations) lists every allocation, and its
+[Admin → Networks](/administration/networks#subnet-allocations) lists every allocation, and its
 node check flags a network created outside the pool or on another subnet.
 
 :::tip
@@ -292,8 +292,8 @@ engine's answer:
 
 - **A network's page** in the workspace: its IPv4 subnet and gateway, whether IPv6 is on, the IPv6
   subnet and gateway, and on which nodes it exists. See
-  [A network's page](/docs/networking/workspace-networks#a-networks-page).
-- **[Admin → Networks](/docs/administration/networks#configuration)** — whether IPv6 is on for the
+  [A network's page](/networking/workspace-networks#a-networks-page).
+- **[Admin → Networks](/administration/networks#configuration)** — whether IPv6 is on for the
   install, how each `/64` is chosen, the subnet pool and the shared proxy network. It distinguishes
   **requested** from **active**: with `MIABI_NETWORK_IPV6=true` on an engine that cannot honour it, the
   page says so rather than showing a switch that looks stuck.
@@ -343,7 +343,7 @@ address family on any host.
 
 ## Monitoring the pool
 
-Pool usage shows on [Admin → Networks](/docs/administration/networks#configuration), with a warning
+Pool usage shows on [Admin → Networks](/administration/networks#configuration), with a warning
 from 85%, on the **admin dashboard**, and in Prometheus:
 
 | Metric | Meaning |
@@ -352,4 +352,4 @@ from 85%, on the **admin dashboard**, and in Prometheus:
 | `miabi_network_subnet_pool_total` | Pool capacity. |
 
 If the pool approaches exhaustion, enlarge `MIABI_NETWORK_POOL_CIDR`. See
-[Monitoring](/docs/operations/monitoring) and [Configuration](/docs/getting-started/configuration).
+[Monitoring](/operations/monitoring) and [Configuration](/getting-started/configuration).

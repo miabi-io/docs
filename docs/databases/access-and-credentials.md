@@ -14,18 +14,18 @@ by hand — apps consume the credentials automatically.
 
 ## Managed credentials
 
-When a database is [provisioned](/docs/databases/provisioning), Miabi generates the
+When a database is [provisioned](/databases/provisioning), Miabi generates the
 default user, a strong password, and a connection string, then stores them in the
 workspace's **secret vault** — encrypted at rest and never logged in plaintext. See
-[Encryption](/docs/security/encryption).
+[Encryption](/security/encryption).
 
 Workspace admins can reveal the connection details in the database's detail view. Miabi does not
 rotate a managed database's password; the generated credentials stay the same for the life of the
-database, including across [version upgrades](/docs/databases/version-upgrades).
+database, including across [version upgrades](/databases/version-upgrades).
 
 ## How apps consume them
 
-Link a database to an [application](/docs/applications/overview) from the app's **Databases** tab,
+Link a database to an [application](/applications/overview) from the app's **Databases** tab,
 and Miabi injects the connection details as **environment variables** backed by the secret vault:
 
 | Variable | Value |
@@ -38,9 +38,9 @@ and Miabi injects the connection details as **environment variables** backed by 
 | `DB_PASSWORD` | That user's password, as a reference to its managed secret |
 
 The password and URL are injected as `${{ secrets.… }}` references to the database's
-[managed secrets](/docs/secrets/overview#managed-secrets), so the plaintext never sits in the app's
+[managed secrets](/secrets/overview#managed-secrets), so the plaintext never sits in the app's
 settings. Your app reads them like any other
-[environment variables](/docs/applications/environment-variables); a newly linked database takes
+[environment variables](/applications/environment-variables); a newly linked database takes
 effect on the app's next deploy, and unlinking it removes exactly the variables it injected.
 
 ### Redis
@@ -61,7 +61,7 @@ field's variable (for example `url` → `SPRING_DATASOURCE_URL`), or untick it t
 Two links on the same app can't inject the same variable: Miabi refuses the link and names the
 clash, so set a prefix or rename the variables.
 
-The same options are available from the [CLI](/docs/cicd/cli) (`miabi db link`) and [Terraform](/docs/cicd/terraform)
+The same options are available from the [CLI](/cicd/cli) (`miabi db link`) and [Terraform](/cicd/terraform)
 (`miabi_database_link`).
 
 :::tip
@@ -77,7 +77,7 @@ database's detail page, choose **Add a read-only user** on the logical database;
 shown with the connection details. **Remove the read-only user** drops it.
 
 Linking the database to an app still injects the main user only. To hand an app the read-only
-credentials, reference them from its environment — in a [manifest](/docs/cicd/manifest-reference#database),
+credentials, reference them from its environment — in a [manifest](/cicd/manifest-reference#database),
 `readOnlyUser: true` declares the user and `{{ .databases.<name>.readonly_uri }}` (also
 `.readonly_user` and `.readonly_password`) resolves them.
 
@@ -103,7 +103,7 @@ the other engines' passwords, so your app reads it from the environment.
 Databases are **not exposed to the host by default** — they're only reachable on the
 workspace's internal network. When you need to connect directly from your laptop (a
 one-off migration, a manual query, an ad-hoc export), use
-[port forwarding](/docs/networking/port-forwarding) to open a **temporary** listener on the
+[port forwarding](/networking/port-forwarding) to open a **temporary** listener on the
 control plane, then close it when you're done. It binds to `127.0.0.1` by default, so reaching it
 from another machine needs `MIABI_FORWARD_BIND_ADDR` set to a routable address.
 

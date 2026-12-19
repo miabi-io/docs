@@ -83,7 +83,7 @@ docker run --rm -e MIABI_SERVER -e MIABI_TOKEN \
 
 ## Authenticate
 
-The CLI talks to your instance with an **[API token](/docs/security/api-tokens)**. Provide the URL
+The CLI talks to your instance with an **[API token](/security/api-tokens)**. Provide the URL
 and token by environment variable — ideal for CI:
 
 ```bash
@@ -128,7 +128,7 @@ those names before opening the browser. If the server is older than `--scopes` i
 request — the CLI checks what it was actually given and refuses to save a token broader than you
 asked for, rather than leaving you with a false assurance.
 
-A read-only context is what makes [`miabi mcp`](/docs/cicd/mcp) read-only in fact and not only in
+A read-only context is what makes [`miabi mcp`](/cicd/mcp) read-only in fact and not only in
 the tools it advertises.
 
 Configuration resolves in the order **flags → environment (`MIABI_SERVER`, `MIABI_TOKEN`) → config
@@ -138,7 +138,7 @@ spellings of `--server` / `MIABI_SERVER`; both still work.
 :::tip
 For CI, mint a least-privilege **deploy token** bound to one workspace and one app (scope `deploy`).
 It can deploy that app and nothing else. Use broader `read`/`write` tokens for interactive work. See
-[API tokens](/docs/security/api-tokens).
+[API tokens](/security/api-tokens).
 :::
 
 ### Multiple servers
@@ -192,7 +192,7 @@ argument**, or use the app bound with `miabi use`.
 | `miabi context ls \| current \| use \| delete` | List, show, switch, or remove saved contexts (alias: `ctx`). |
 | `miabi workspace ls \| show \| switch <name-or-id>` | List, show, or set the active workspace (alias: `ws`). |
 | `miabi workspace create <name> [--display-name D] [--description D] [--use]` | Create a workspace you own; `--use` makes it the active one. A taken name gets a suffix, and the command prints the name it got. Whether you may create workspaces, and how many, follows the server's policy and your plan. |
-| `miabi workspace migration start \| status \| cancel` · `workspace import` · `workspace migrate` · `workspace unfreeze` | Move a workspace to another Miabi install — see [Migration](/docs/operations/migration). |
+| `miabi workspace migration start \| status \| cancel` · `workspace import` · `workspace migrate` · `workspace unfreeze` | Move a workspace to another Miabi install — see [Migration](/operations/migration). |
 | `miabi use [app] \| --clear` | Bind (or show/clear) the default app. |
 | `miabi apps ls` | List the workspace's applications with readiness, live status, restart count and image tag (marks the bound app). `-o wide` adds image, runtime and node. |
 | `miabi apps manifest [app]` | Print the application as a `miabi.io/v1` manifest (alias `export`; `--include-jobs` adds its Jobs and CronJobs). Secret env vars are listed by name with an empty value; an app owned by a GitSource is refused. |
@@ -200,7 +200,7 @@ argument**, or use the app bound with `miabi use`.
 | `miabi apps deploy [app] [--tag <tag>] [--strategy <s>] [--no-cache] [--wait] [--timeout 10m]` | Deploy; `--wait` blocks and exits non-zero on failure. `--no-cache` rebuilds every layer (Git-source apps). |
 | `miabi apps start \| stop \| restart [app]` | Control the app's container. |
 | `miabi apps rollback [app] (--to <version> \| --to-previous) [--yes] [--wait] [--timeout 10m]` | Roll back to a previous release; `--wait` blocks until the rollback deployment finishes and exits non-zero on failure. |
-| `miabi apps migrate [app] --location <location>` · `miabi migrations [app]` | Move an app, its volumes and databases to another location, then follow, cut over, cancel, roll back or finalize the migration (Enterprise) — see [Moving between locations](/docs/applications/moving-between-locations). |
+| `miabi apps migrate [app] --location <location>` · `miabi migrations [app]` | Move an app, its volumes and databases to another location, then follow, cut over, cancel, roll back or finalize the migration (Enterprise) — see [Moving between locations](/applications/moving-between-locations). |
 | `miabi apps status [app] [--deployment <n>]` | Show app / deployment status. |
 | `miabi apps logs [app] [--follow] [--tail N] [--deployment <n>]` | Runtime logs (or a deployment's build logs with `--deployment`); `--follow` streams. |
 | `miabi apps deployments [app]` | Deploy history — the `NUMBER` column addresses a deployment. |
@@ -213,14 +213,14 @@ argument**, or use the app bound with `miabi use`.
 | `miabi apps resync-pipeline [app]` | Reload the repository's `pipelines.yaml` — adopts one if the app has none, re-syncs it if it does. |
 | `miabi apps invalidate-cache [app]` | Start a new build-cache generation, so the next build rebuilds every layer. |
 | `miabi apps rm [app] [--yes]` | Delete an application. |
-| `miabi pipeline ls` | List the workspace's [pipelines](/docs/cicd/pipelines). |
+| `miabi pipeline ls` | List the workspace's [pipelines](/cicd/pipelines). |
 | `miabi pipeline run <pipeline> [--branch <ref>] [--commit <sha>] [--no-cache]` | Start a run (pipeline by name, UID, or id). |
 | `miabi pipeline rerun <run-id> [--no-cache]` | Run the same pipeline again at the ref and commit that run built. |
 | `miabi volumes …` | Manage volumes, their files, and their backups (see below). |
 | `miabi db …` | Manage database instances + logical databases (see below). |
 | `miabi secrets …` | Manage the workspace secret vault (see below). |
 | `miabi configs …` | Manage the workspace's configuration files (see below). |
-| `miabi apply -f <file\|dir\|url> [--prune] [--dry-run] [--force]` | Converge to [declarative manifests](/docs/cicd/gitops). A directory reads every `.yaml` and `.yml` file under it, the same files a Git source pointed at it reads. An `http(s)://` URL is fetched without your Miabi credentials. `--force` also changes resources a GitOps project owns, until its next sync reverts them. |
+| `miabi apply -f <file\|dir\|url> [--prune] [--dry-run] [--force]` | Converge to [declarative manifests](/cicd/gitops). A directory reads every `.yaml` and `.yml` file under it, the same files a Git source pointed at it reads. An `http(s)://` URL is fetched without your Miabi credentials. `--force` also changes resources a GitOps project owns, until its next sync reverts them. |
 | `miabi delete -f <file> [--dry-run]` | Delete exactly the resources a manifest bundle names. |
 | `miabi completion <shell>` | Shell completion (tab-completes app slugs). |
 
@@ -255,7 +255,7 @@ miabi db unlink guestbook app_prod --app web
 
 ### Volumes
 
-Persistent [volumes](/docs/storage/volumes), addressed by **name** (alias: `vol`).
+Persistent [volumes](/storage/volumes), addressed by **name** (alias: `vol`).
 
 ```bash
 miabi volumes ls
@@ -284,7 +284,7 @@ miabi volumes rm-file web-data uploads [--yes]               # a directory is re
 
 The panel rejects uploads over 512 MiB, and listings stop at 5000 entries.
 
-Backups go to the workspace's S3 [backup target](/docs/storage/backup-targets); without one every
+Backups go to the workspace's S3 [backup target](/storage/backup-targets); without one every
 backup command is refused. Backups are addressed by the numeric ID the listing shows.
 
 ```bash
@@ -302,7 +302,7 @@ its files changing underneath it.
 
 ### Secrets
 
-The workspace [secret vault](/docs/secrets/overview): values encrypted at rest, write-only over the
+The workspace [secret vault](/secrets/overview): values encrypted at rest, write-only over the
 API, referenced from an app's env as `${{ secrets.NAME }}`. Addressed by **name**. Supply a value
 with `--from-file` (or stdin) rather than `--value`, which lands in your shell history.
 
@@ -318,7 +318,7 @@ miabi secrets rm API_KEY [--yes]
 ```
 
 `seal` encrypts a value locally to the workspace's public key and prints a `kind: SealedSecret`
-manifest you can commit. See [Sealed secrets](/docs/secrets/sealed-secrets).
+manifest you can commit. See [Sealed secrets](/secrets/sealed-secrets).
 
 ```bash
 echo -n "$API_KEY" | miabi secrets seal API_KEY >> secrets.yaml
@@ -330,7 +330,7 @@ miabi secrets seal -f secrets.yaml --in-place                 # turn every plain
 
 ### Configs
 
-The workspace's [configuration files](/docs/secrets/configs) — file sets mounted into applications
+The workspace's [configuration files](/secrets/configs) — file sets mounted into applications
 read-only, encrypted at rest. Addressed by **name**; files come from disk with `--from-file`
 (`[key=]path`, repeatable) or `--from-dir`. `--mode` sets the default octal file mode (e.g. `0644`),
 `--delimiters "<<,>>"` changes the interpolation delimiters for files whose own syntax uses `{{ }}`,
@@ -355,7 +355,7 @@ confirmation. Reading content (`cat`, `edit`, and `--merge`) is admin-only and a
 marked `--sensitive` additionally requires `--reveal` to print.
 
 Mounting a config into an app is declarative — see the
-[manifest reference](/docs/cicd/manifest-reference#config).
+[manifest reference](/cicd/manifest-reference#config).
 
 ### Routes, domains and jobs
 
@@ -370,11 +370,11 @@ miabi jobs runs [--app web]                         # recent runs, newest first 
 miabi cronjobs ls                                   # schedule (UTC), app, enabled, last run
 ```
 
-Create and change them with a [manifest](/docs/cicd/manifest-reference) or in the console.
+Create and change them with a [manifest](/cicd/manifest-reference) or in the console.
 
 ### Container registry
 
-The workspace's [built-in registry](/docs/registry/overview). Repositories may contain a slash
+The workspace's [built-in registry](/registry/overview). Repositories may contain a slash
 (`team/api`).
 
 ```bash
@@ -394,7 +394,7 @@ confirm. `--dry-run` stops after the preview and `--yes` skips the question. `--
 build time are never picked. `registry rm` deletes nothing if any of the repository's images is in use.
 
 `ls`, `usage` and `tags ls` work with any token that has **Read**. `tags rm` and `rm` also need registry
-delete: plain `miabi login` grants it through **Write**; an [API key](/docs/security/api-tokens#registry-only-keys)
+delete: plain `miabi login` grants it through **Write**; an [API key](/security/api-tokens#registry-only-keys)
 needs **Write**, or **Read** with **Pull, push and delete**, the narrower choice for a cleanup job. A
 registry-only key (no **Read**) works for `docker login` but not here, since the CLI looks up the workspace
 first. The role applies too: `tags rm` needs **developer**, `rm` a workspace **admin**.
@@ -411,7 +411,7 @@ claude mcp add miabi -- miabi mcp                 # read-only
 claude mcp add miabi -- miabi mcp --allow-write   # also deploy, restart, roll back
 ```
 
-See **[AI Agents (MCP)](/docs/cicd/mcp)** for the tool catalog, transports, and how to scope what an
+See **[AI Agents (MCP)](/cicd/mcp)** for the tool catalog, transports, and how to scope what an
 agent is allowed to do.
 
 ### Common flags
@@ -434,14 +434,14 @@ agent is allowed to do.
 One group of commands is the exception to "pure API client": **`setup`, `upgrade` and `system …` act
 on the machine they run on**, through its Docker socket, and never touch the HTTP API. They are what
 installs and operates a Miabi host — see
-[Installation](/docs/getting-started/installation) and [Upgrades](/docs/upgrades/upgrading).
+[Installation](/getting-started/installation) and [Upgrades](/upgrades/upgrading).
 
 | Command | What it does |
 |---|---|
 | `miabi system setup [-d, --domain <host>] [--version <x.y.z>] [--image <ref>] [--yes]` | Install the stack on this host, or converge an existing install. Idempotent. A fresh install defaults to the latest published release. `--env KEY=VALUE`, `--env-file PATH`, `--gateway-env KEY=VALUE`, `--allow-env NAME` and `--license-file PATH` set the control plane's configuration in the same step; unknown names are refused with a suggestion. |
-| `miabi system upgrade [component] [--version <x.y.z>] [--image <ref>] [--yes]` | Roll the stack forward, rolling back automatically if the new image never becomes healthy. `--version` swaps only the tag (keeping a private registry); `--image` replaces the whole reference. Also available as `miabi upgrade`. A whole-stack upgrade takes the same `--env`, `--env-file`, `--gateway-env`, `--allow-env` and `--license-file` flags as `setup`. `--maintenance` holds the platform in maintenance during the rollout ([details](/docs/upgrades/upgrading#upgrading-in-maintenance)). |
+| `miabi system upgrade [component] [--version <x.y.z>] [--image <ref>] [--yes]` | Roll the stack forward, rolling back automatically if the new image never becomes healthy. `--version` swaps only the tag (keeping a private registry); `--image` replaces the whole reference. Also available as `miabi upgrade`. A whole-stack upgrade takes the same `--env`, `--env-file`, `--gateway-env`, `--allow-env` and `--license-file` flags as `setup`. `--maintenance` holds the platform in maintenance during the rollout ([details](/upgrades/upgrading#upgrading-in-maintenance)). |
 | `miabi system status` | What is running, its health, and any drift from the manifest. |
-| `miabi system maintenance status` | The active and scheduled [maintenance](/docs/operations/maintenance) windows, through the control-plane container, so it needs no API key. |
+| `miabi system maintenance status` | The active and scheduled [maintenance](/operations/maintenance) windows, through the control-plane container, so it needs no API key. |
 | `miabi system maintenance start [--level full\|read_only] [--pause-work] [--ends-in 30m] [-m <message>]` | Put the platform in maintenance now. |
 | `miabi system maintenance schedule --at <time> [--notice 24h] [same flags as start]` | Schedule maintenance (Enterprise); `--at` takes an RFC 3339 time or a delay such as `2h`. |
 | `miabi system maintenance end` / `cancel <id>` | End the active window, or cancel a scheduled one. |
@@ -480,7 +480,7 @@ Docker host. `-f, --file` points at a manifest other than `/etc/miabi/miabi.yaml
 `setup` also takes `--admin-email`, `--acme-email`, `--control-url`, `--registry`,
 `--registry-host`, `--subnet`, `--internal-subnet`, `--gateway-image`, `--runner-image`,
 `--goma-config`, `--no-host-proc`, and `--ipv6`. Each one overwrites the matching manifest field when given
-and leaves it alone otherwise — see [Install options](/docs/getting-started/installation#install-options).
+and leaves it alone otherwise — see [Install options](/getting-started/installation#install-options).
 
 A **fresh** `setup`, and `upgrade` with no component, install the latest published Miabi release,
 resolved from versions.miabi.io when the command runs (GitHub is the fallback) — the CLI does not
@@ -493,7 +493,7 @@ current reference, so a private registry and non-Miabi components (the gateway) 
 `--image` replaces the reference outright. On `setup`, `--version` sets the control-plane image to
 `miabi/miabi:<version>`, replacing a private-registry reference — pass `--image` there, or use
 `upgrade`. Pinning matters: a floating tag such as `latest` warns, because a failed rollout has no
-distinct previous image to roll back to. See [Upgrades](/docs/upgrades/upgrading).
+distinct previous image to roll back to. See [Upgrades](/upgrades/upgrading).
 
 ## In CI/CD
 
@@ -514,7 +514,7 @@ Because `--wait` exits non-zero on a failed rollout, a broken deploy fails the p
 [prebuilt release binary](https://github.com/miabi-io/cli/releases/latest) works the same way if the
 runner has no Docker.)
 
-On **GitHub Actions** you do not need any of that — [`miabi-io/deploy-action`](/docs/cicd/github-actions)
+On **GitHub Actions** you do not need any of that — [`miabi-io/deploy-action`](/cicd/github-actions)
 installs the CLI and runs the same command:
 
 ```yaml
@@ -543,13 +543,13 @@ status to gate a pipeline on the rollout.
 
 ## Related
 
-- [AI agents (MCP)](/docs/cicd/mcp) — expose the panel to Claude, Cursor, or any MCP client via `miabi mcp`.
-- [VS Code extension](/docs/cicd/vscode) ([Marketplace](https://marketplace.visualstudio.com/items?itemName=miabi-io.miabi)) — validate manifests, preview plans and deploy from the editor, running this CLI underneath.
-- [API tokens](/docs/security/api-tokens) — create the token the CLI authenticates with.
-- [GitOps](/docs/cicd/gitops) — the declarative counterpart driven by `miabi apply` / `miabi delete`.
-- [GitHub Actions](/docs/cicd/github-actions) — the official action that wraps `miabi apps deploy`.
-- [Volumes](/docs/storage/volumes) — the storage managed by `miabi volumes`.
-- [Secrets](/docs/secrets/overview) — the vault managed by `miabi secrets`.
-- [Configuration files](/docs/secrets/configs) — the file sets managed by `miabi configs`.
-- [Pipelines](/docs/cicd/pipelines) and [Deploy on push](/docs/cicd/git-push-deploy) — in-platform
+- [AI agents (MCP)](/cicd/mcp) — expose the panel to Claude, Cursor, or any MCP client via `miabi mcp`.
+- [VS Code extension](/cicd/vscode) ([Marketplace](https://marketplace.visualstudio.com/items?itemName=miabi-io.miabi)) — validate manifests, preview plans and deploy from the editor, running this CLI underneath.
+- [API tokens](/security/api-tokens) — create the token the CLI authenticates with.
+- [GitOps](/cicd/gitops) — the declarative counterpart driven by `miabi apply` / `miabi delete`.
+- [GitHub Actions](/cicd/github-actions) — the official action that wraps `miabi apps deploy`.
+- [Volumes](/storage/volumes) — the storage managed by `miabi volumes`.
+- [Secrets](/secrets/overview) — the vault managed by `miabi secrets`.
+- [Configuration files](/secrets/configs) — the file sets managed by `miabi configs`.
+- [Pipelines](/cicd/pipelines) and [Deploy on push](/cicd/git-push-deploy) — in-platform
   build/deploy automation.

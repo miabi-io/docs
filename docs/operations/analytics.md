@@ -113,7 +113,7 @@ default to the same five minutes, and will disagree visibly if they drift apart.
 ## On the workspace dashboard
 
 You don't have to open Analytics to see whether traffic is healthy. The
-[dashboard](/docs/concepts/web-console) carries a **Traffic** card: requests,
+[dashboard](/concepts/web-console) carries a **Traffic** card: requests,
 visitors, 5xx rate and p95 for the last 24 hours — each against the previous 24
 hours — plus the requests-over-time chart and the live visitor count. It reads a
 lighter summary endpoint than the full dashboards, so it costs a fraction of a
@@ -122,26 +122,26 @@ error on an otherwise-working dashboard.
 
 ## On a route
 
-A route's [request flow](/docs/routes/request-flow) shows that route's last 15 minutes on its
+A route's [request flow](/routes/request-flow) shows that route's last 15 minutes on its
 drawing: request rate, visitors, time spent in the gateway, p95 and 5xx, and the requests its
 middlewares answered early (`26 × 301`, `38 × 401`). Status codes are kept per exact code for 3xx,
 4xx and 5xx from this version on; traffic recorded before shows only the classes.
 
-During a [canary](/docs/applications/canary-deployments), traffic is also kept per release when the
+During a [canary](/applications/canary-deployments), traffic is also kept per release when the
 gateway reports which backend answered each request. The route then shows the measured split and
 each release's errors, and an automatic rollout uses the same numbers to [pause itself on
-errors](/docs/applications/canary-deployments#pausing-on-errors).
+errors](/applications/canary-deployments#pausing-on-errors).
 
 ## Apps on edge-gateway nodes
 
-An app served by a node's own [edge gateway](/docs/nodes/adding-a-node) is counted too. That gateway
+An app served by a node's own [edge gateway](/nodes/adding-a-node) is counted too. That gateway
 publishes its events into the node's local Redis as a store-and-forward buffer, and the node's agent
 drains it to the control plane, which appends them to the same `goma:analytics` stream. Nothing extra
 needs configuring, and a node that is briefly disconnected catches up when it reconnects.
 
 The control plane only accepts events for routes the reporting node actually serves; anything else is
 dropped and counted in `miabi_analytics_rejected_events_total{node}` (see
-[Monitoring](/docs/operations/monitoring#prometheus-integration)), since a node claiming someone else's
+[Monitoring](/operations/monitoring#prometheus-integration)), since a node claiming someone else's
 traffic is a compromise signal.
 
 ## Enabling it
@@ -189,7 +189,7 @@ count](#live-visitors), which is immediate.
 
 ## GeoIP database
 
-The country map and the [geo-block middleware](/docs/networking/routing-and-middlewares)
+The country map and the [geo-block middleware](/networking/routing-and-middlewares)
 need a GeoIP database on the gateway. **Miabi ships and downloads none** — see
 [why](#why-miabi-does-not-ship-one) — so you supply it:
 
@@ -309,5 +309,5 @@ without it, just without countries. If you did place the file, confirm it is in
 ## What it is not
 
 Workspace Analytics is request/traffic analytics, distinct from
-[Monitoring](/docs/operations/monitoring) (container CPU/memory/health) and the
-[Audit Log](/docs/operations/audit-log) (a compliance record of user actions).
+[Monitoring](/operations/monitoring) (container CPU/memory/health) and the
+[Audit Log](/operations/audit-log) (a compliance record of user actions).

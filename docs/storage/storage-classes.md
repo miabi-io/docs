@@ -17,7 +17,7 @@ A **storage class** is a directory you register as a place the platform may crea
 > chooses a host path.
 
 That inversion is what makes classes safe to offer to ordinary workspaces, unlike a
-[host-path volume](/docs/storage/volumes#volume-types--shared-storage), which needs a privileged
+[host-path volume](/storage/volumes#volume-types--shared-storage), which needs a privileged
 workspace precisely because the tenant supplies the path.
 
 ## The built-in class
@@ -67,7 +67,7 @@ filesystem does.
 
 A volume created on a shared class is **shared (RWX)**, like an NFS volume:
 
-- a [service](/docs/nodes/cluster-mode#runtimes) that mounts it is **not pinned** to the node it was
+- a [service](/nodes/cluster-mode#runtimes) that mounts it is **not pinned** to the node it was
   created on, so Swarm can reschedule the task anywhere in the cluster when a node fails or is drained;
 - every node the task lands on binds the same directory under the class path, so the data is already
   there;
@@ -83,7 +83,7 @@ Register a new class to change it.
 :::caution Databases
 Network filesystems add latency to every `fsync`, and some do not implement the locking databases rely
 on. Keep managed databases on a fast local class and protect them with
-[backups](/docs/storage/backups).
+[backups](/storage/backups).
 :::
 
 :::note Mount the filesystem before Docker needs it, but don't make Docker wait for it
@@ -149,10 +149,10 @@ detail page beside the data volume.
 
 It is fixed at creation, for the same reason a volume's is: the data is already on that disk, and
 changing the field would have to move it. To put an existing database on another disk, take a
-[backup](/docs/storage/backups), create a new instance on the class you want, and restore into it.
+[backup](/storage/backups), create a new instance on the class you want, and restore into it.
 
 :::note
-A database declared in a [manifest](/docs/cicd/manifest-reference) always uses the workspace's
+A database declared in a [manifest](/cicd/manifest-reference) always uses the workspace's
 default class — `storageClass` is a volume field, not a database one. Choose the class in the
 console or the API when a database needs a specific disk.
 :::
@@ -190,7 +190,7 @@ a disk without touching the ones already there, **disable** the class instead.
 
 Each class's filesystem is measured on the same schedule as volume usage, so the storage-classes
 page shows free space per disk, and each node's page lists the classes on that node with their used
-and total space (see [Nodes & Capacity](/docs/administration/nodes-and-capacity#viewing-the-fleet)).
+and total space (see [Nodes & Capacity](/administration/nodes-and-capacity#viewing-the-fleet)).
 Volumes on a class are sized by measuring their directory, because `docker system df` reports the volume's mountpoint stub rather than the data behind the bind.
 
 The built-in `default` class has no directory of its own, so its size is the disk behind each

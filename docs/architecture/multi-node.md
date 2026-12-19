@@ -61,10 +61,10 @@ gateway, and there are three shapes:
 | **Remote swarm** | A Docker Swarm of remote nodes, made by enabling Swarm on a standalone node and joining others to it | The Goma on the swarm's gateway node, plus any additional gateways |
 
 Workspaces see clusters as **locations**. A new app, database, volume or stack is placed in a location,
-then on a node inside it; see [Locations](/docs/nodes/cluster-mode#locations). Nothing crosses clusters
+then on a node inside it; see [Locations](/nodes/cluster-mode#locations). Nothing crosses clusters
 at runtime: networks, volumes and database links stay inside one, and a reference to another location
 is refused. With an Enterprise license, a plan can bind its workspaces to locations and a
-[node pool](/docs/nodes/cluster-mode#node-pools).
+[node pool](/nodes/cluster-mode#node-pools).
 
 ## The tunnel goes outward
 
@@ -117,7 +117,7 @@ same cluster endpoint with the same token, so every gateway serves identical rou
 reloads all of them. Only the gateway node orders ACME certificates; the others serve routes whose
 certificate rides in the config (DNS-01, uploaded, or the cluster's wildcard). The cluster's public
 address then names a load balancer or virtual IP in front of them. See
-[Additional gateways](/docs/nodes/cluster-mode#additional-gateways-high-availability).
+[Additional gateways](/nodes/cluster-mode#additional-gateways-high-availability).
 
 ```mermaid
 flowchart LR
@@ -140,7 +140,7 @@ In a remote swarm, connectivity follows the gateway node: Miabi keeps the gatewa
 gateway** and the other members on **Cluster gateway**, apart from the additional gateways an
 administrator chose.
 
-A node without public ports 80/443 should join a [swarm cluster](/docs/nodes/cluster-mode) as a worker,
+A node without public ports 80/443 should join a [swarm cluster](/nodes/cluster-mode) as a worker,
 where it is served by the cluster's gateway.
 
 :::note Port forwarding is retired
@@ -156,7 +156,7 @@ instead of crossing the network twice.
 
 ## Swarm in each cluster
 
-[Cluster mode](/docs/nodes/cluster-mode) promotes a cluster to a Docker Swarm, which adds encrypted
+[Cluster mode](/nodes/cluster-mode) promotes a cluster to a Docker Swarm, which adds encrypted
 overlay networks spanning its nodes, replicated apps, and cross-node service discovery. Each cluster is
 its own swarm: the default cluster's is auto-detected on the control-plane engine, and any other
 cluster runs one on its manager node, driven over the agent tunnel. It is opt-in: a plain single-node

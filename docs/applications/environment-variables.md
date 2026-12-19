@@ -23,11 +23,11 @@ Use plain variables for non-sensitive configuration and secrets for anything tha
 
 ## The workspace secret vault
 
-Secrets live in a **workspace secret vault**, shared across the apps in that [workspace](/docs/workspaces/overview). Define a secret once and reference it from any application with `${{ secrets.NAME }}` — rotate it in one place and every consumer picks up the new value on its next deploy. See [Secrets](/docs/secrets/overview) for managing the vault, including custom vs. managed secrets.
+Secrets live in a **workspace secret vault**, shared across the apps in that [workspace](/workspaces/overview). Define a secret once and reference it from any application with `${{ secrets.NAME }}` — rotate it in one place and every consumer picks up the new value on its next deploy. See [Secrets](/secrets/overview) for managing the vault, including custom vs. managed secrets.
 
 All secret values are **encrypted at rest** and are never logged. They are returned in plain text
 only to a workspace **Admin** or **Owner** who explicitly reveals one — every other role sees a
-masked value. See [Encryption](/docs/security/encryption) for how Miabi protects them.
+masked value. See [Encryption](/security/encryption) for how Miabi protects them.
 
 :::caution
 Once a value is stored as a secret, the console masks it. For anyone below Admin a secret is
@@ -36,7 +36,7 @@ write-only — to change it, set a new value rather than expecting to read the o
 
 ## Referencing database credentials
 
-When you provision a [database](/docs/databases/overview), Miabi generates its credentials and stores them as secrets. Reference these from your application's environment instead of copying connection strings by hand. This keeps credentials in the vault, encrypted, and rotatable without editing each app manually.
+When you provision a [database](/databases/overview), Miabi generates its credentials and stores them as secrets. Reference these from your application's environment instead of copying connection strings by hand. This keeps credentials in the vault, encrypted, and rotatable without editing each app manually.
 
 ## Pointing one application at another
 
@@ -54,7 +54,7 @@ Or reference it, so it is filled in at each deploy: `${{ applications.api.url }}
 `http://api:8080`, and `host`, `alias`, `port` and `scheme` give the parts, e.g.
 `${{ applications.temporal.host }}:7233`.
 
-In a [manifest](/docs/cicd/manifest-reference#addressing-another-application) you can have Miabi
+In a [manifest](/cicd/manifest-reference#addressing-another-application) you can have Miabi
 build that address for you, so the port follows the app it belongs to:
 
 ```yaml
@@ -63,7 +63,7 @@ env:
 ```
 
 :::note
-Both applications must be on the same node unless [cluster mode](/docs/nodes/cluster-mode) is on — a
+Both applications must be on the same node unless [cluster mode](/nodes/cluster-mode) is on — a
 workspace network is node-local otherwise. Apps deployed before Miabi 1.10 answer to their name only
 after their next deploy.
 :::
@@ -83,7 +83,7 @@ workspace, and the reference can sit inside longer text.
 
 | Field | Resolves to |
 |---|---|
-| `public_url` | The app's custom domain if it has one, else its [external-access](/docs/applications/exposing-your-app) URL, e.g. `https://guestbook.example.com` |
+| `public_url` | The app's custom domain if it has one, else its [external-access](/applications/exposing-your-app) URL, e.g. `https://guestbook.example.com` |
 | `public_host` | The same, without `https://` |
 | `external_url` | The generated external-access URL only, ignoring custom domains |
 
@@ -110,19 +110,19 @@ copying values by hand.
 |---|---|
 | `MIABI_APP_NAME` / `MIABI_APP_ID` | The application |
 | `MIABI_WORKSPACE_NAME` / `MIABI_WORKSPACE_ID` | Its workspace |
-| `MIABI_STACK` | Its [stack](/docs/applications/stacks), when it is in one |
+| `MIABI_STACK` | Its [stack](/applications/stacks), when it is in one |
 | `MIABI_KIND` | `app`, `job` or `cronjob` |
 | `MIABI_JOB_NAME` / `MIABI_JOB_RUN_ID` | The job and this run; jobs and cron jobs only |
 | `MIABI_DEPLOYMENT_ID` | The deployment that started the container |
-| `MIABI_RELEASE` | The [release](/docs/applications/releases-and-rollbacks) number, e.g. `12` |
-| `MIABI_VERSION` / `MIABI_IMAGE_TAG` | The [version](/docs/cicd/versioning) (`1.4.2`) and its tag (`v1.4.2`), when a version policy produced the image |
+| `MIABI_RELEASE` | The [release](/applications/releases-and-rollbacks) number, e.g. `12` |
+| `MIABI_VERSION` / `MIABI_IMAGE_TAG` | The [version](/cicd/versioning) (`1.4.2`) and its tag (`v1.4.2`), when a version policy produced the image |
 | `MIABI_COMMIT` / `MIABI_BRANCH` | Source commit and branch, for apps built from Git |
 | `MIABI_IMAGE` / `MIABI_IMAGE_DIGEST` | The image reference and its `sha256:…` digest |
-| `MIABI_PORT` | The app's [primary container port](/docs/applications/exposing-your-app#the-primary-port) |
+| `MIABI_PORT` | The app's [primary container port](/applications/exposing-your-app#the-primary-port) |
 | `MIABI_INTERNAL_URL` | `http://<app>:<port>` on that port, how other apps in the workspace reach it |
 | `MIABI_PUBLIC_URL` / `MIABI_PUBLIC_HOST` | The app's [public address](#an-applications-public-address) |
-| `MIABI_LOCATION` | The [location](/docs/nodes/cluster-mode#locations) it runs in |
-| `MIABI_NODE` | The [node](/docs/nodes/node-placement#node-names) it runs on |
+| `MIABI_LOCATION` | The [location](/nodes/cluster-mode#locations) it runs in |
+| `MIABI_NODE` | The [node](/nodes/node-placement#node-names) it runs on |
 | `MIABI_NODE_ID` | Swarm services only: the Swarm node ID of the task |
 | `MIABI_REPLICA` | Replica slot, `1` to `n`; always `1` for a container |
 | `MIABI_CPU_LIMIT` | CPU limit in cores, e.g. `1.5` |
@@ -133,9 +133,9 @@ A variable without a value is left out, never set empty: an app with no route ha
 `MIABI_INTERNAL_URL`, and an app without limits has no `MIABI_CPU_LIMIT`. These names are a stable
 contract: new ones may be added, none are renamed or removed.
 
-A [Swarm service](/docs/nodes/cluster-mode) shares one environment across its tasks, so
+A [Swarm service](/nodes/cluster-mode) shares one environment across its tasks, so
 `MIABI_REPLICA` and `MIABI_NODE_ID` are expanded by Docker in each task. A service gets `MIABI_NODE`
-only when it is [pinned to a node](/docs/nodes/node-placement); otherwise read `MIABI_NODE_ID`.
+only when it is [pinned to a node](/nodes/node-placement); otherwise read `MIABI_NODE_ID`.
 
 **Your variables win.** A variable of the same name set on the app or its stack replaces Miabi's, and
 the **Environment** tab marks it *Replaces a Miabi variable*. The tab also lists, under **Set by
@@ -143,7 +143,7 @@ Miabi**, the values the next deploy sets; `MIABI_RELEASE` there is the running r
 successful deploy gets the next number.
 
 **Turning them off.** Clear **Set MIABI_\* variables** in the **Environment** tab, or set
-`miabiEnv: false` in the app's [manifest](/docs/cicd/manifest-reference#application). Jobs follow
+`miabiEnv: false` in the app's [manifest](/cicd/manifest-reference#application). Jobs follow
 their app. The change applies at the next deploy.
 
 Values change only at a deploy. When its workspace is renamed, the app is marked **redeploy
@@ -151,7 +151,7 @@ required** instead of being restarted. A change to its own routes or external ac
 it: routing applies live, and `MIABI_PUBLIC_URL` follows at the next deploy.
 
 :::note Not the pipeline set
-[Pipeline steps](/docs/cicd/pipelines#provided-by-the-runner) get their own `MIABI_*` variables. Some
+[Pipeline steps](/cicd/pipelines#provided-by-the-runner) get their own `MIABI_*` variables. Some
 names are shared, but the sets differ: a running app gets no registry credentials and no
 `MIABI_ENV` file, and its `MIABI_IMAGE_DIGEST` is the bare `sha256:…` digest.
 :::
@@ -162,8 +162,8 @@ Environment variables and secrets are baked into the running container, so **cha
 
 1. Save your changes in the **Environment** tab.
 2. Trigger a deploy (or let your pipeline do it).
-3. Miabi brings up a new [release](/docs/applications/releases-and-rollbacks) with the updated configuration, with zero downtime.
+3. Miabi brings up a new [release](/applications/releases-and-rollbacks) with the updated configuration, with zero downtime.
 
 :::tip
-Group related apps and share secrets across them with [Stacks](/docs/applications/stacks). To keep dev, staging, and production values separate, give each stage its own application — variables belong to an application, not to a promotion stage. See [Environments](/docs/applications/environments).
+Group related apps and share secrets across them with [Stacks](/applications/stacks). To keep dev, staging, and production values separate, give each stage its own application — variables belong to an application, not to a promotion stage. See [Environments](/applications/environments).
 :::

@@ -52,33 +52,33 @@ curl -fsSL https://get.miabi.io | sudo bash -s -- \
   --domain miabi.example.com --admin-email you@example.com
 ```
 
-This is the same [one-line install](/docs/getting-started/installation#one-line-install-recommended)
+This is the same [one-line install](/getting-started/installation#one-line-install-recommended)
 as on a fresh host. Miabi creates its own networks, volumes and containers, and leaves your
 existing containers untouched.
 
 :::warning Subnet overlap
 Miabi uses `10.62.0.0/16` and `10.63.0.0/16` for its own networks and carves workspace networks
 from `10.64.0.0/12`. If your existing Docker networks or VPN use those ranges, pick others with
-`MIABI_INTERNAL_SUBNET` and `MIABI_SUBNET` — see [Install options](/docs/getting-started/installation#install-options)
-and [Networks overview](/docs/networking/networks-and-subnets).
+`MIABI_INTERNAL_SUBNET` and `MIABI_SUBNET` — see [Install options](/getting-started/installation#install-options)
+and [Networks overview](/networking/networks-and-subnets).
 :::
 
 ## 4. Import your containers
 
 Log in, open the node and choose **Import existing**. Select the containers, volumes and networks
 to adopt, keep the default **Adopt in place** mode, and confirm. Your containers keep running,
-with no restart. Each Compose project becomes a [stack](/docs/applications/stacks).
+with no restart. Each Compose project becomes a [stack](/applications/stacks).
 
 Leave the old proxy out of the import: Miabi's gateway replaces it.
 
-See [Docker import](/docs/nodes/docker-import) for the details, including the secrets flagged in
+See [Docker import](/nodes/docker-import) for the details, including the secrets flagged in
 environment variables.
 
 ## 5. Create routes
 
 For each imported app, declare its container port, then add a route for its domain —
-[Exposing an application](/docs/applications/exposing-your-app#method-2--your-own-domain) walks
-through it, and [Migrating from Traefik, Caddy and nginx](/docs/routes/migrating) translates your
+[Exposing an application](/applications/exposing-your-app#method-2--your-own-domain) walks
+through it, and [Migrating from Traefik, Caddy and nginx](/routes/migrating) translates your
 old proxy configuration. Your DNS already points at this server, so the gateway can request certificates as soon
 as each route exists.
 

@@ -41,7 +41,7 @@ Each role inherits everything below it, then adds more:
 | Promote a member to Owner | | | | ✅ |
 | Delete the workspace | | | | ✅ |
 
-[API keys](/docs/security/api-tokens) aren't a workspace resource: every user manages their own, and a key can only reach workspaces its user belongs to.
+[API keys](/security/api-tokens) aren't a workspace resource: every user manages their own, and a key can only reach workspaces its user belongs to.
 
 ## Dual enforcement
 
@@ -78,7 +78,7 @@ Because an Owner can delete the workspace and its encrypted data, promote member
 The four built-in roles are all most teams need. **Enterprise** installs can layer two finer-grained capabilities on top of them, without changing how the built-in roles behave.
 
 :::info Enterprise feature
-Custom roles and per-resource policies require a valid [Enterprise license](/docs/editions/licensing). The built-in four-role model and its enforcement are part of the open-source core and always available.
+Custom roles and per-resource policies require a valid [Enterprise license](/editions/licensing). The built-in four-role model and its enforcement are part of the open-source core and always available.
 :::
 
 ### Custom roles
@@ -96,4 +96,4 @@ By default a role applies across the whole workspace. A **per-resource policy** 
 
 ## Auditing role changes
 
-Every role assignment, invitation, custom-role definition, and removal is recorded. Review these mutations in the [Audit Log](/docs/operations/audit-log), and stream them to an external system with [SIEM & compliance](/docs/security/siem).
+Every role assignment, invitation, custom-role definition, and removal is recorded. Review these mutations in the [Audit Log](/operations/audit-log), and stream them to an external system with [SIEM & compliance](/security/siem).

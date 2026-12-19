@@ -6,13 +6,13 @@ description: Back up the Miabi control plane, rebuild a whole platform on a fres
 
 # Platform backup & disaster recovery
 
-[Backups](/docs/storage/backups) protect what runs *inside* a workspace. A **platform backup** protects
+[Backups](/storage/backups) protect what runs *inside* a workspace. A **platform backup** protects
 Miabi itself: the control-plane database, the platform volumes and, optionally, every workspace's
 databases and volumes. It is what lets you rebuild a whole platform on a new host after the old one
 is gone.
 
 :::info Enterprise
-Platform backup and restore are part of [Miabi Enterprise](/docs/editions/community-vs-enterprise).
+Platform backup and restore are part of [Miabi Enterprise](/editions/community-vs-enterprise).
 The break-glass [admin recovery](#locked-out-admins) commands work in every edition.
 :::
 
@@ -47,7 +47,7 @@ which is how an unattended install takes encrypted backups from first boot. The 
 variable to hand the field back to the console.
 
 On a stack install, state these in the `backup` section of the
-[install manifest](/docs/administration/install-manifest#settings-the-manifest-pins), which compiles to
+[install manifest](/administration/install-manifest#settings-the-manifest-pins), which compiles to
 the same variables.
 
 | Variable | Setting |
@@ -98,7 +98,7 @@ already states is refused there: change the manifest and re-run `sudo miabi syst
 | The host is gone | [`miabi restore`](#rebuilding-on-a-fresh-host) on a clean host. |
 
 A restore from **Admin → Platform Backup** overwrites live data, so it runs only during **full**
-[maintenance](/docs/operations/maintenance#restoring-in-maintenance) with work paused. When none is
+[maintenance](/operations/maintenance#restoring-in-maintenance) with work paused. When none is
 active, the restore dialog offers to start one; end it once you have checked the result.
 
 ## Rebuilding on a fresh host

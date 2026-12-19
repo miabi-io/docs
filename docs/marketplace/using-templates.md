@@ -23,7 +23,7 @@ template, configuring it for your environment, keeping it up to date, and removi
    - The template's **inputs**. Password inputs marked as generated can be left blank to get a
      random value.
    - **Location** — shown when the workspace can deploy to more than one
-     [location](/docs/nodes/cluster-mode#locations). The install's databases stay in the same
+     [location](/nodes/cluster-mode#locations). The install's databases stay in the same
      location, since private networks don't span locations.
    - One placement per **database** the template declares: **Automatic (reuse or create)**, **New
      dedicated instance**, or an existing instance of that engine in the chosen location. Redis always
@@ -31,8 +31,8 @@ template, configuring it for your environment, keeping it up to date, and removi
 5. Select **Install…**, confirm, and follow the progress as Miabi provisions the databases, creates
    volumes and configs, and deploys the apps.
 
-The install creates standard Miabi resources: an [application](/docs/applications/overview) per app
-in the template, grouped into a [stack](/docs/applications/stacks) when there is more than one. From
+The install creates standard Miabi resources: an [application](/applications/overview) per app
+in the template, grouped into a [stack](/applications/stacks) when there is more than one. From
 here on you manage them like anything else in the workspace.
 
 ## Configuring the app
@@ -83,7 +83,7 @@ means it no longer matches, and a later upgrade may overwrite your change, so pr
 Marketplace**.
 
 :::caution
-Treat a template upgrade like any deploy: take a [backup](/docs/storage/backups) of the app's
+Treat a template upgrade like any deploy: take a [backup](/storage/backups) of the app's
 databases and volumes first, then upgrade. If anything goes wrong you can roll back the deployment.
 :::
 

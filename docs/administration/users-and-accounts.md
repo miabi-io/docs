@@ -7,7 +7,7 @@ description: Create accounts, reset credentials, set per-user limits, and delete
 # Users & Accounts
 
 Accounts are platform-level: a user exists on the instance, then joins workspaces. This
-page covers what a [platform admin](/docs/administration/platform-admin) can do to an
+page covers what a [platform admin](/administration/platform-admin) can do to an
 account. Everything here lives under **Platform admin → Users**.
 
 ![The platform admin users list](/img/screenshots/admin-users.png)
@@ -15,7 +15,7 @@ account. Everything here lives under **Platform admin → Users**.
 ## Registration is closed by default
 
 Out of the box there is no public sign-up. The platform admin is seeded at install, and every
-other account is **created by an admin** or arrives through [SSO / a directory](/docs/security/sso).
+other account is **created by an admin** or arrives through [SSO / a directory](/security/sso).
 A self-hosted platform with open registration is an open door to your Docker host, so an upgrade never
 opens it for you.
 
@@ -44,8 +44,8 @@ setting and re-applies it on every boot.
   the directory's own policy.
 
 A new account is an ordinary user, never a platform admin. Every sign-up is written to the
-[audit log](/docs/operations/audit-log). For the sign-up and verification flow a user sees, see
-[Authentication](/docs/security/authentication).
+[audit log](/operations/audit-log). For the sign-up and verification flow a user sees, see
+[Authentication](/security/authentication).
 
 ## Creating an account
 
@@ -78,7 +78,7 @@ Open a user to reach the actions below.
 :::caution
 **Disable two-factor** removes a security control on someone else's account. Confirm the
 request out of band — a support ticket asking to disable MFA is exactly what an attacker
-sends. Every one of these actions is written to the [audit log](/docs/operations/audit-log).
+sends. Every one of these actions is written to the [audit log](/operations/audit-log).
 :::
 
 ## Per-user limits
@@ -87,7 +87,7 @@ Three settings can be overridden per account, on top of the platform-wide defaul
 
 | Setting | Meaning |
 |---|---|
-| **Can create workspaces** | **Allow** or **Deny** creating workspaces, whatever the [workspace creation mode](/docs/workspaces/organizations#who-can-create-workspaces). **Inherit** follows it |
+| **Can create workspaces** | **Allow** or **Deny** creating workspaces, whatever the [workspace creation mode](/workspaces/organizations#who-can-create-workspaces). **Inherit** follows it |
 | **Workspaces owned** | How many workspaces this user may create and own |
 | **Workspace memberships** | How many workspaces they may belong to as a non-owner |
 
@@ -96,12 +96,12 @@ created by an administrator, or an identity provider. Accounts created before th
 nothing and are treated as not invited.
 
 Leave them unset to inherit the limits of the user's
-[organization](/docs/workspaces/organizations#workspace-limits), which falls back to the
-[platform settings](/docs/operations/platform-settings) defaults (`10` owned, unlimited joined).
+[organization](/workspaces/organizations#workspace-limits), which falls back to the
+[platform settings](/operations/platform-settings) defaults (`10` owned, unlimited joined).
 `-1` is unlimited and `0` allows none, the same convention as everywhere else.
 
 So a limit resolves in this order: **this user's override → their organization → the platform
-setting**. The first two are [Enterprise](/docs/editions/community-vs-enterprise) capabilities and are
+setting**. The first two are [Enterprise](/editions/community-vs-enterprise) capabilities and are
 skipped without a licence, which leaves the platform setting in charge — it is the one that always
 applies.
 
@@ -126,7 +126,7 @@ they simply lose the membership.
 
 :::caution
 **Force deletion destroys data immediately and cannot be undone.** Take a
-[workspace export](/docs/storage/backups) of anything you might need first. The grace
+[workspace export](/storage/backups) of anything you might need first. The grace
 period exists precisely because this decision is often reversed within a day.
 :::
 
@@ -137,6 +137,6 @@ platform admin. There is no supported path to an instance nobody can administer.
 
 ## Where to go next
 
-- [Roles & Permissions](/docs/workspaces/roles-and-permissions) — what a user can do *inside* a workspace, which is a separate layer.
-- [Authentication](/docs/security/authentication) and [SSO](/docs/security/sso) — how accounts sign in.
-- [Audit log](/docs/operations/audit-log) — the record of every action on this page.
+- [Roles & Permissions](/workspaces/roles-and-permissions) — what a user can do *inside* a workspace, which is a separate layer.
+- [Authentication](/security/authentication) and [SSO](/security/sso) — how accounts sign in.
+- [Audit log](/operations/audit-log) — the record of every action on this page.

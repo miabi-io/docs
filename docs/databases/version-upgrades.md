@@ -8,7 +8,7 @@ description: Upgrade a managed database's engine version, in place or by dump an
 
 Miabi upgrades a managed database's **engine version** for you, so you can move to a newer release
 without rebuilding the database or rewiring your apps. The instance keeps its address, credentials
-and injected [environment variables](/docs/applications/environment-variables) throughout.
+and injected [environment variables](/applications/environment-variables) throughout.
 
 ![Database upgrade](/img/screenshots/database-upgrade.png)
 
@@ -20,12 +20,12 @@ and injected [environment variables](/docs/applications/environment-variables) t
 
 For PostgreSQL, MySQL, MariaDB and MongoDB, Miabi takes a **safety backup** of every logical
 database before it touches the data (see [what happens](#what-happens)). If you want a copy in your
-own bucket as well, take a [recovery point](/docs/storage/backups#recovery-points) first.
+own bucket as well, take a [recovery point](/storage/backups#recovery-points) first.
 
 :::caution Redis and libSQL
 **No safety backup is taken** for a Redis or libSQL upgrade, even though the console says a full
 backup is taken first. Both upgrade in place on the same volume. For libSQL, run a
-[backup](/docs/storage/backups#running-a-backup) yourself before upgrading; Redis has no backup
+[backup](/storage/backups#running-a-backup) yourself before upgrading; Redis has no backup
 support yet.
 :::
 
@@ -51,7 +51,7 @@ The upgrade runs on the worker, so it survives a restart of the API server.
 
 1. **Safety backup** (PostgreSQL, MySQL, MariaDB, MongoDB). Each logical database is dumped to the local backup volume, labelled *Safety
    backup before the X → Y upgrade*, with the `upgrade` trigger. These dumps appear in the database's
-   [Backups](/docs/storage/backups#database-backups) tab. They are not encrypted, even when the
+   [Backups](/storage/backups#database-backups) tab. They are not encrypted, even when the
    workspace has a backup passphrase. If a dump fails, the upgrade stops before any data moves.
 2. **Stop apps**, if you asked for it.
 3. **Move the data**, by one of two paths:
@@ -71,7 +71,7 @@ shows **Upgrade to X failed.** with the reason, and notes that the instance was 
 safe to use. Adjust the target and try again.
 
 If the rollback itself cannot bring the engine back, the instance is marked failed. Restore from the
-safety backup or a [recovery point](/docs/storage/backups#restoring).
+safety backup or a [recovery point](/storage/backups#restoring).
 
 ## Limits
 
@@ -81,7 +81,7 @@ safety backup or a [recovery point](/docs/storage/backups#restoring).
   `featureCompatibilityVersion`, which a dump & restore can't honour safely. Minor upgrades within a
   major are allowed.
 - **libSQL** image tags are not numeric (`latest`), so any tag change is an in-place swap.
-- A backup taken from a newer major version can't later be [restored](/docs/storage/backups#restoring)
+- A backup taken from a newer major version can't later be [restored](/storage/backups#restoring)
   into an instance that still runs the older one.
 
 :::note

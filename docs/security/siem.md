@@ -6,7 +6,7 @@ description: Stream every audit event to an external SIEM or log pipeline, at-le
 
 # SIEM & Compliance
 
-SIEM streaming ships every [audit event](/docs/operations/audit-log) to an external
+SIEM streaming ships every [audit event](/operations/audit-log) to an external
 security-information-and-event-management (SIEM) system or log pipeline as it happens. Where the
 built-in audit log lives inside Miabi and is queried per workspace, streaming pushes those same
 events *out* — to a central place where they can be retained, correlated, alerted on, and kept
@@ -15,15 +15,15 @@ alongside logs from the rest of your infrastructure.
 :::info Enterprise feature
 SIEM streaming is part of the **Enterprise** edition and stays locked until it is unlocked by a
 signed license key. In the Community edition the streamer is dormant and the admin SIEM endpoints
-return **HTTP 402**. See [Community vs Enterprise](/docs/editions/community-vs-enterprise) and
-[Licensing](/docs/editions/licensing).
+return **HTTP 402**. See [Community vs Enterprise](/editions/community-vs-enterprise) and
+[Licensing](/editions/licensing).
 :::
 
 ![SIEM streaming configuration with the destination and event filters](/img/screenshots/siem.png)
 
 ## Why stream to a SIEM
 
-The [audit log](/docs/operations/audit-log) already gives you an append-only, per-workspace record
+The [audit log](/operations/audit-log) already gives you an append-only, per-workspace record
 of every mutating action. Streaming it to a SIEM adds what a compliance program typically needs on
 top of that:
 
@@ -39,7 +39,7 @@ top of that:
 
 Streaming is purely additive: the in-app audit log is unchanged. Note that viewing the in-app log is
 itself an Enterprise entitlement (`audit_log`), separate from `siem_stream` — see
-[Audit Log](/docs/operations/audit-log).
+[Audit Log](/operations/audit-log).
 
 ## How events flow
 
@@ -77,7 +77,7 @@ Streaming targets are managed in the admin console under **Admin → Enterprise 
 | **Sink** | The delivery mechanism — `syslog` or `webhook`. |
 | **Endpoint** | Where events are sent (see per-sink notes below). |
 | **Format** | `json` (NDJSON) or `cef`. |
-| **Auth header** | For webhooks, an `Authorization` header value — [encrypted at rest](/docs/security/encryption) and never returned by the API. |
+| **Auth header** | For webhooks, an `Authorization` header value — [encrypted at rest](/security/encryption) and never returned by the API. |
 | **Enabled** | Whether the streamer ships to this target. |
 
 You can create multiple targets and enable or disable each independently. After configuring a target,
@@ -85,7 +85,7 @@ use the **Test** button to ship a single synthetic event and verify connectivity
 (for example a bad endpoint) is surfaced back to you and recorded as the target's last error.
 
 Changes to SIEM targets are themselves audited, and the auth header is stored
-[encrypted](/docs/security/encryption) and never serialized back out.
+[encrypted](/security/encryption) and never serialized back out.
 
 ### Sinks
 
@@ -114,10 +114,10 @@ Each streamed event carries the audit fields your SIEM needs to attribute and co
 
 ## Relation to the audit log
 
-SIEM streaming does not replace the [audit log](/docs/operations/audit-log) — it reads from it. The
+SIEM streaming does not replace the [audit log](/operations/audit-log) — it reads from it. The
 audit log stays the local source of truth (append-only, queryable per workspace); the stream is a
 durable copy pushed to an external system. If you don't have a SIEM but still need exported records,
-the audit log can also be [exported](/docs/operations/audit-log#exporting) as JSON or CSV (Enterprise, `audit_export`).
+the audit log can also be [exported](/operations/audit-log#exporting) as JSON or CSV (Enterprise, `audit_export`).
 
 ## Learn more
 

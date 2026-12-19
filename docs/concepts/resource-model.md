@@ -17,11 +17,11 @@ and members — belongs to exactly one workspace. Resources in one workspace are
 
 This isolation is enforced in two places:
 
-1. **Middleware** checks the caller's [role](/docs/workspaces/roles-and-permissions) on the workspace.
+1. **Middleware** checks the caller's [role](/workspaces/roles-and-permissions) on the workspace.
 2. **The repository layer** scopes every query by `workspace_id`, so a token can never reach another
    workspace's data even if a handler is buggy.
 
-See [Workspaces](/docs/workspaces/overview) for personal spaces, organizations, and membership.
+See [Workspaces](/workspaces/overview) for personal spaces, organizations, and membership.
 
 ## Core resources
 
@@ -43,21 +43,21 @@ See [Workspaces](/docs/workspaces/overview) for personal spaces, organizations, 
 
 ## Lifecycle and cascade
 
-Resources have lifecycles surfaced through the [application timeline](/docs/applications/logs-and-timeline)
-and the [audit log](/docs/operations/audit-log). When a workspace or a parent resource is deleted,
+Resources have lifecycles surfaced through the [application timeline](/applications/logs-and-timeline)
+and the [audit log](/operations/audit-log). When a workspace or a parent resource is deleted,
 Miabi cascades the deletion to owned children — containers, volumes, route files, certificates — and
 **crypto-shreds** the workspace's encryption keys so encrypted data becomes unrecoverable. See
-[Encryption](/docs/security/encryption).
+[Encryption](/security/encryption).
 
 ## Identifiers
 
 Resources use integer primary keys internally and expose stable identifiers in the API and UI. The
 control plane is the system of record (in PostgreSQL); the actual Docker objects it manages are
-labeled so Miabi can [reconcile drift](/docs/nodes/housekeeping) and [adopt existing
-containers](/docs/nodes/docker-import).
+labeled so Miabi can [reconcile drift](/nodes/housekeeping) and [adopt existing
+containers](/nodes/docker-import).
 
 ## Plans and quotas
 
-Each workspace has an effective [plan](/docs/workspaces/plans-and-quotas) that caps how many of each
+Each workspace has an effective [plan](/workspaces/plans-and-quotas) that caps how many of each
 resource it can create (apps, databases, volumes, members, runners, and so on). Exceeding a quota is rejected
 at creation time.

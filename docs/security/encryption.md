@@ -18,7 +18,7 @@ Each workspace has its own **keyring** built around a **data-encryption key (DEK
 - The DEK itself is protected by a root key derived from `MIABI_ENCRYPTION_KEY`.
 - Because every workspace has distinct keys, the blast radius of any single key is contained to one tenant.
 
-This DEK-per-workspace design keeps tenants cryptographically separated, complementing the [workspace_id isolation](/docs/workspaces/overview#multi-tenant-isolation) at the data layer.
+This DEK-per-workspace design keeps tenants cryptographically separated, complementing the [workspace_id isolation](/workspaces/overview#multi-tenant-isolation) at the data layer.
 
 ## What is encrypted
 
@@ -30,17 +30,17 @@ Miabi AES-encrypts every secret value at rest, including:
 | Database passwords | Provisioned databases |
 | Custom TLS private keys | Uploaded certificates |
 | S3 / object-storage keys | Backup & storage backends |
-| SSO client secrets | [SSO](/docs/security/sso) configuration |
-| Configuration files | [Configs](/docs/secrets/configs) |
+| SSO client secrets | [SSO](/security/sso) configuration |
+| Configuration files | [Configs](/secrets/configs) |
 | Registry, Git repository and DNS provider credentials | Sources and networking |
-| Webhook and notification channel secrets | [Webhooks & notifications](/docs/cicd/webhooks-and-notifications) |
+| Webhook and notification channel secrets | [Webhooks & notifications](/cicd/webhooks-and-notifications) |
 
 Non-secret values remain readable; only data marked or known to be sensitive is encrypted.
 
 Database **backups** are a separate layer: they are encrypted with a workspace passphrase you set,
 not with the keyring, and recovery points are sealed with a rotatable per-point data key. See
-[Encrypting database backups](/docs/storage/backup-targets#encrypting-database-backups) and the
-[recovery kit](/docs/storage/backup-targets#the-recovery-kit).
+[Encrypting database backups](/storage/backup-targets#encrypting-database-backups) and the
+[recovery kit](/storage/backup-targets#the-recovery-kit).
 
 ## `MIABI_ENCRYPTION_KEY`
 
@@ -84,7 +84,7 @@ deleted. If part of the re-encryption fails, the old versions are kept (inactive
 unreadable. `MIABI_ENCRYPTION_KEY` itself is not rotated by this.
 
 - **Manually** — a workspace **owner or admin** clicks **Rotate keys** under **Workspace settings →
-  Encryption**. This also activates a new [sealing key](/docs/secrets/sealed-secrets#key-rotation). A
+  Encryption**. This also activates a new [sealing key](/secrets/sealed-secrets#key-rotation). A
   workspace's keys can be rotated **at most once every 6 months**, and only from a signed-in session.
 - **Automatically** — set `MIABI_KEY_AUTO_ROTATE=true`. A daily job rotates every workspace key older than
   `MIABI_KEY_ROTATE_MONTHS` (default `6`). An automatic rotation counts toward the 6-month limit.
@@ -102,5 +102,5 @@ Crypto-shredding makes workspace deletion a strong privacy guarantee. Export any
 
 ## Related
 
-- [API Tokens](/docs/security/api-tokens) are stored as hashes, a one-way complement to encryption.
-- Review encryption and key events in the [Audit Log](/docs/operations/audit-log).
+- [API Tokens](/security/api-tokens) are stored as hashes, a one-way complement to encryption.
+- Review encryption and key events in the [Audit Log](/operations/audit-log).

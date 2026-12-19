@@ -15,7 +15,7 @@ A **sealed secret** is a secret value encrypted to your workspace's **public sea
 result is safe to commit next to your manifests: only Miabi, holding the workspace's private key,
 can open it — and only for a `SealedSecret` with the name it was sealed for.
 
-This lets a [GitOps](/docs/cicd/gitops) repository carry *every* resource a workspace needs,
+This lets a [GitOps](/cicd/gitops) repository carry *every* resource a workspace needs,
 secrets included, without anyone who reads the repository being able to read the values.
 
 ## How it works
@@ -25,7 +25,7 @@ secrets included, without anyone who reads the repository being able to read the
 2. `miabi secrets seal` encrypts a value **locally**, on your machine or in CI, and prints a
    `kind: SealedSecret` manifest. The plaintext is never sent to the server.
 3. `miabi apply` or a GitOps sync opens the value on the server, then stores it in the
-   [vault](/docs/secrets/overview) under the workspace's data key, like any other secret.
+   [vault](/secrets/overview) under the workspace's data key, like any other secret.
 
 A sealed value is bound to:
 
@@ -86,7 +86,7 @@ commits.
 
 ## Refusing plaintext in a repository
 
-Turn on **Sealed secrets only** on a [GitOps source](/docs/cicd/gitops#source-options) to refuse any
+Turn on **Sealed secrets only** on a [GitOps source](/cicd/gitops#source-options) to refuse any
 sync, diff, or single-resource sync while a `Secret` in the repository carries a plaintext `value`. The
 error names the offending Secrets. `SealedSecret`s and `generate: true` Secrets still pass.
 
@@ -122,14 +122,14 @@ next one becomes available. It needs a signed-in session: API keys can't rotate 
 ## Moving or restoring a workspace
 
 - **Disaster recovery**: sealing keys live in the control-plane database, wrapped under
-  `MIABI_ENCRYPTION_KEY`, so a [platform restore](/docs/administration/platform-backup#rebuilding-on-a-fresh-host) (`miabi restore`) brings them back.
+  `MIABI_ENCRYPTION_KEY`, so a [platform restore](/administration/platform-backup#rebuilding-on-a-fresh-host) (`miabi restore`) brings them back.
 - **Portable backups**: a portable workspace bundle carries the sealing keys,
   sealed by the bundle passphrase, so the restored workspace opens the same Git repositories. If the
   target workspace already has keys, it keeps its own active key and adds the imported ones as older
   versions.
 
 Without a bundle passphrase, a bundle stores its contents unencrypted, sealing keys included. Set a
-[bundle passphrase](/docs/storage/backup-targets#unencrypted-bundles) before exporting a workspace
+[bundle passphrase](/storage/backup-targets#unencrypted-bundles) before exporting a workspace
 that uses sealed secrets.
 
 ## If a sealing key is exposed
@@ -144,7 +144,7 @@ valid after a rotation, so rotating alone doesn't revoke an exposed key. In that
 
 ## Related
 
-- [Secrets](/docs/secrets/overview): the vault sealed values are stored in.
-- [Manifest reference](/docs/cicd/manifest-reference#sealedsecret): `kind: SealedSecret`.
-- [CLI](/docs/cicd/cli#secrets): `miabi secrets seal` and `seal-key`.
-- [Encryption](/docs/security/encryption): data keys, the master key, and crypto-shred.
+- [Secrets](/secrets/overview): the vault sealed values are stored in.
+- [Manifest reference](/cicd/manifest-reference#sealedsecret): `kind: SealedSecret`.
+- [CLI](/cicd/cli#secrets): `miabi secrets seal` and `seal-key`.
+- [Encryption](/security/encryption): data keys, the master key, and crypto-shred.

@@ -16,7 +16,7 @@ hosting provider's business customers.
 
 :::note Enterprise
 Every install has one built-in `default` organization, and Community keeps everything in it. Creating
-more organizations is Enterprise. See [Community vs Enterprise](/docs/editions/community-vs-enterprise).
+more organizations is Enterprise. See [Community vs Enterprise](/editions/community-vs-enterprise).
 :::
 
 ![One Miabi install holds two organizations, each with its own SSO and workspaces; one is confined to its dedicated location, the other uses shared locations](/img/diagrams/uc-multiple-organizations.png)
@@ -26,11 +26,11 @@ more organizations is Enterprise. See [Community vs Enterprise](/docs/editions/c
 | | Per organization |
 |---|---|
 | **Users** | Every account belongs to one organization. A user registered through an organization's SSO provider lands in it and never in another |
-| **Identity provider** | An [SSO provider](/docs/security/sso#which-organization-sso-users-land-in) can be attached to it; with enforced SSO its people cannot use a password |
+| **Identity provider** | An [SSO provider](/security/sso#which-organization-sso-users-land-in) can be attached to it; with enforced SSO its people cannot use a password |
 | **Owner** | The user accountable for it, recorded on the organization |
 | **Limits** | How many workspaces it may hold in total, and how many each of its users may own or join |
 | **Who creates workspaces** | Anyone, anyone except invited users, or admins and the owner only |
-| **Locations** | A default location, and clusters [dedicated](/docs/workspaces/organizations#where-its-workloads-run) to it that nobody else sees. An organization that owns a location is confined to the ones it owns |
+| **Locations** | A default location, and clusters [dedicated](/workspaces/organizations#where-its-workloads-run) to it that nobody else sees. An organization that owns a location is confined to the ones it owns |
 
 Workspaces inside an organization work exactly as they do anywhere else: members, roles, plans,
 quotas and isolation are per workspace.
@@ -38,7 +38,7 @@ quotas and isolation are per workspace.
 ## Setting it up
 
 1. **Create the organization** under **Platform admin → Tenants → Organizations**, with an owner and
-   its limits. See [Organizations](/docs/workspaces/organizations).
+   its limits. See [Organizations](/workspaces/organizations).
 2. **Attach its identity provider.** Create an SSO provider with the organization set. People who
    register through it land in that organization. The setting is fixed once the provider exists.
 3. **Give it hardware, if it pays for its own.** Add its servers as a cluster, then dedicate the
@@ -58,13 +58,13 @@ database. Run separate installs instead when one of those has to differ:
 | Shared hardware is fine, or dedicated clusters are enough | The control plane itself must be separate, for regulation or contract |
 | You want one console to see everything | Tenants must not share even the platform database |
 
-The two are not exclusive, and moving between them is a [workspace migration](/docs/operations/migration):
+The two are not exclusive, and moving between them is a [workspace migration](/operations/migration):
 a tenant that outgrows the shared install moves its workspaces to a dedicated one, with their data.
 
 ## Where to go next
 
-- [Organizations](/docs/workspaces/organizations) — the full reference.
-- [SSO](/docs/security/sso) and [SAML & SCIM](/docs/security/saml-and-scim) — tenant sign-in and
+- [Organizations](/workspaces/organizations) — the full reference.
+- [SSO](/security/sso) and [SAML & SCIM](/security/saml-and-scim) — tenant sign-in and
   provisioning.
-- [Hosting providers and agencies](/docs/use-cases/hosting-providers) — plans and tiers for those
+- [Hosting providers and agencies](/use-cases/hosting-providers) — plans and tiers for those
   organizations.

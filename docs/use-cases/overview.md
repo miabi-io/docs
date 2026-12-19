@@ -21,20 +21,20 @@ each, then read the matching pages.
 
 | Setup | Fits when |
 |---|---|
-| [One server](/docs/use-cases/single-node) | Everything fits on one machine and a short outage during maintenance is acceptable |
-| [One cluster, several servers](/docs/use-cases/swarm-cluster) | Apps need replicas, or must keep running when a server fails, and the servers share one site |
-| [Several clusters as regions](/docs/use-cases/multi-region) | Servers are in different regions, providers or offices, or some sit behind NAT |
-| [Highly available apps with replicated storage](/docs/use-cases/replicated-storage) | Stateful apps and databases must survive a node failure with their data |
-| [A homelab](/docs/use-cases/homelab) | Machines at home, with a VPS in front for public apps |
+| [One server](/use-cases/single-node) | Everything fits on one machine and a short outage during maintenance is acceptable |
+| [One cluster, several servers](/use-cases/swarm-cluster) | Apps need replicas, or must keep running when a server fails, and the servers share one site |
+| [Several clusters as regions](/use-cases/multi-region) | Servers are in different regions, providers or offices, or some sit behind NAT |
+| [Highly available apps with replicated storage](/use-cases/replicated-storage) | Stateful apps and databases must survive a node failure with their data |
+| [A homelab](/use-cases/homelab) | Machines at home, with a VPS in front for public apps |
 
 **Who uses it**
 
 | Users | Fits when |
 |---|---|
-| [Teams and companies](/docs/use-cases/teams) | An internal platform: workspaces per team or environment, SSO, GitOps, and production kept apart from staging |
-| [Universities and training](/docs/use-cases/education) | A workspace per student or course, sign-in through the university, plans that keep a class within the hardware |
-| [Hosting providers and agencies](/docs/use-cases/hosting-providers) | Plans sold as products, customers isolated from each other, white-label branding |
-| [Several organizations on one instance](/docs/use-cases/multiple-organizations) | Several companies or faculties, each with its own users, identity provider and optionally its own servers |
+| [Teams and companies](/use-cases/teams) | An internal platform: workspaces per team or environment, SSO, GitOps, and production kept apart from staging |
+| [Universities and training](/use-cases/education) | A workspace per student or course, sign-in through the university, plans that keep a class within the hardware |
+| [Hosting providers and agencies](/use-cases/hosting-providers) | Plans sold as products, customers isolated from each other, white-label branding |
+| [Several organizations on one instance](/use-cases/multiple-organizations) | Several companies or faculties, each with its own users, identity provider and optionally its own servers |
 
 ## The building blocks
 
@@ -42,15 +42,15 @@ Every setup on these pages is a combination of the same few pieces.
 
 | Piece | What it is | Read more |
 |---|---|---|
-| **Control plane** | The `miabi` server, with PostgreSQL and Redis. One per install. It holds the configuration and drives every node | [Architecture](/docs/architecture/overview) |
-| **Node** | A server running Docker. The control-plane host is the first one; others join by running the [agent](/docs/nodes/agent), which dials out | [Nodes](/docs/nodes/overview) |
-| **Cluster** | A group of nodes that share private networking and a gateway. Either a single node or a Docker Swarm | [Multi-node & clusters](/docs/architecture/multi-node) |
-| **Location** | A cluster as tenants see it. Every app, database and volume is created in one | [Locations](/docs/nodes/cluster-mode#locations) |
-| **Gateway** | [Goma Gateway](/docs/networking/routing-and-middlewares): TLS, routing and middlewares at the edge of each cluster | [Request lifecycle](/docs/architecture/request-lifecycle) |
-| **Workspace** | The unit of isolation: apps, databases, domains, secrets, members and its own network and encryption key | [Workspaces](/docs/workspaces/overview) |
-| **Organization** | A tenant realm owning workspaces, users, an SSO provider and optionally its own clusters | [Organizations](/docs/workspaces/organizations) |
-| **Plan** | Quotas, capabilities and placement for the workspaces on it | [Plans & quotas](/docs/workspaces/plans-and-quotas) |
-| **Storage class** | A disk or a shared filesystem that volumes can be created on, by name | [Storage classes](/docs/storage/storage-classes) |
+| **Control plane** | The `miabi` server, with PostgreSQL and Redis. One per install. It holds the configuration and drives every node | [Architecture](/architecture/overview) |
+| **Node** | A server running Docker. The control-plane host is the first one; others join by running the [agent](/nodes/agent), which dials out | [Nodes](/nodes/overview) |
+| **Cluster** | A group of nodes that share private networking and a gateway. Either a single node or a Docker Swarm | [Multi-node & clusters](/architecture/multi-node) |
+| **Location** | A cluster as tenants see it. Every app, database and volume is created in one | [Locations](/nodes/cluster-mode#locations) |
+| **Gateway** | [Goma Gateway](/networking/routing-and-middlewares): TLS, routing and middlewares at the edge of each cluster | [Request lifecycle](/architecture/request-lifecycle) |
+| **Workspace** | The unit of isolation: apps, databases, domains, secrets, members and its own network and encryption key | [Workspaces](/workspaces/overview) |
+| **Organization** | A tenant realm owning workspaces, users, an SSO provider and optionally its own clusters | [Organizations](/workspaces/organizations) |
+| **Plan** | Quotas, capabilities and placement for the workspaces on it | [Plans & quotas](/workspaces/plans-and-quotas) |
+| **Storage class** | A disk or a shared filesystem that volumes can be created on, by name | [Storage classes](/storage/storage-classes) |
 
 They connect in one place: **a workspace's resources are placed in a location**. Everything about
 "where" hangs below the location; everything about "who" hangs above the workspace.
@@ -89,17 +89,17 @@ Some common combinations, each covered by one page from each column:
 | You are… | Where it runs | Who uses it |
 |---|---|---|
 | A developer with side projects | One server | One personal workspace |
-| A homelab, with a VPS for public apps | A VPS control plane, home machines as nodes | [Homelab](/docs/use-cases/homelab) |
-| A startup with staging and production | One cluster, or two clusters to keep production apart | [Teams and companies](/docs/use-cases/teams) |
-| A company running internal tools and customer apps | One cluster, so a server can fail without an outage | [Teams and companies](/docs/use-cases/teams) |
-| A company with on-premises sites and a cloud region | Several clusters, one per site; on-premises nodes can sit behind NAT | [Teams and companies](/docs/use-cases/teams) |
-| A university course | One large server or one cluster | [Universities and training](/docs/use-cases/education) |
-| A hosting provider | Several clusters, with node pools per tier | [Hosting providers](/docs/use-cases/hosting-providers) |
-| A group of companies | Several clusters, some dedicated to one company | [Several organizations](/docs/use-cases/multiple-organizations) |
+| A homelab, with a VPS for public apps | A VPS control plane, home machines as nodes | [Homelab](/use-cases/homelab) |
+| A startup with staging and production | One cluster, or two clusters to keep production apart | [Teams and companies](/use-cases/teams) |
+| A company running internal tools and customer apps | One cluster, so a server can fail without an outage | [Teams and companies](/use-cases/teams) |
+| A company with on-premises sites and a cloud region | Several clusters, one per site; on-premises nodes can sit behind NAT | [Teams and companies](/use-cases/teams) |
+| A university course | One large server or one cluster | [Universities and training](/use-cases/education) |
+| A hosting provider | Several clusters, with node pools per tier | [Hosting providers](/use-cases/hosting-providers) |
+| A group of companies | Several clusters, some dedicated to one company | [Several organizations](/use-cases/multiple-organizations) |
 
 :::tip Editions
 Everything on these pages works in the free **Community** edition unless it is marked
 **Enterprise**. The Enterprise parts are mostly about governing many tenants: extra organizations,
 plan placement, node pools, per-workspace overrides and branding. See
-[Community vs Enterprise](/docs/editions/community-vs-enterprise).
+[Community vs Enterprise](/editions/community-vs-enterprise).
 :::

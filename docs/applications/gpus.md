@@ -93,7 +93,7 @@ In an app's **Settings → Resources**, set:
   ffmpeg), and **graphics** for OpenGL/Vulkan rendering.
 
 The GPU controls are shown **only when the workspace's plan allows GPUs** — there is no dangling
-field that always errors. The request also rides the [declarative manifest](/docs/cicd/manifest-reference)
+field that always errors. The request also rides the [declarative manifest](/cicd/manifest-reference)
 under `resources.gpu` / `resources.gpuKind`, so a GPU app is reproducible from a manifest.
 
 ```yaml
@@ -110,7 +110,7 @@ as the same app, so on a dedicated card it shares the card the app holds.
 
 **Importing a Docker Compose file** keeps GPU reservations
 (`deploy.resources.reservations.devices` with `driver: nvidia`, or `gpus:`). See
-[Stacks](/docs/applications/stacks#importing-a-docker-compose-file).
+[Stacks](/applications/stacks#importing-a-docker-compose-file).
 
 At deploy, Miabi resolves the request to concrete enabled devices on the app's node and attaches
 them. Inside the container `nvidia-smi` lists exactly the granted device(s).
@@ -140,7 +140,7 @@ it would be unsafe:
   running apps. Deploying an app that would exceed the limit is rejected with the quota reason;
   stopping another GPU app frees units.
 - **Not with the restricted security profile.** A workload with raw device access is not
-  "restricted", so a workspace under the [restricted profile](/docs/workspaces/plans-and-quotas)
+  "restricted", so a workspace under the [restricted profile](/workspaces/plans-and-quotas)
   cannot save an app that requests a GPU (`403`), and a GPU app whose workspace became restricted
   later is refused at deploy rather than silently downgraded.
 - **Single container only (v1).** A GPU app must run as a single container, not a replicated
@@ -185,6 +185,6 @@ Version 1 is deliberately scoped to the common case:
 
 ## Related
 
-- [Scaling & Resources](/docs/applications/scaling-and-resources) — CPU and memory limits and replicas.
-- [Plans & Quotas](/docs/workspaces/plans-and-quotas) — capability gates and per-workspace quotas.
-- [Nodes Overview](/docs/nodes/overview) — how nodes and placement work.
+- [Scaling & Resources](/applications/scaling-and-resources) — CPU and memory limits and replicas.
+- [Plans & Quotas](/workspaces/plans-and-quotas) — capability gates and per-workspace quotas.
+- [Nodes Overview](/nodes/overview) — how nodes and placement work.

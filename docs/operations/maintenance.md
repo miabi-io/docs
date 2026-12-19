@@ -12,7 +12,7 @@ work on its infrastructure. Platform admins keep full access throughout.
 **Running applications are not affected.** Their containers keep serving traffic, their routes
 and certificates keep working. Maintenance controls who can use the Miabi console and API; it never
 stops a workload. To park one public site behind a maintenance page, use
-[route maintenance](/docs/networking/routing-and-middlewares#maintenance-mode) instead.
+[route maintenance](/networking/routing-and-middlewares#maintenance-mode) instead.
 
 Open **Admin → Platform → Maintenance**.
 
@@ -68,7 +68,7 @@ and the **advance notice**:
 
 - From the notice time, every signed-in user sees a banner naming when maintenance starts, its
   level and, if set, when it ends.
-- With an Enterprise licence, a pinned [announcement](/docs/administration/announcements) goes out
+- With an Enterprise licence, a pinned [announcement](/administration/announcements) goes out
   to everyone at the same time and is withdrawn when maintenance ends.
 
 The scheduled window starts and ends on its own. You can edit or cancel it until it starts.
@@ -126,11 +126,11 @@ Maintenance page or with `sudo miabi system maintenance end`. The control plane 
 recent enough to have the maintenance command; an older one prints a warning and the upgrade goes
 ahead without maintenance.
 
-See [Upgrading](/docs/upgrades/upgrading).
+See [Upgrading](/upgrades/upgrading).
 
 ## Restoring in maintenance
 
-A [platform restore](/docs/administration/platform-backup) from **Admin → Platform Backup**
+A [platform restore](/administration/platform-backup) from **Admin → Platform Backup**
 overwrites live data, so it runs only during **full** maintenance with **work paused**: users can
 not write over what is being restored, and no deploy or backup runs halfway through it. When none
 is active, the restore dialog offers to start one. End it yourself once you have checked the
@@ -212,7 +212,7 @@ or schedule, `PATCH /{id}` to edit, `POST /{id}/end` to end or cancel, `GET /his
 
 ## Monitoring and audit
 
-With [metrics](/docs/operations/monitoring) enabled, Prometheus gets:
+With [metrics](/operations/monitoring) enabled, Prometheus gets:
 
 | Metric | Meaning |
 |---|---|
@@ -221,7 +221,7 @@ With [metrics](/docs/operations/monitoring) enabled, Prometheus gets:
 | `miabi_maintenance_paused_work` | `1` while the active window pauses work |
 
 Starting, scheduling, editing, ending and cancelling a window are recorded in the
-[audit log](/docs/operations/audit-log) as `platform.maintenance.*`, and so are the automatic start
+[audit log](/operations/audit-log) as `platform.maintenance.*`, and so are the automatic start
 and end of a scheduled window. Platform admins also get an inbox notification when maintenance
 starts and ends. The **History** card lists every window that ended, with its duration and who
 started and ended it.

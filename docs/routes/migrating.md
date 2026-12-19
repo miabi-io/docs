@@ -7,16 +7,16 @@ description: Translate Traefik labels, Caddyfiles and nginx server blocks into M
 # Migrating from Traefik, Caddy and nginx
 
 Most of what a reverse proxy configuration says maps directly onto a Miabi
-[route](/docs/routes/overview) and its [middlewares](/docs/middlewares/overview). This page
+[route](/routes/overview) and its [middlewares](/middlewares/overview). This page
 translates the three most common setups, with each example shown both as console steps and as a
 manifest.
 
 If you are moving a whole server, read
-[Installing on an existing server](/docs/getting-started/existing-server) first. It covers freeing
-ports 80 and 443 and [importing the running containers](/docs/nodes/docker-import), and you then
+[Installing on an existing server](/getting-started/existing-server) first. It covers freeing
+ports 80 and 443 and [importing the running containers](/nodes/docker-import), and you then
 create the routes using this page.
 
-Routing is never imported for you. [Compose import](/docs/applications/stacks#importing-a-docker-compose-file)
+Routing is never imported for you. [Compose import](/applications/stacks#importing-a-docker-compose-file)
 ignores `labels`, so `traefik.*` and `caddy.*` labels are dropped, and nginx config lives outside
 the containers. Bring the apps in first, then rebuild their routing with this page.
 
@@ -75,7 +75,7 @@ Proxy configs rarely make the order this visible, so choose it on purpose:
 4. **Everything that shapes the request or response**: headers, rewrites, body limits, caching,
    compression.
 
-See [Order matters](/docs/middlewares/overview#order-matters) for a worked example.
+See [Order matters](/middlewares/overview#order-matters) for a worked example.
 
 ## From Traefik
 
@@ -137,7 +137,7 @@ spec:
 | Traefik | Miabi |
 |---|---|
 | `certresolver` with `httpchallenge` or `tlschallenge` | nothing: ACME HTTP-01 is the route default |
-| `certresolver` with `dnschallenge` | connect a [DNS provider](/docs/networking/dns-providers), then issue a [managed wildcard certificate](/docs/networking/tls-certificates#2-managed-wildcard--dns-01-certificates); routes under it use it |
+| `certresolver` with `dnschallenge` | connect a [DNS provider](/networking/dns-providers), then issue a [managed wildcard certificate](/networking/tls-certificates#2-managed-wildcard--dns-01-certificates); routes under it use it |
 | `tls.domains[0].main=example.com`, `sans=*.example.com` | the same managed wildcard certificate |
 | several resolvers (public + internal CA) | named providers in the gateway's `certManager`, picked per route with `tls.provider` |
 | a file-provider certificate | upload it under **Networking → Certificates**, then set `tls.certificate` |
@@ -152,37 +152,37 @@ spec:
 | ``Path(`/health`)`` (exact) | path `/health`, which is a **prefix**: it also matches `/health/x` |
 | ``Method(`POST`)`` | methods: `POST` |
 | ``HostRegexp(...)`` | no equivalent; list each host |
-| `Header`, `Query` matchers | no route equivalent; a [canary](/docs/applications/canary-deployments) can split by header, cookie or query between two releases of one app |
-| `ClientIP` matcher | [IP access policy](/docs/middlewares/access-policy) |
+| `Header`, `Query` matchers | no route equivalent; a [canary](/applications/canary-deployments) can split by header, cookie or query between two releases of one app |
+| `ClientIP` matcher | [IP access policy](/middlewares/access-policy) |
 | router `priority` | not needed: the longest path wins |
-| TCP / UDP routers | not routes; publish a [host port](/docs/applications/exposing-your-app#method-3--a-published-host-port) or use [port forwarding](/docs/networking/port-forwarding) |
+| TCP / UDP routers | not routes; publish a [host port](/applications/exposing-your-app#method-3--a-published-host-port) or use [port forwarding](/networking/port-forwarding) |
 
 ### Middlewares
 
 | Traefik middleware | Miabi |
 |---|---|
-| `redirectscheme` | the seeded `force-https` ([Force scheme](/docs/middlewares/redirect-scheme)) |
-| `redirectregex` for www ↔ apex | the seeded `redirect-to-www` / `redirect-to-apex` ([Redirect host](/docs/middlewares/redirect-host)) |
-| `redirectregex`, other | [Redirect (regex)](/docs/middlewares/redirect-regex) |
+| `redirectscheme` | the seeded `force-https` ([Force scheme](/middlewares/redirect-scheme)) |
+| `redirectregex` for www ↔ apex | the seeded `redirect-to-www` / `redirect-to-apex` ([Redirect host](/middlewares/redirect-host)) |
+| `redirectregex`, other | [Redirect (regex)](/middlewares/redirect-regex) |
 | `stripprefix` | route **rewrite** `/`; no middleware needed |
-| `addprefix` | [Add path prefix](/docs/middlewares/add-prefix) |
-| `replacepath`, `replacepathregex` | [Rewrite path (regex)](/docs/middlewares/rewrite-regex) |
-| `compress` | the seeded `compression` ([Compression](/docs/middlewares/compress)), which adds Brotli and zstd |
-| `basicauth` | [Basic authentication](/docs/middlewares/basic-auth): existing htpasswd hashes work (bcrypt, APR1-MD5, SHA-1) |
-| `forwardauth` | [Forward authentication](/docs/middlewares/forward-auth): Authelia and oauth2-proxy keep working |
-| `forwardauth` to oauth2-proxy, only for SSO | [OpenID Connect](/docs/middlewares/oidc), at the gateway, with no proxy container to run |
-| JWT plugins | [JWT authentication](/docs/middlewares/jwt-auth) (shared secret, public key or JWKS) |
-| LDAP plugins | [LDAP authentication](/docs/middlewares/ldap-auth) |
-| `ratelimit` | [Rate limit](/docs/middlewares/rate-limit), or the seeded `rate-limit` |
-| `ipallowlist` / `ipwhitelist` | [IP access policy](/docs/middlewares/access-policy) |
-| GeoIP / geoblock plugins | [Country access policy](/docs/middlewares/geo-block) |
-| `headers.customRequestHeaders` | [Request headers](/docs/middlewares/request-headers) |
-| `headers.customResponseHeaders`, CORS | [Response headers](/docs/middlewares/response-headers) |
+| `addprefix` | [Add path prefix](/middlewares/add-prefix) |
+| `replacepath`, `replacepathregex` | [Rewrite path (regex)](/middlewares/rewrite-regex) |
+| `compress` | the seeded `compression` ([Compression](/middlewares/compress)), which adds Brotli and zstd |
+| `basicauth` | [Basic authentication](/middlewares/basic-auth): existing htpasswd hashes work (bcrypt, APR1-MD5, SHA-1) |
+| `forwardauth` | [Forward authentication](/middlewares/forward-auth): Authelia and oauth2-proxy keep working |
+| `forwardauth` to oauth2-proxy, only for SSO | [OpenID Connect](/middlewares/oidc), at the gateway, with no proxy container to run |
+| JWT plugins | [JWT authentication](/middlewares/jwt-auth) (shared secret, public key or JWKS) |
+| LDAP plugins | [LDAP authentication](/middlewares/ldap-auth) |
+| `ratelimit` | [Rate limit](/middlewares/rate-limit), or the seeded `rate-limit` |
+| `ipallowlist` / `ipwhitelist` | [IP access policy](/middlewares/access-policy) |
+| GeoIP / geoblock plugins | [Country access policy](/middlewares/geo-block) |
+| `headers.customRequestHeaders` | [Request headers](/middlewares/request-headers) |
+| `headers.customResponseHeaders`, CORS | [Response headers](/middlewares/response-headers) |
 | `headers.stsSeconds`, `frameDeny`, `contentTypeNosniff` | the seeded `hsts` and `security-headers` |
-| `buffering.maxRequestBodyBytes` | [Request body limit](/docs/middlewares/body-limit) |
-| `errors` | [Error interceptor](/docs/middlewares/error-interceptor) |
+| `buffering.maxRequestBodyBytes` | [Request body limit](/middlewares/body-limit) |
+| `errors` | [Error interceptor](/middlewares/error-interceptor) |
 | `chain` | list the middlewares on the route in the same order |
-| weighted services, mirroring | [canary deployments](/docs/applications/canary-deployments) |
+| weighted services, mirroring | [canary deployments](/applications/canary-deployments) |
 
 A basic-auth example carried over:
 
@@ -289,23 +289,23 @@ and `api` alongside these routes.
 | `handle_path /api/*` | route path `/api`, rewrite `/` |
 | `encode zstd gzip` | the seeded `compression` |
 | `redir` to www or the bare domain | the seeded `redirect-to-www` / `redirect-to-apex` |
-| `redir`, other | [Redirect](/docs/middlewares/redirect) or [Redirect (regex)](/docs/middlewares/redirect-regex) |
-| `uri strip_prefix` / `rewrite` | route rewrite, or [Rewrite path (regex)](/docs/middlewares/rewrite-regex) |
-| `basicauth` | [Basic authentication](/docs/middlewares/basic-auth): bcrypt hashes carry over |
-| `forward_auth` | [Forward authentication](/docs/middlewares/forward-auth) |
-| caddy-security / OIDC plugins | [OpenID Connect](/docs/middlewares/oidc) |
-| JWT plugins | [JWT authentication](/docs/middlewares/jwt-auth) |
-| `header` | [Response headers](/docs/middlewares/response-headers) |
-| `request_header` | [Request headers](/docs/middlewares/request-headers) |
-| `request_body max_size` | [Request body limit](/docs/middlewares/body-limit) |
-| `@bots header User-Agent …` + `respond 403` | [Block user agents](/docs/middlewares/user-agent-block) |
-| `remote_ip` matcher + `respond 403` | [IP access policy](/docs/middlewares/access-policy) |
-| `respond` with a status | [Block access](/docs/middlewares/access), or the route's [maintenance mode](/docs/networking/routing-and-middlewares#maintenance-mode) |
-| `handle_errors` | [Error interceptor](/docs/middlewares/error-interceptor) |
-| `rate_limit` plugin | [Rate limit](/docs/middlewares/rate-limit) |
-| cache plugins | [HTTP cache](/docs/middlewares/http-cache) |
+| `redir`, other | [Redirect](/middlewares/redirect) or [Redirect (regex)](/middlewares/redirect-regex) |
+| `uri strip_prefix` / `rewrite` | route rewrite, or [Rewrite path (regex)](/middlewares/rewrite-regex) |
+| `basicauth` | [Basic authentication](/middlewares/basic-auth): bcrypt hashes carry over |
+| `forward_auth` | [Forward authentication](/middlewares/forward-auth) |
+| caddy-security / OIDC plugins | [OpenID Connect](/middlewares/oidc) |
+| JWT plugins | [JWT authentication](/middlewares/jwt-auth) |
+| `header` | [Response headers](/middlewares/response-headers) |
+| `request_header` | [Request headers](/middlewares/request-headers) |
+| `request_body max_size` | [Request body limit](/middlewares/body-limit) |
+| `@bots header User-Agent …` + `respond 403` | [Block user agents](/middlewares/user-agent-block) |
+| `remote_ip` matcher + `respond 403` | [IP access policy](/middlewares/access-policy) |
+| `respond` with a status | [Block access](/middlewares/access), or the route's [maintenance mode](/networking/routing-and-middlewares#maintenance-mode) |
+| `handle_errors` | [Error interceptor](/middlewares/error-interceptor) |
+| `rate_limit` plugin | [Rate limit](/middlewares/rate-limit) |
+| cache plugins | [HTTP cache](/middlewares/http-cache) |
 | `tls internal` | `tls.provider` pointing at an internal CA, or an uploaded certificate in `tls.certificate` |
-| `tls { dns <provider> … }`, wildcard sites | a [DNS provider](/docs/networking/dns-providers) and a [managed wildcard certificate](/docs/networking/tls-certificates#2-managed-wildcard--dns-01-certificates) |
+| `tls { dns <provider> … }`, wildcard sites | a [DNS provider](/networking/dns-providers) and a [managed wildcard certificate](/networking/tls-certificates#2-managed-wildcard--dns-01-certificates) |
 | `file_server` | deploy the static files as an app (an nginx or Caddy image), then route to it |
 
 **caddy-docker-proxy** labels say the same things: `caddy: example.com` is the hosts,
@@ -414,28 +414,28 @@ spec:
 | `return 301 https://$host…` | `force-https` |
 | `return 301 https://example.com…` from `www` | `redirect-to-apex` (or `redirect-to-www` the other way) |
 | `ssl_certificate` from certbot | TLS ACME; remove certbot |
-| certbot `--dns-<provider>` for a wildcard | a [DNS provider](/docs/networking/dns-providers) and a [managed wildcard certificate](/docs/networking/tls-certificates#2-managed-wildcard--dns-01-certificates) |
+| certbot `--dns-<provider>` for a wildcard | a [DNS provider](/networking/dns-providers) and a [managed wildcard certificate](/networking/tls-certificates#2-managed-wildcard--dns-01-certificates) |
 | `ssl_certificate` you bought | `tls.certificate`, with the certificate uploaded under **Networking → Certificates** |
 | WebSocket `Upgrade` / `Connection` headers | nothing; upgrades pass through |
-| `proxy_set_header X-Forwarded-*`, `Host` | nothing for the standard headers; [Request headers](/docs/middlewares/request-headers) for your own |
-| `add_header` | [Response headers](/docs/middlewares/response-headers), or the seeded `hsts` / `security-headers` |
+| `proxy_set_header X-Forwarded-*`, `Host` | nothing for the standard headers; [Request headers](/middlewares/request-headers) for your own |
+| `add_header` | [Response headers](/middlewares/response-headers), or the seeded `hsts` / `security-headers` |
 | `gzip on`, `brotli on` | the seeded `compression` |
-| `client_max_body_size` | [Request body limit](/docs/middlewares/body-limit) |
-| `auth_basic` + `.htpasswd` | [Basic authentication](/docs/middlewares/basic-auth): the htpasswd hashes carry over |
-| `auth_request` | [Forward authentication](/docs/middlewares/forward-auth) |
-| `auth_request` to oauth2-proxy, only for SSO | [OpenID Connect](/docs/middlewares/oidc) |
-| `auth_jwt` (NGINX Plus) | [JWT authentication](/docs/middlewares/jwt-auth) |
-| `auth_ldap` module | [LDAP authentication](/docs/middlewares/ldap-auth) |
-| `limit_req` | [Rate limit](/docs/middlewares/rate-limit) |
-| `allow` / `deny` | [IP access policy](/docs/middlewares/access-policy) |
-| `geoip2` + `map` + `return 403` | [Country access policy](/docs/middlewares/geo-block) |
-| `if ($http_user_agent ~* …) { return 403; }` | [Block user agents](/docs/middlewares/user-agent-block) |
-| `location /private { return 403; }` | [Block access](/docs/middlewares/access) |
-| `rewrite … redirect`/`permanent` | [Redirect (regex)](/docs/middlewares/redirect-regex) |
-| `rewrite … break` | [Rewrite path (regex)](/docs/middlewares/rewrite-regex) |
-| `error_page` | [Error interceptor](/docs/middlewares/error-interceptor) |
-| `proxy_cache` | [HTTP cache](/docs/middlewares/http-cache) |
-| `upstream` with several servers | run the app as a [replicated service](/docs/applications/scaling-and-resources); the gateway balances its replicas |
+| `client_max_body_size` | [Request body limit](/middlewares/body-limit) |
+| `auth_basic` + `.htpasswd` | [Basic authentication](/middlewares/basic-auth): the htpasswd hashes carry over |
+| `auth_request` | [Forward authentication](/middlewares/forward-auth) |
+| `auth_request` to oauth2-proxy, only for SSO | [OpenID Connect](/middlewares/oidc) |
+| `auth_jwt` (NGINX Plus) | [JWT authentication](/middlewares/jwt-auth) |
+| `auth_ldap` module | [LDAP authentication](/middlewares/ldap-auth) |
+| `limit_req` | [Rate limit](/middlewares/rate-limit) |
+| `allow` / `deny` | [IP access policy](/middlewares/access-policy) |
+| `geoip2` + `map` + `return 403` | [Country access policy](/middlewares/geo-block) |
+| `if ($http_user_agent ~* …) { return 403; }` | [Block user agents](/middlewares/user-agent-block) |
+| `location /private { return 403; }` | [Block access](/middlewares/access) |
+| `rewrite … redirect`/`permanent` | [Redirect (regex)](/middlewares/redirect-regex) |
+| `rewrite … break` | [Rewrite path (regex)](/middlewares/rewrite-regex) |
+| `error_page` | [Error interceptor](/middlewares/error-interceptor) |
+| `proxy_cache` | [HTTP cache](/middlewares/http-cache) |
+| `upstream` with several servers | run the app as a [replicated service](/applications/scaling-and-resources); the gateway balances its replicas |
 | `root` / static files | deploy the files as an app (an nginx image), then route to it |
 
 **nginx-proxy** (`VIRTUAL_HOST` environment variables) maps the same way: `VIRTUAL_HOST` is the
@@ -448,18 +448,18 @@ Some settings sit on the route rather than in a middleware:
 - **Maintenance page.** A route's `maintenance` block answers with a 503 (or another 4xx/5xx) and
   your message instead of the app. It replaces the nginx `if (-f maintenance.html)` trick and
   Traefik's swap-the-router workflow. See
-  [Maintenance mode](/docs/networking/routing-and-middlewares#maintenance-mode).
+  [Maintenance mode](/networking/routing-and-middlewares#maintenance-mode).
 - **WAF-style filtering.** `security.exploitProtection` rejects common injection and traversal
   signatures at the gateway, where you might have used ModSecurity or a Traefik WAF plugin. See
-  [Route security](/docs/networking/routing-and-middlewares#route-security).
+  [Route security](/networking/routing-and-middlewares#route-security).
 - **Anything else Goma supports.** A route's **Advanced** tab (`advancedConfig` in a manifest)
-  takes raw [Goma route YAML](/docs/routes/creating-routes#advanced-raw-goma-route-yaml) for gateway
+  takes raw [Goma route YAML](/routes/creating-routes#advanced-raw-goma-route-yaml) for gateway
   options the form does not model. Miabi still owns the hosts, path, target and TLS.
 
 ## Switching over
 
 **1. Check the app before its routing.** Turn on
-[one-click external access](/docs/applications/exposing-your-app#method-1--one-click-external-access)
+[one-click external access](/applications/exposing-your-app#method-1--one-click-external-access)
 for the app's port. It gives the app a working HTTPS URL on the cluster's domain, with no domain or
 route of your own, so a broken app is not mistaken for a broken route. Turn it off once your routes
 work.
@@ -485,21 +485,21 @@ curl -sI -H 'Accept-Encoding: zstd, br, gzip' --resolve example.com:443:<server-
 ```
 
 A `404` from the gateway means no route matches that host and path. See
-[Checking your work](/docs/routes/creating-routes#checking-your-work) for the other answers.
+[Checking your work](/routes/creating-routes#checking-your-work) for the other answers.
 Keep the old proxy's config until every host answers: starting it again is your rollback.
 
 **4. Watch it.** **Networking → Routes** replaces the proxy dashboard: a route stuck *offline* says
-why, most often an unverified domain. [Workspace Analytics](/docs/operations/analytics) replaces
+why, most often an unverified domain. [Workspace Analytics](/operations/analytics) replaces
 access logs and proxy metrics, with requests, status codes, latency and visitors, filterable by app.
 
 ## What has no equivalent
 
 - **Matching on headers, query strings or regex hosts.** Routes match on host, path prefix and
-  method. A [canary](/docs/applications/canary-deployments) can pin traffic by header, cookie or
+  method. A [canary](/applications/canary-deployments) can pin traffic by header, cookie or
   query, but only between two releases of the same app.
 - **Proxying to something that is not an app.** A route always targets a Miabi application, even
   with `advancedConfig`. To front an external service, run a small proxy container as an app and
   route to it.
 - **Serving files from the host.** Package them in an image and deploy it as an app.
 - **TCP and UDP routing.** Publish a host port or use
-  [port forwarding](/docs/networking/port-forwarding).
+  [port forwarding](/networking/port-forwarding).

@@ -8,7 +8,7 @@ description: Broadcast a platform notice to user inboxes — targeted, scheduled
 
 An **announcement** puts a notice in the inbox of the users it concerns: planned maintenance, a
 breaking upgrade, a policy change. It arrives in the same notification bell and inbox as
-[alerts](/docs/operations/alerts), and can also be pinned as a banner across the console.
+[alerts](/operations/alerts), and can also be pinned as a banner across the console.
 
 :::info Enterprise
 Announcements need an Enterprise licence with announcements. On a lapsed licence
@@ -79,9 +79,9 @@ of inboxes it has reached so far.
   original rather than adding a second one.
 - **Retract** deletes the announcement and removes it from every inbox it was delivered to.
 
-Sending, editing and retracting are recorded in the [audit log](/docs/operations/audit-log).
+Sending, editing and retracting are recorded in the [audit log](/operations/audit-log).
 
 ## Where to go next
 
-- [Alerts & Notifications](/docs/operations/alerts) — the inbox and bell announcements are delivered to.
-- [Platform Admin](/docs/administration/platform-admin) — everything else the admin console manages.
+- [Alerts & Notifications](/operations/alerts) — the inbox and bell announcements are delivered to.
+- [Platform Admin](/administration/platform-admin) — everything else the admin console manages.

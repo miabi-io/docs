@@ -6,7 +6,7 @@ description: Make stateful apps survive a node failure by putting their volumes 
 
 # Highly available apps with replicated storage
 
-In a [cluster](/docs/use-cases/swarm-cluster), a stateless app moves to a healthy node when one fails.
+In a [cluster](/use-cases/swarm-cluster), a stateless app moves to a healthy node when one fails.
 An app with a volume on a node's own disk cannot: its data is on that disk, so Miabi keeps it pinned
 there. This setup removes that limit by putting volumes on a **replicated filesystem** mounted at the
 same path on every node. The data is everywhere, so the app can start anywhere.
@@ -31,14 +31,14 @@ Miabi does not replicate data itself. The filesystem does, and Miabi treats a st
 | **GlusterFS** (replica 3) | Small clusters | Easy to set up, but the project is winding down |
 | **JuiceFS** on S3 | VPS without spare disks | Data in object storage; fine for files, slow for small synchronous writes |
 
-Miabi also offers [NFS and CIFS volumes](/docs/storage/volumes#volume-types--shared-storage) directly,
+Miabi also offers [NFS and CIFS volumes](/storage/volumes#volume-types--shared-storage) directly,
 one share per volume. A shared storage class is the better fit when the filesystem is yours and every
 node mounts it: tenants choose it by name and never see a server address or a path.
 
 ## Setting it up
 
-1. **Build the cluster** as in [One cluster, several servers](/docs/use-cases/swarm-cluster), or as a
-   [separate cluster](/docs/use-cases/multi-region#a-control-plane-that-runs-no-apps).
+1. **Build the cluster** as in [One cluster, several servers](/use-cases/swarm-cluster), or as a
+   [separate cluster](/use-cases/multi-region#a-control-plane-that-runs-no-apps).
 2. **Mount the filesystem at the same path on every node**, for example `/mnt/shared`, and create the
    directory Miabi will own once: `mkdir -p /mnt/shared/miabi`. Use a systemd automount
    (`x-systemd.automount` in `/etc/fstab`) rather than making Docker wait for the mount: when the
@@ -46,7 +46,7 @@ node mounts it: tenants choose it by name and never see a server address or a pa
    starts.
 3. **Register a storage class** under **Admin → Infrastructure → Storage classes** with the path
    `/mnt/shared/miabi`, and check **Shared across the cluster**. See
-   [Shared classes and failover](/docs/storage/storage-classes#shared-classes-and-failover).
+   [Shared classes and failover](/storage/storage-classes#shared-classes-and-failover).
 4. **Offer it on a plan** under **Storage classes**, so workspaces on that plan can use it.
 5. **Create volumes on it** and mount them into service apps.
 
@@ -86,8 +86,8 @@ Drain a node before planned maintenance, as in any cluster, so nothing is interr
 ## Keep databases on local disks
 
 Network filesystems add latency to every `fsync`, and some do not implement the locking databases
-rely on. Keep [managed databases](/docs/databases/provisioning) on a fast local storage class and
-protect them with [backups](/docs/storage/backups) and recovery points. Use the replicated class for
+rely on. Keep [managed databases](/databases/provisioning) on a fast local storage class and
+protect them with [backups](/storage/backups) and recovery points. Use the replicated class for
 files: uploads, media, generated assets and shared configuration.
 
 ## Limits
@@ -97,4 +97,4 @@ files: uploads, media, generated assets and shared configuration.
 - **Several replicas means several writers.** Whether your app tolerates two replicas writing the same
   files is up to the app. Many CMSs handle uploads fine and expect one writer for anything else.
 - **The swarm manager is still one node.** See the caution in
-  [One cluster, several servers](/docs/use-cases/swarm-cluster#what-happens-when-a-node-fails).
+  [One cluster, several servers](/use-cases/swarm-cluster#what-happens-when-a-node-fails).

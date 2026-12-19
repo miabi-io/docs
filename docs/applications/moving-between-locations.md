@@ -6,7 +6,7 @@ description: Move an application with its volumes and databases to another locat
 
 # Moving Between Locations
 
-A **location migration** moves an application to another [location](/docs/nodes/cluster-mode#locations),
+A **location migration** moves an application to another [location](/nodes/cluster-mode#locations),
 together with its volumes and its databases. The app keeps serving while its data is copied. It stops only
 for a short **cutover**: the last changes are copied, the app is deployed at the new location, and its
 routes and DNS follow it.
@@ -53,7 +53,7 @@ point and waits, so you can choose the moment of downtime.
 ## Volumes
 
 Each volume the app mounts is copied to the target node. If the target does not register the volume's
-[storage class](/docs/storage/storage-classes), the copy lands on the node's default storage, and the plan
+[storage class](/storage/storage-classes), the copy lands on the node's default storage, and the plan
 says so.
 
 A volume on **NFS or CIFS** shared storage is not copied: its data stays on the share. Only the

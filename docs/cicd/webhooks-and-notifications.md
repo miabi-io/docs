@@ -20,7 +20,7 @@ Webhooks and notification channels subscribe to the same set of events:
 | `container.started` · `container.stopped` | An app's container starts or stops |
 | `container.died` · `container.oom` | An app's container exits unexpectedly, or is killed for running out of memory |
 | `container.removed` | An app's container is removed |
-| `drift.detected` · `drift.resolved` | An app's workload goes missing from its node, or comes back — see [Housekeeping](/docs/nodes/housekeeping#continuous-reconciliation) |
+| `drift.detected` · `drift.resolved` | An app's workload goes missing from its node, or comes back — see [Housekeeping](/nodes/housekeeping#continuous-reconciliation) |
 | `reconcile.redeploy` · `reconcile.started` · `reconcile.breaker_open` | Miabi redeployed a missing app, or started a container stopped outside Miabi, automatically; or gave up after repeated failures |
 | `database.provisioned` · `database.provision_failed` | A database finishes provisioning, or fails to |
 | `database.upgraded` · `database.upgrade_failed` | A database version upgrade succeeds or fails |
@@ -34,7 +34,7 @@ every event in the table above is selectable there.
 A recovery point reports as one `backup.succeeded` or `backup.failed` for the whole instance, not one
 per database — so a nightly schedule over eight databases sends one message, naming the set.
 Scheduled runs additionally post to the in-app inbox; see
-[Alerts & Notifications](/docs/operations/alerts#scheduled-backups-report-both-outcomes).
+[Alerts & Notifications](/operations/alerts#scheduled-backups-report-both-outcomes).
 :::
 
 ## Webhooks
@@ -115,7 +115,7 @@ Notification channels surface the same events to **people** rather than systems 
 
 Bot tokens and webhook URLs are stored encrypted. Channels post a short, human-readable message per event.
 
-These channels are separate from Miabi's [alerts](/docs/operations/alerts), which deliver to the in-app notification inbox.
+These channels are separate from Miabi's [alerts](/operations/alerts), which deliver to the in-app notification inbox.
 
 ## Roles
 
@@ -123,5 +123,5 @@ Creating, editing, testing, and deleting webhooks and notification channels requ
 
 ## Related
 
-- [Pipelines](/docs/cicd/pipelines)
-- [Deploy on push](/docs/cicd/git-push-deploy)
+- [Pipelines](/cicd/pipelines)
+- [Deploy on push](/cicd/git-push-deploy)

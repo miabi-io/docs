@@ -20,7 +20,7 @@ does not scale:
 
 - **Database bloat.** A single verbose `docker build` or pipeline run can be megabytes. Multiplied
   across every deploy, job, and backup, logs dominate row size, slow down queries that don't need
-  them, and inflate every [backup](/docs/storage/backups) of the platform database.
+  them, and inflate every [backup](/storage/backups) of the platform database.
 - **No retention.** Inline logs lived forever (or were hand-truncated) — no TTL, no size cap.
 
 Log storage fixes both: the full log is externalized to a **filesystem store**, and the database
@@ -105,7 +105,7 @@ endpoints.
 
 ## Standalone workers and the shared volume
 
-By default the [background worker](/docs/getting-started/configuration#the-background-worker) is
+By default the [background worker](/getting-started/configuration#the-background-worker) is
 embedded in the control-plane process, so both share the same host path and no extra setup is
 needed.
 

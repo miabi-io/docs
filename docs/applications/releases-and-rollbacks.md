@@ -42,7 +42,7 @@ came from a configuration change, revert that change as well.
 Rollback is the fastest way to recover from a bad deploy. There's no need to rebuild — the prior image is already available.
 :::
 
-A rollback doesn't run the app's [pre-release command](/docs/applications/jobs#before-each-release):
+A rollback doesn't run the app's [pre-release command](/applications/jobs#before-each-release):
 the old image already passed it, and running an old `migrate up` against a newer schema does
 nothing useful. Migrations are never rolled back, so keep each one compatible with the release
 before it.
@@ -50,8 +50,8 @@ before it.
 ## Migrations before a release
 
 A database migration should finish before the code that needs it starts. Set the app's
-[pre-release command](/docs/applications/jobs#before-each-release), or declare a Job with
-[`runPolicy: beforeRelease`](/docs/cicd/manifest-reference#before-each-release). Each deploy then
+[pre-release command](/applications/jobs#before-each-release), or declare a Job with
+[`runPolicy: beforeRelease`](/cicd/manifest-reference#before-each-release). Each deploy then
 runs it in the new image before the release starts, and a failure fails the deploy while the
 current release keeps serving.
 
@@ -82,16 +82,16 @@ Step 2 is only as good as the app's health check. Set it in the app's **Settings
 With **HTTP** or **Command**, a deploy waits for the new container to report healthy before it goes
 live, and a release that never turns healthy fails the deploy while the running one keeps serving.
 Interval, timeout, retries and start period are tunable. The same settings are available in a
-[manifest](/docs/cicd/manifest-reference#health-checks).
+[manifest](/cicd/manifest-reference#health-checks).
 
 Weighted **canary** rollout — running the new release beside the stable one and shifting a share of
 traffic to it — is a separate, opt-in strategy, not what an ordinary deploy does. See
-[Canary Deployments](/docs/applications/canary-deployments).
+[Canary Deployments](/applications/canary-deployments).
 
 Because the switch happens only after the new version is ready, users never hit a stopped service. Rollbacks always use this rolling switch, so reverting is just as smooth.
 
 :::note
-Zero-downtime switching means a deploy briefly runs both the old and new containers. Make sure your app's resource limits leave headroom for this overlap — see [Scaling & Resources](/docs/applications/scaling-and-resources).
+Zero-downtime switching means a deploy briefly runs both the old and new containers. Make sure your app's resource limits leave headroom for this overlap — see [Scaling & Resources](/applications/scaling-and-resources).
 :::
 
-For lifecycle events around each release, see the [application timeline](/docs/applications/logs-and-timeline).
+For lifecycle events around each release, see the [application timeline](/applications/logs-and-timeline).

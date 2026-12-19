@@ -7,8 +7,8 @@ description: Run Miabi behind Traefik as an alternative edge proxy, the features
 # Using Traefik instead of Goma
 
 Miabi ships with **Goma Gateway** as its default edge proxy. Goma is deeply integrated: Miabi
-configures routes, TLS, and middlewares for you automatically from the [domains](/docs/networking/domains)
-and apps you define (see [Routing & Middlewares](/docs/networking/routing-and-middlewares)).
+configures routes, TLS, and middlewares for you automatically from the [domains](/networking/domains)
+and apps you define (see [Routing & Middlewares](/networking/routing-and-middlewares)).
 
 You can instead run Miabi behind **[Traefik](https://traefik.io/)**, which routes by reading Docker
 labels off your containers. This is a supported deployment, but because Miabi's proxy integration is
@@ -32,7 +32,7 @@ its own service; **your apps get their labels from you** (next section).
 
 With Traefik, Miabi does **not** generate routing configuration for your apps — its automatic
 Domain/Route management is a Goma feature. To expose an app, add its `traefik.*`
-[container labels](/docs/applications/container-labels) yourself under **App → Settings → Container
+[container labels](/applications/container-labels) yourself under **App → Settings → Container
 labels**:
 
 ```
@@ -63,7 +63,7 @@ own ACME certificates, so use its resolver for wildcard domains.
 
 ### Rolling and canary deployments require Goma
 
-[Rolling and canary](/docs/applications/releases-and-rollbacks) strategies work by **reweighting the
+[Rolling and canary](/applications/releases-and-rollbacks) strategies work by **reweighting the
 proxy's backends** — shifting traffic from the old release to the new one — which only Miabi's Goma
 integration drives. Traefik routes by static per-container labels that Miabi does not reconfigure
 mid-deploy.
@@ -74,7 +74,7 @@ run the default Goma stack.
 
 ### The built-in container registry requires Goma
 
-The [built-in container registry](/docs/registry/overview)'s **user/workspace authentication** is
+The [built-in container registry](/registry/overview)'s **user/workspace authentication** is
 enforced by Goma's `forwardAuth` middleware: Goma forwards each request to Miabi to validate the
 Docker credentials (username = workspace name, password = API key) and scope the repository path to
 that workspace. Goma also holds the credential the registry itself requires. Traefik is not wired for that
@@ -83,7 +83,7 @@ the default) and use an external registry (Docker Hub, GHCR, …) instead.
 
 ### Workspace Analytics requires Goma
 
-[Workspace Analytics](/docs/operations/analytics) is a rollup of a **per-request event stream that
+[Workspace Analytics](/operations/analytics) is a rollup of a **per-request event stream that
 only Goma publishes**: Goma writes one event per request to a Redis stream, and Miabi's consumer folds
 those into minute buckets. Traefik emits no such stream, and there is no fallback — requests to your
 apps never pass through the Miabi control plane, so it has nothing of its own to count.
@@ -132,7 +132,7 @@ figures above are the ones a Miabi install sees.
 
 Moving the other way, from an existing Traefik setup to Goma? Each router, middleware and
 certificate resolver has a Miabi equivalent; see
-[Migrating from Traefik, Caddy and nginx](/docs/routes/migrating).
+[Migrating from Traefik, Caddy and nginx](/routes/migrating).
 
 ## Securing the Miabi console route
 
@@ -167,7 +167,7 @@ holds them as commented lines:
    with your office, VPN or admin addresses (IPv4 and IPv6, single hosts or CIDRs).
 2. Uncomment `- miabi-ip-allowlist` on the `miabi` route.
 
-Every other address is refused for the whole console and API. Your [nodes](/docs/nodes/cluster-mode)
+Every other address is refused for the whole console and API. Your [nodes](/nodes/cluster-mode)
 and runners call the same API, so include their addresses, or move them to a separate control
 hostname (below).
 
@@ -182,7 +182,7 @@ Both of these act on the client IP. If Cloudflare, nginx or a load balancer sits
 gateway, configure the `proxy:` block in the same file first, with `trustedProxies` set, so Goma
 sees real client addresses. Otherwise every request appears to come from the proxy: the allowlist
 sees one address and all clients share one rate-limit bucket. See
-[Goma Gateway 0.14 notes](/docs/upgrades/upgrading#goma-gateway-014--forwarded-headers-are-only-believed-from-a-trusted-proxy).
+[Goma Gateway 0.14 notes](/upgrades/upgrading#goma-gateway-014--forwarded-headers-are-only-believed-from-a-trusted-proxy).
 :::
 
 ### Move administration to a separate hostname

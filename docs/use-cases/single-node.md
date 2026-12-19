@@ -20,22 +20,22 @@ though both run on the same Docker engine. Only the gateway listens on the publi
 
 ## Setting it up
 
-1. **[Install Miabi](/docs/getting-started/installation)** on a Linux host with ports 80 and 443 open
+1. **[Install Miabi](/getting-started/installation)** on a Linux host with ports 80 and 443 open
    and a domain pointing at it. A 1 vCPU / 1 GB server runs the platform itself; size up for the apps
    and databases you plan to host. It does not need to be a fresh server: Miabi runs beside the
-   containers already there, and can [import them](/docs/nodes/docker-import).
-2. **Register a [build runner](/docs/cicd/runners)** on the same host. Every build from Git runs on a
+   containers already there, and can [import them](/nodes/docker-import).
+2. **Register a [build runner](/cicd/runners)** on the same host. Every build from Git runs on a
    runner, and there is no built-in fallback, so a Git-source app waits until one exists. Apps
    deployed from an image or a marketplace template need no runner.
 3. **Point a wildcard record at the server** and set it as the default cluster's
-   [external domain](/docs/applications/exposing-your-app), so new apps get a working HTTPS address
+   [external domain](/applications/exposing-your-app), so new apps get a working HTTPS address
    with one click.
-4. **Configure an off-site [backup target](/docs/storage/backup-targets)** and schedule
-   [database backups](/docs/storage/backups). On one server, the backups are your only copy of the
+4. **Configure an off-site [backup target](/storage/backup-targets)** and schedule
+   [database backups](/storage/backups). On one server, the backups are your only copy of the
    data somewhere else.
 
 If the server has more disks than the system one, register each as a
-[storage class](/docs/storage/storage-classes) so volumes and databases land on the fast or the large
+[storage class](/storage/storage-classes) so volumes and databases land on the fast or the large
 disk instead of the operating-system drive.
 
 ## Laying out workspaces
@@ -46,15 +46,15 @@ needs, and you can mix them:
 | Layout | Fits when | What you get |
 |---|---|---|
 | **A workspace per stage**: `dev`, `staging`, `production` | One product, or a few that ship together | The same manifests apply to each workspace, and `${{ secrets.DATABASE_URL }}` resolves to that stage's value. Each stage has its own network, so staging cannot reach the production database |
-| **A workspace per project**: `blog`, `shop`, `bot` | Unrelated side projects | Each project is self-contained: back it up, [migrate](/docs/operations/migration) it, share it with a collaborator or delete it without touching the others |
+| **A workspace per project**: `blog`, `shop`, `bot` | Unrelated side projects | Each project is self-contained: back it up, [migrate](/operations/migration) it, share it with a collaborator or delete it without touching the others |
 | **Stages as workspaces, holding every project** | Many small projects run by one person | Three workspaces and one manifest folder per stage. Projects in the same stage share a network and quotas, and one project cannot be shared or moved on its own |
 
 Every stage runs on the same CPU and memory here. Give `dev` and `staging` a tighter
-[plan](/docs/workspaces/plans-and-quotas), so a runaway test hits a quota before it slows production.
+[plan](/workspaces/plans-and-quotas), so a runaway test hits a quota before it slows production.
 How many workspaces one user may own can be capped by the platform's
-[workspace limits](/docs/workspaces/organizations#workspace-limits).
+[workspace limits](/workspaces/organizations#workspace-limits).
 
-[Environments](/docs/applications/environments) do not replace a workspace per stage: they add
+[Environments](/applications/environments) do not replace a workspace per stage: they add
 approval gates and release promotion to an application, but the application keeps one configuration.
 
 ## What one server gives you
@@ -71,11 +71,11 @@ it rather than around it:
 | Risk | What helps |
 |---|---|
 | A reboot or kernel update | Schedule it; containers come back with Docker |
-| A broken disk or a lost server | Off-site backups, restored on a new host. [Platform backup](/docs/administration/platform-backup) (Enterprise) also restores the control plane itself |
-| Outgrowing the machine | Add a second node and [form a cluster](/docs/use-cases/swarm-cluster), or move a workspace to a bigger install with [migration](/docs/operations/migration) |
+| A broken disk or a lost server | Off-site backups, restored on a new host. [Platform backup](/administration/platform-backup) (Enterprise) also restores the control plane itself |
+| Outgrowing the machine | Add a second node and [form a cluster](/use-cases/swarm-cluster), or move a workspace to a bigger install with [migration](/operations/migration) |
 
 ## Where to go next
 
-- [One cluster, several servers](/docs/use-cases/swarm-cluster) — the next step when one machine is
+- [One cluster, several servers](/use-cases/swarm-cluster) — the next step when one machine is
   not enough, or when apps must survive a node failure.
-- [Teams and companies](/docs/use-cases/teams) — organizing workspaces, members and environments.
+- [Teams and companies](/use-cases/teams) — organizing workspaces, members and environments.

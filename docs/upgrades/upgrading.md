@@ -7,7 +7,7 @@ description: The upgrade procedure for a stack or Compose install, what to do wh
 # Upgrading
 
 Upgrading is pulling a newer image and recreating the containers. Miabi applies its own migrations
-on startup — see [Overview](/docs/upgrades/overview) for what happens while it does.
+on startup — see [Overview](/upgrades/overview) for what happens while it does.
 
 ## Back up first
 
@@ -24,8 +24,8 @@ sudo miabi system backups                    # list the dumps
 This is a `pg_dump` of the control-plane database only: not volumes, certificates, tenant data or
 the manifest. It needs only PostgreSQL running, not the panel. The dump's secrets decrypt only with
 the encryption key in `/etc/miabi/miabi.yaml`, so keep a copy of that file with it. For off-host
-recovery of the whole platform, use [Platform backup](/docs/administration/platform-backup); for
-what runs inside workspaces, see [Backups](/docs/storage/backups).
+recovery of the whole platform, use [Platform backup](/administration/platform-backup); for
+what runs inside workspaces, see [Backups](/storage/backups).
 
 ### Restoring a dump
 
@@ -130,7 +130,7 @@ It installs the newest stable `miabi` CLI over the old one, then runs `miabi sys
 your existing `/etc/miabi/miabi.yaml`, with the same health check and automatic rollback. It needs
 no domain or email: everything is read from the manifest. Pin the release with
 `--version %MIABI_VERSION%`, and add `--yes` in automation. A failed upgrade exits with code `6`
-(see [exit codes](/docs/getting-started/installation#exit-codes-and-result-line)).
+(see [exit codes](/getting-started/installation#exit-codes-and-result-line)).
 
 The same command can change the control plane's configuration as it upgrades, with the flags the
 installer takes:
@@ -161,7 +161,7 @@ sudo miabi system upgrade --maintenance
 sudo miabi system upgrade --maintenance --maintenance-level read_only
 ```
 
-It opens a [maintenance window](/docs/operations/maintenance) with work paused just before the
+It opens a [maintenance window](/operations/maintenance) with work paused just before the
 rollout, so no deploy, pipeline or backup starts against a schema that is about to change, and
 ends it once the new control plane is healthy. Users see the maintenance screen (or, with
 `read_only`, a read-only console) instead of errors. Applications keep running either way.
@@ -170,7 +170,7 @@ If the rollout fails, maintenance stays on so you can check the platform first; 
 **Admin → Maintenance** or with `sudo miabi system maintenance end`. A control plane older than the
 maintenance feature cannot open the window: the upgrade warns and goes ahead without it.
 
-To announce an upgrade in advance instead, [schedule the maintenance](/docs/operations/maintenance#scheduling)
+To announce an upgrade in advance instead, [schedule the maintenance](/operations/maintenance#scheduling)
 first and run the upgrade inside its window.
 
 ### If the new version does not come up
@@ -194,7 +194,7 @@ rolled-back   … rolled back to miabi/miabi:1.3.0, which is running
 Restoring the previous **image** does not undo a schema **migration** the new version already
 applied. Miabi's migrations are additive, so an older binary against a newer schema generally works —
 but the supported recovery path for a genuinely bad upgrade is still to
-[restore the pre-upgrade dump](#restoring-a-dump). See [Downgrades](/docs/upgrades/overview#downgrades-are-not-supported).
+[restore the pre-upgrade dump](#restoring-a-dump). See [Downgrades](/upgrades/overview#downgrades-are-not-supported).
 :::
 
 ### Restarting without upgrading
@@ -245,7 +245,7 @@ stack, it stops and tells you to upgrade it yourself.
 Set the **image** in `.env`, then recreate:
 
 ```bash
-# 1. Back up first (see /docs/storage/backups)
+# 1. Back up first (see https://docs.miabi.io/storage/backups)
 
 # 2. Point .env at the new release
 # MIABI_IMAGE=miabi/miabi:%MIABI_VERSION%
@@ -321,7 +321,7 @@ topologies — needs no change. The connection really is HTTPS, so no forwarded 
 
 API keys now get registry access as one of three levels, each including the ones before it:
 **Pull** (`registry_read`), **Pull and push** (`registry_write`) and the new **Pull, push and delete**
-(`registry_delete`). See [Registry-only keys](/docs/security/api-tokens#registry-only-keys).
+(`registry_delete`). See [Registry-only keys](/security/api-tokens#registry-only-keys).
 
 **Who is affected:** scripts or CI jobs that delete images with a **Registry: Push** (`registry_write`) or
 **Deploy** key, through the registry's own API (`DELETE /v2/<name>/manifests/<digest>`). Those keys used to
@@ -341,7 +341,7 @@ Also in this release:
 
 ## Where to go next
 
-- [Overview](/docs/upgrades/overview) — update notifications and the migration model.
+- [Overview](/upgrades/overview) — update notifications and the migration model.
 - [Back up first](#back-up-first) — restoring the pre-upgrade dump is the supported recovery path.
-- [Platform backup](/docs/administration/platform-backup) — off-host recovery of the whole platform.
-- [Platform Settings](/docs/operations/platform-settings) — instance-wide configuration.
+- [Platform backup](/administration/platform-backup) — off-host recovery of the whole platform.
+- [Platform Settings](/operations/platform-settings) — instance-wide configuration.

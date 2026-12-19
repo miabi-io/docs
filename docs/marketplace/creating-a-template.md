@@ -8,7 +8,7 @@ description: Author a versioned marketplace template with user inputs and manage
 
 A marketplace template packages an app (and the databases it needs) into a **versioned, one-click
 install** with **user inputs**. Templates use the same `miabi.io/v1` engine as
-[GitOps manifests](/docs/cicd/gitops) — the difference is the `Template` wrapper, which adds an
+[GitOps manifests](/cicd/gitops) — the difference is the `Template` wrapper, which adds an
 `inputs` form and template variables so a user can install without editing YAML.
 
 ## Anatomy of a template
@@ -28,7 +28,7 @@ has these top-level sections, all optional except `metadata`:
 - **`configs`** — configuration files created and mounted into the app (see
   [below](#shipping-configuration-files)).
 - **`stack`** — shared `env`, `secretEnv`, `description` and `annotations` for a
-  [stack](/docs/applications/stacks). A template with more than one application is always installed
+  [stack](/applications/stacks). A template with more than one application is always installed
   as a stack; declaring `stack` makes a single-app template one too.
 - **`applications`** — the app(s) to deploy, with their image, tag, command, env, secretEnv, ports,
   mounts, resources, healthcheck, and `restartPolicy` (`no`, `always`, `unless-stopped` or
@@ -57,7 +57,7 @@ placement and lets the user override it, or pick a specific instance.
 A database may also set `resources` (`memory` such as `256Mi` or `1Gi`, `cpu` in cores such as
 `0.5`) to size its instance. A sized database always gets an instance of its own: `auto` provisions a
 new one instead of reusing, and `shared` with `resources` is rejected. When the workspace's plan caps
-[database resources](/docs/databases/provisioning#plan-limits), an unsized database gets the engine's
+[database resources](/databases/provisioning#plan-limits), an unsized database gets the engine's
 default size.
 
 :::caution Not yet in the public catalog
@@ -78,7 +78,7 @@ Templates can interpolate three sources into application `env` (and other string
 
 There is **no `.secrets` namespace** in a marketplace template — referencing one is a hard render
 error. Template secrets come from `inputs` with `type: password` and `generate: true`. (`.secrets.*`
-exists only in raw [GitOps manifests](/docs/cicd/gitops).)
+exists only in raw [GitOps manifests](/cicd/gitops).)
 
 An input with `generate: true` is **auto-generated** if the user leaves it blank (use `length` to
 size it) — ideal for JWT secrets and encryption keys.
@@ -201,7 +201,7 @@ app's `MIABI_PORT` and `MIABI_INTERNAL_URL` and is the default for its routes; w
 port is primary. A template that marks a port needs `metadata.minMiabi: "1.10.31"` or later.
 
 :::tip
-A template is a packaged version of a [GitOps project](/docs/cicd/gitops). If you already have a
+A template is a packaged version of a [GitOps project](/cicd/gitops). If you already have a
 working `Project` manifest, turning it into a template is mostly a matter of replacing hardcoded
 values with `{{ .inputs.* }}` fields and adding the `metadata` block.
 :::
@@ -272,18 +272,18 @@ applications:
 |---|---|
 | `name` | Unique within the template, lowercase `[a-z0-9-]`. The workspace config is created as `<install>-<name>`, owned by the install. |
 | `files` | **Required**, at least one entry. Keys are relative paths (`ds.yml`, `datasources/ds.yml`) — never absolute, never containing `..`. |
-| `mode` / `sensitive` / `delimiters` | As in a [`Config` resource](/docs/cicd/manifest-reference#config). `delimiters` takes exactly two distinct, non-empty markers. |
+| `mode` / `sensitive` / `delimiters` | As in a [`Config` resource](/cicd/manifest-reference#config). `delimiters` takes exactly two distinct, non-empty markers. |
 
 File contents are interpolated with the **same context as `env`** — `{{ .inputs.* }}`,
 `{{ .databases.* }}`, `{{ .applications.*.alias }}` — so a config can carry a rendered database
 password without a bootstrap script. (Templates address a sibling by its container alias; the richer
 `.host` / `.port` / `.url` form is
-[manifest-only](/docs/cicd/manifest-reference#addressing-another-application), because a template's
+[manifest-only](/cicd/manifest-reference#addressing-another-application), because a template's
 apps are named by the install rather than by the author.) Configs are created and mounted **before** the applications are
 deployed, so the files are in place on first boot, and each mount is read-only. Limits are 256 KB per file and 512 KB total; a mount's `key`/`mode` are valid only
 with a `config`, never with a `volume`.
 
-See [Configuration files](/docs/secrets/configs) for how they behave once installed — versioning,
+See [Configuration files](/secrets/configs) for how they behave once installed — versioning,
 redeploy-on-change, and who can read the content.
 
 ## Testing your template
@@ -293,7 +293,7 @@ healthcheck all work:
 
 - In the console, open **Marketplace → Import**, paste the `template.yaml`, and install it from the
   **Custom** tab, walking through the inputs form.
-- Or drive the same resources through a one-shot [apply](/docs/cicd/gitops#one-shot-apply) to verify
+- Or drive the same resources through a one-shot [apply](/cicd/gitops#one-shot-apply) to verify
   the app boots and connects to its databases.
 
 Fix any validation errors the installer reports, and confirm secrets are generated and stored
@@ -305,7 +305,7 @@ Official and community templates live in the marketplace repository on GitHub:
 
 **[github.com/miabi-io/marketplace](https://github.com/miabi-io/marketplace)**
 
-If your project's README points people at its template, a [Deploy on Miabi badge](/docs/development/badges)
+If your project's README points people at its template, a [Deploy on Miabi badge](/development/badges)
 makes the link easy to spot.
 
 The quickest way is from Miabi itself: in **Marketplace → Import**, or on a custom template's page,
@@ -370,5 +370,5 @@ so keep templates minimal and pin image tags. See the repository's `CONTRIBUTING
 :::note
 Templates are **versioned and immutable** — publish a new version rather than editing a released one,
 so existing installs keep a reproducible definition and users upgrade
-[deliberately](/docs/marketplace/using-templates#upgrading-to-a-newer-template-version).
+[deliberately](/marketplace/using-templates#upgrading-to-a-newer-template-version).
 :::

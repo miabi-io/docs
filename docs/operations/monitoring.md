@@ -39,7 +39,7 @@ Three settings control the data:
 
 Tune the scrape interval down for finer resolution, or up to reduce overhead; tune retention to
 match how far back you need to investigate. See
-[Configuration](/docs/getting-started/configuration) for how to set these.
+[Configuration](/getting-started/configuration) for how to set these.
 
 :::tip
 Shorter scrape intervals give sharper charts but generate more data. Pick a retention window that
@@ -55,7 +55,7 @@ in real time (not a page refresh).
 
 - The **dashboard** carries a compact *Resources* card: live CPU cores, memory, network RX/TX, and
   the number of containers being sampled.
-- The workspace **Usage** tab shows the same live figures alongside your [plan quotas](/docs/workspaces/plans-and-quotas).
+- The workspace **Usage** tab shows the same live figures alongside your [plan quotas](/workspaces/plans-and-quotas).
 
 Both are seeded from retained history and then track live, so each metric renders a small sparkline
 of its recent trend. This is distinct from the *quota* view, which reports declared reservations and
@@ -74,9 +74,9 @@ aggregation, or alerting that ties into your existing on-call tooling. Miabi exp
 | Metric | Meaning |
 |--------|---------|
 | `miabi_build_info{version,commit}` | Running build; always `1` |
-| `miabi_leader{lease}` | `1` while this process holds the control-plane lease, `0` on a standby — see [leader election](/docs/operations/reconciliation#leader-election) |
-| `miabi_network_subnet_pool_used` / `miabi_network_subnet_pool_total` | Subnet-pool utilization, so you can alert before exhaustion — see [Networks overview](/docs/networking/networks-and-subnets) |
-| `miabi_gpu_devices_total` / `miabi_gpu_devices_enabled` / `miabi_gpu_allocated` | GPU inventory and allocation — see [GPUs](/docs/applications/gpus) |
+| `miabi_leader{lease}` | `1` while this process holds the control-plane lease, `0` on a standby — see [leader election](/operations/reconciliation#leader-election) |
+| `miabi_network_subnet_pool_used` / `miabi_network_subnet_pool_total` | Subnet-pool utilization, so you can alert before exhaustion — see [Networks overview](/networking/networks-and-subnets) |
+| `miabi_gpu_devices_total` / `miabi_gpu_devices_enabled` / `miabi_gpu_allocated` | GPU inventory and allocation — see [GPUs](/applications/gpus) |
 | `miabi_analytics_ingested_events_total{node}` / `miabi_analytics_rejected_events_total{node}` | Gateway request events accepted from edge nodes, and events dropped because the node does not serve the route they claim |
 | `miabi_control_manager_sweep_duration_seconds` | Duration of a reconciliation sweep |
 | `miabi_control_manager_drift_items{class,kind}` | Workloads and volumes the last sweep confirmed missing, replaced or stopped outside Miabi |
@@ -84,7 +84,7 @@ aggregation, or alerting that ties into your existing on-call tooling. Miabi exp
 | `miabi_control_manager_unobserved{scope}` | Nodes and clusters the last sweep could not check |
 | `miabi_control_manager_actions_total{action,result,trigger}` | What enforcement did, by action, outcome and whether the sweep or a container event found the drift |
 
-The control-manager metrics are described in [Reconciliation](/docs/operations/reconciliation).
+The control-manager metrics are described in [Reconciliation](/operations/reconciliation).
 
 :::note
 The console's built-in charts and the Prometheus endpoint are complementary: the console is for

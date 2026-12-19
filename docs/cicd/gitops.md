@@ -40,7 +40,7 @@ Manifests are the source of truth: edit the file, and the change flows into Miab
 Seventeen kinds are available — `Application`, `Stack`, `Database`, `DatabaseInstance`, `Volume`,
 `Secret`, `SealedSecret`, `Config`, `Registry`, `GitRepository`, `GitSource`, `Middleware`, `Route`,
 `CronJob`, `Job`, `Domain` and `Project`. The
-[manifest reference](/docs/cicd/manifest-reference) documents every field of each; this page covers
+[manifest reference](/cicd/manifest-reference) documents every field of each; this page covers
 how they are reconciled.
 
 Ordering is automatic. Dependencies are created before their dependants and torn down after them, so
@@ -86,7 +86,7 @@ what you change there.
 A Git source points at a repository, a **ref** (branch, tag or commit; `main` when omitted) and a
 **path** (the subdirectory holding the manifests, `.` when omitted — every `.yaml`/`.yml` file under
 it is parsed into one bundle). For a private repository, select a stored
-[Git credential](/docs/applications/deploy-from-git#git-credentials); the source clones with it.
+[Git credential](/applications/deploy-from-git#git-credentials); the source clones with it.
 Five switches decide how far reconciliation goes and what the repository may contain:
 
 | Option | Default | Effect |
@@ -95,7 +95,7 @@ Five switches decide how far reconciliation goes and what the repository may con
 | **Prune** | off | Delete managed resources that disappear from Git. Without it, removals are ignored. |
 | **Self-heal** | off | Re-apply when live state drifts from Git, not only when Git changes. |
 | **Allow empty** | off | Permit a manifest set with no resources to prune everything the source owns. |
-| **Sealed secrets only** | off | Refuse a sync while any `Secret` carries a plaintext `value`. Use a [SealedSecret](/docs/secrets/sealed-secrets) or `generate: true` instead. |
+| **Sealed secrets only** | off | Refuse a sync while any `Secret` carries a plaintext `value`. Use a [SealedSecret](/secrets/sealed-secrets) or `generate: true` instead. |
 
 Prune only ever deletes resources this engine created, and only those owned by *this* source — so a
 hand-created app, a console-provisioned database, or a sibling project's resources can never be
@@ -112,9 +112,9 @@ leaving everything else untouched.
 
 ### Declaring projects as manifests
 
-A GitOps project can itself be a manifest — a [`GitSource`](/docs/cicd/manifest-reference#gitsource),
+A GitOps project can itself be a manifest — a [`GitSource`](/cicd/manifest-reference#gitsource),
 with the Git credential it clones with as a
-[`GitRepository`](/docs/cicd/manifest-reference#gitrepository):
+[`GitRepository`](/cicd/manifest-reference#gitrepository):
 
 ```yaml
 apiVersion: miabi.io/v1
@@ -336,10 +336,10 @@ database's live connection details into an app's environment, so you never hardc
 Keys listed under `secretEnv` are stored **encrypted at rest** — use it for values like the database
 password above.
 
-You can also pull values from the [secret vault](/docs/secrets/overview) rather than writing them
+You can also pull values from the [secret vault](/secrets/overview) rather than writing them
 into the file. In `env`, `{{ .secrets.<name> }}` is stored as a reference to the vault and resolved
 each time the app deploys, so it needs no `secretEnv`, and rotating the secret redeploys the app
-without touching Git — see [secrets in env](/docs/cicd/manifest-reference#secrets-in-env). A `Secret`
+without touching Git — see [secrets in env](/cicd/manifest-reference#secrets-in-env). A `Secret`
 declared in the same bundle is created first, so a bundle can generate its own credentials:
 
 ```yaml
@@ -362,9 +362,9 @@ address a sibling dials, with `.host`, `.port` and `.scheme` available separatel
 ```
 
 The target need not be declared in the same bundle, and declaration order does not matter. Both apps
-do have to be in the same [location](/docs/nodes/cluster-mode#locations), and on the same node unless
+do have to be in the same [location](/nodes/cluster-mode#locations), and on the same node unless
 that location runs a swarm — see
-[Addressing another application](/docs/cicd/manifest-reference#addressing-another-application).
+[Addressing another application](/cicd/manifest-reference#addressing-another-application).
 
 An app's **public** address is a reference too, filled in each time the app that uses it deploys, so
 it follows a new domain or base domain without a commit. In the Posta example above,
@@ -376,13 +376,13 @@ it follows a new domain or base domain without a commit. In the Posta example ab
 ```
 
 `.public_host` and `.external_url` work the same way; see
-[Public address](/docs/cicd/manifest-reference#public-address).
+[Public address](/cicd/manifest-reference#public-address).
 
-Every container also gets the [`MIABI_*` variables](/docs/applications/environment-variables#variables-miabi-sets)
+Every container also gets the [`MIABI_*` variables](/applications/environment-variables#variables-miabi-sets)
 Miabi sets, such as `MIABI_RELEASE` and `MIABI_PUBLIC_URL`, without any manifest entry. Set
 `miabiEnv: false` on an application to turn them off.
 
-(`{{ .inputs.* }}` is [marketplace-template](/docs/marketplace/creating-a-template) only.)
+(`{{ .inputs.* }}` is [marketplace-template](/marketplace/creating-a-template) only.)
 
 ### Apply it
 
@@ -425,7 +425,7 @@ unambiguously take part — so a converged resource never shows phantom drift:
 - **Never diffed:** secret values (an existing `Secret` is always in sync), and `secretEnv` values,
   which appear in a plan as `(secret)`.
 
-The [manifest reference](/docs/cicd/manifest-reference#what-converges-and-what-doesnt) covers this
+The [manifest reference](/cicd/manifest-reference#what-converges-and-what-doesnt) covers this
 per kind.
 
 ## Jobs in a sync
@@ -447,7 +447,7 @@ a failed run is not retried by the next sync.
 
 A Job whose last run failed or was skipped marks the source **Degraded** until it succeeds. **Run
 again** on the **Declared** tab of **Jobs** runs it by hand. See
-[Job](/docs/cicd/manifest-reference#job) for every field, including a Job's own `env` and
+[Job](/cicd/manifest-reference#job) for every field, including a Job's own `env` and
 `inheritEnv: false` for a third-party image.
 
 ## Who owns a resource
@@ -465,9 +465,9 @@ created it, `apply` when a one-shot `miabi apply` did. The owner decides who may
 
 ## Related
 
-- [Manifest reference](/docs/cicd/manifest-reference) — every kind and field.
-- [Creating a marketplace template](/docs/marketplace/creating-a-template) — the same resources,
+- [Manifest reference](/cicd/manifest-reference) — every kind and field.
+- [Creating a marketplace template](/marketplace/creating-a-template) — the same resources,
   packaged as a versioned, one-click template with user inputs.
-- [Pipelines](/docs/cicd/pipelines)
-- [Deploy on push](/docs/cicd/git-push-deploy)
-- [Examples](/docs/cicd/examples) — a GitOps folder for every example app, a multi-app project, and staging and production.
+- [Pipelines](/cicd/pipelines)
+- [Deploy on push](/cicd/git-push-deploy)
+- [Examples](/cicd/examples) — a GitOps folder for every example app, a multi-app project, and staging and production.

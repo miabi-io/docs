@@ -213,6 +213,6 @@ continues its numbering instead of starting again at tags that already exist.
 
 ## Related
 
-- [Pipelines](/docs/cicd/pipelines)
-- [Container registry](/docs/registry/overview)
-- [CLI](/docs/cicd/cli)
+- [Pipelines](/cicd/pipelines)
+- [Container registry](/registry/overview)
+- [CLI](/cicd/cli)

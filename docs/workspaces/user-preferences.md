@@ -68,7 +68,7 @@ your account preference on first sign-in rather than being reset.
 | **Language** | English, French, German, Spanish, Italian, Portuguese, Chinese (Simplified or Traditional), Japanese or Korean. Text, dates, times and numbers follow it, sign-in pages included. Some messages from the server, such as certain statuses and errors, may still be in English, and the admin console stays in English. Before you pick one, the console follows your browser's languages. A value saved before this became a fixed choice is mapped to its language (`fr-CA` → French), or to English. |
 
 :::note
-If a platform admin enforces the brand accent under [Branding](/docs/administration/branding), the
+If a platform admin enforces the brand accent under [Branding](/administration/branding), the
 **Accent** picker is locked and shows *Set by your organization for every account*.
 :::
 

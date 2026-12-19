@@ -6,13 +6,13 @@ description: Run apps across nodes on an encrypted overlay network — requireme
 
 # Cluster Mode
 
-**Cluster mode** is Miabi's optional orchestration layer for running workloads across multiple nodes. It is built on **auto-detected Docker Swarm**, and gives you cross-node networking, service deployments, and automatic rescheduling — while keeping the [single-node](/docs/nodes/overview) experience trivial for everyone who doesn't need it.
+**Cluster mode** is Miabi's optional orchestration layer for running workloads across multiple nodes. It is built on **auto-detected Docker Swarm**, and gives you cross-node networking, service deployments, and automatic rescheduling — while keeping the [single-node](/nodes/overview) experience trivial for everyone who doesn't need it.
 
 ![Cluster mode settings](/img/screenshots/cluster-mode.png)
 
 ## Single-node default vs cluster
 
-By default, Miabi runs your nodes as **standalone Docker** hosts and deploys plain containers. Each node is an island: an app can reach a database **on the same node**, and Miabi enforces that — it refuses to attach an app to a database on a different node, because the workspace network is node-local and the name simply would not resolve. The same applies between two applications: a manifest whose app [addresses a sibling](/docs/cicd/manifest-reference#addressing-another-application) on another node is refused at apply, for the same reason.
+By default, Miabi runs your nodes as **standalone Docker** hosts and deploys plain containers. Each node is an island: an app can reach a database **on the same node**, and Miabi enforces that — it refuses to attach an app to a database on a different node, because the workspace network is node-local and the name simply would not resolve. The same applies between two applications: a manifest whose app [addresses a sibling](/cicd/manifest-reference#addressing-another-application) on another node is refused at apply, for the same reason.
 
 **Cluster mode** removes that limit. Your nodes become one fabric: apps, databases and sibling applications reach each other **across hosts** by name, over an encrypted overlay.
 
@@ -57,7 +57,7 @@ Swarm has **no NAT traversal**. Each node dials the others directly on the ports
 
 ## Enabling cluster mode
 
-Cluster mode is a platform-admin action (see [Platform Administration](/docs/administration/platform-admin)):
+Cluster mode is a platform-admin action (see [Platform Administration](/administration/platform-admin)):
 
 1. Open **Clusters** in the admin console, open the **default** cluster and choose **Enable Swarm**.
 2. Read the preflight findings.
@@ -93,7 +93,7 @@ gateway of their own: the control plane's gateway serves every app there.
 
 One member of a remote swarm, by default its manager, is the cluster's **gateway node**. Its Goma
 gateway serves every route of the cluster and reaches the apps over the [ingress
-overlay](/docs/networking/networks-and-subnets#the-ingress-overlay), wherever Swarm placed them. DNS
+overlay](/networking/networks-and-subnets#the-ingress-overlay), wherever Swarm placed them. DNS
 records for the cluster's routes point at its [public address](#public-address).
 
 Connectivity follows that choice: the gateway node is **Edge gateway** and every other member is
@@ -166,8 +166,8 @@ What an additional gateway does not do:
 - **It orders no certificates.** Two gateways solving ACME HTTP-01 for the same hosts would fail
   whenever the CA reaches the other one, so only the gateway node runs ACME. An additional gateway
   serves valid TLS only for routes whose certificate it receives with the config:
-  [managed DNS-01 certificates](/docs/networking/tls-certificates#2-managed-wildcard--dns-01-certificates),
-  [uploaded certificates](/docs/networking/tls-certificates#3-uploaded-custom-certificates), and the
+  [managed DNS-01 certificates](/networking/tls-certificates#2-managed-wildcard--dns-01-certificates),
+  [uploaded certificates](/networking/tls-certificates#3-uploaded-custom-certificates), and the
   cluster's external domain when it has a certificate provider. Use those for every host the cluster
   serves before sending traffic to more than one gateway.
 - **It does not change DNS.** Records still point at the cluster's public address. Make that address a
@@ -183,7 +183,7 @@ gateway.
 
 Workspaces see clusters as **locations**. When a workspace can use more than one, the create forms for
 apps, databases, volumes, stacks and marketplace installs show a **Location** picker, and manifests use
-[`placement.location`](/docs/cicd/manifest-reference#locations). A new resource is created in the location it
+[`placement.location`](/cicd/manifest-reference#locations). A new resource is created in the location it
 names, else the workspace's **default location** (set by workspace owners and admins under
 **Settings → General**), else the first location the workspace may use. Only platform admins can pin a
 node.
@@ -226,12 +226,12 @@ referencing an app or database from a manifest across two locations is refused w
 both. Across two nodes of one location it is allowed only when the cluster runs a swarm.
 
 A resource stays in the location it was created in. To move an application later, together with its
-volumes and databases, use a [location migration](/docs/applications/moving-between-locations)
+volumes and databases, use a [location migration](/applications/moving-between-locations)
 (Enterprise).
 
 ### External access
 
-Each cluster has its own **external domain** for [one-click app URLs](/docs/applications/exposing-your-app),
+Each cluster has its own **external domain** for [one-click app URLs](/applications/exposing-your-app),
 with an optional certificate provider, both set under **External access** on the cluster's page. Point `*.<domain>` at the
 cluster's gateway; the dialog shows the address to use. An app's generated URL is `<label>.<domain>` under
 the domain of the cluster it runs in, from the console and from a manifest's `externalAccess` alike, and a
@@ -264,7 +264,7 @@ A pool groups nodes by hardware or tier, for example `pro` or `gpu`. Set a node'
 **pool** chip on its detail page, or clear it to take the node out. Miabi mirrors the pool onto the
 node's Swarm label `miabi.pool`, so service placement can use it.
 
-Pools bind nothing on their own: [plan placement](/docs/workspaces/plans-and-quotas#placement), an
+Pools bind nothing on their own: [plan placement](/workspaces/plans-and-quotas#placement), an
 Enterprise feature, gives them meaning. A plan that names a pool keeps its workspaces on that pool's
 nodes, and a plan without one keeps them off every pooled node. Pools match by name in every location,
 so `pro` in two locations is the same pool. A platform admin pinning a node bypasses the pool.
@@ -320,7 +320,7 @@ Nodes that register this way appear in the Nodes list with a **`cluster`** badge
 This grants Miabi the **Docker socket** — root-equivalent — on every machine in the swarm, now and in future. That is the right default for machines you already administer, and a surprising one for a shared cluster. It is an explicit action, not something enabling cluster mode does silently.
 :::
 
-If your control plane uses a **self-signed or private-CA certificate**, the agents will fail to connect until you tell them about it — the *host* may trust your CA, but the agent *container* has its own certificate bundle. See [Node agent → Private certificate authorities](/docs/nodes/agent#private-certificate-authorities).
+If your control plane uses a **self-signed or private-CA certificate**, the agents will fail to connect until you tell them about it — the *host* may trust your CA, but the agent *container* has its own certificate bundle. See [Node agent → Private certificate authorities](/nodes/agent#private-certificate-authorities).
 
 ## Running apps in a cluster
 
@@ -328,7 +328,7 @@ If your control plane uses a **self-signed or private-CA certificate**, the agen
 
 With cluster mode on, new apps created **in the console** default to the replicated **service** runtime: replicas, rolling updates, and rescheduling across nodes. You can switch any app back to a single **container**.
 
-Declarative sources — [GitOps](/docs/cicd/gitops), Terraform, marketplace templates — are deliberately **excluded** from that default, so a manifest produces the same runtime every apply regardless of whether cluster mode happened to be on. They stay containers unless the manifest sets [`deployment.runtime: service`](/docs/cicd/manifest-reference#application) or a service-only setting: `deployment.replicas` above 1, `deployment.update` or `placement.constraints`. They still join the workspace overlay, so they reach databases on other nodes just fine.
+Declarative sources — [GitOps](/cicd/gitops), Terraform, marketplace templates — are deliberately **excluded** from that default, so a manifest produces the same runtime every apply regardless of whether cluster mode happened to be on. They stay containers unless the manifest sets [`deployment.runtime: service`](/cicd/manifest-reference#application) or a service-only setting: `deployment.replicas` above 1, `deployment.update` or `placement.constraints`. They still join the workspace overlay, so they reach databases on other nodes just fine.
 
 Miabi also keeps **stateful** apps (those holding node-local storage) as node-pinned containers, so their data is never left behind.
 
@@ -339,7 +339,7 @@ The two runtimes are placed by different things, and the console offers the cont
 - A **container** app is placed in a [location](#locations), and can be pinned to one of its nodes.
 - A **service** app is placed by the **Swarm scheduler**. Pinning it to a node turns into a Swarm constraint at every deploy; for anything finer, set constraints in a manifest, for example `node.labels.disk==ssd`.
 
-Volumes, databases and scheduled jobs can be pinned too. See [node placement](/docs/nodes/node-placement).
+Volumes, databases and scheduled jobs can be pinned too. See [node placement](/nodes/node-placement).
 
 ### Availability: draining a node
 
@@ -387,11 +387,11 @@ The cluster table also shows each node's **capacity** (vCPU and memory) and **ta
 - **Cross-node east-west.** Apps and databases reach each other by name across hosts, over an encrypted overlay, with no published ports.
 - **Service deployments.** Replicas, rolling updates, and rescheduling.
 - **Cluster ingress.** Public traffic reaches an app's tasks wherever the scheduler placed them, through the central gateway, with **no host ports published on the node**.
-- **Images across the swarm.** Built images go to the [internal registry](/docs/registry/overview) and their pull credentials are distributed to workers, so a Git-built app deploys and rolls back on any node.
+- **Images across the swarm.** Built images go to the [internal registry](/registry/overview) and their pull credentials are distributed to workers, so a Git-built app deploys and rolls back on any node.
 - **Self-healing placement.** If a node goes away, the orchestrator reschedules eligible services onto healthy nodes.
 
 :::note
-Cluster mode improves placement and networking; it does **not** automatically move persistent data. A replicated service can share storage across nodes only via a **shared (RWX) volume** (NFS/CIFS, or a volume on a [shared storage class](/docs/storage/storage-classes#shared-classes-and-failover)) or a host-path bind present on every node — see [Volumes](/docs/storage/volumes). An app backed by node-local storage stays a single, node-pinned container.
+Cluster mode improves placement and networking; it does **not** automatically move persistent data. A replicated service can share storage across nodes only via a **shared (RWX) volume** (NFS/CIFS, or a volume on a [shared storage class](/storage/storage-classes#shared-classes-and-failover)) or a host-path bind present on every node — see [Volumes](/storage/volumes). An app backed by node-local storage stays a single, node-pinned container.
 :::
 
 ## When to use it
@@ -408,14 +408,14 @@ Start single-node. Adopt cluster mode when you actually have multiple nodes that
 :::
 
 :::note Overlays are IPv4
-[IPv6](/docs/networking/networks-and-subnets#ipv6) covers bridge networks — a single-node install and
+[IPv6](/networking/networks-and-subnets#ipv6) covers bridge networks — a single-node install and
 each node's local networks. A cluster's overlays are not dual-stack yet, so cross-node traffic stays
 IPv4 even with IPv6 switched on.
 :::
 
 ## Related
 
-- [Nodes overview](/docs/nodes/overview)
-- [Node agent](/docs/nodes/agent)
-- [Networks overview](/docs/networking/networks-and-subnets)
-- [Architecture](/docs/architecture/overview)
+- [Nodes overview](/nodes/overview)
+- [Node agent](/nodes/agent)
+- [Networks overview](/networking/networks-and-subnets)
+- [Architecture](/architecture/overview)

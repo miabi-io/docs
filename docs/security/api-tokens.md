@@ -39,9 +39,9 @@ The plaintext key is shown only once and cannot be retrieved later. If you lose 
 ### Registry-only keys
 
 A key with a **Container registry** level and no other scope is limited to the built-in
-[container registry](/docs/registry/overview): `docker login`, pull and push, and the workspace's registry
+[container registry](/registry/overview): `docker login`, pull and push, and the workspace's registry
 routes of the API (`…/registry/…`). The rest of the API refuses it. Untick **Read** to make one: a good fit
-for a CI job that only publishes images. [`miabi registry`](/docs/cicd/cli#container-registry) also needs
+for a CI job that only publishes images. [`miabi registry`](/cicd/cli#container-registry) also needs
 **Read**, so a cleanup job run with the CLI takes **Read** and **Pull, push and delete**.
 
 | Level | Scope | Allows |
@@ -69,9 +69,9 @@ A key acts as the user who created it, so it can never do more than that user:
 - **Account-wide** keys reach every workspace the user belongs to.
 - Every request re-checks the user's **current membership and role** in the target workspace, with the
   same dual enforcement as the console — middleware plus repository-layer `workspace_id` scoping. See
-  [Roles & Permissions](/docs/workspaces/roles-and-permissions).
+  [Roles & Permissions](/workspaces/roles-and-permissions).
 
-Workspace-bound keys count toward the workspace's **API keys** [quota](/docs/workspaces/plans-and-quotas);
+Workspace-bound keys count toward the workspace's **API keys** [quota](/workspaces/plans-and-quotas);
 account-wide keys don't.
 
 ## What each scope allows
@@ -106,7 +106,7 @@ A key created with **no scope** is read-only.
 :::note Enforcement
 Scopes are always enforced. A request whose key lacks the scope its route needs is refused with
 `403`, and the `X-Miabi-Scope-Required` response header names the scope it needed. Each refusal is
-recorded as an `api_key.scope_violation` [audit event](/docs/operations/audit-log) naming the key,
+recorded as an `api_key.scope_violation` [audit event](/operations/audit-log) naming the key,
 the user, the route and the missing scope. If a script starts failing after an upgrade, create a key
 with the scope it needs.
 
@@ -141,7 +141,7 @@ curl -X POST -H "Authorization: Bearer <YOUR_KEY>" \
   "https://your-instance.example.com/api/v1/workspaces/acme/apps/web/deploy?wait=300"
 ```
 
-Prefer a command-line tool? The [Miabi CLI](/docs/cicd/cli) authenticates with these keys and wraps the common flows (deploy, rollback, logs, apply). For CI and other automation, use a [service account](/docs/security/service-accounts) rather than a personal key: it keeps working when the person who set it up leaves.
+Prefer a command-line tool? The [Miabi CLI](/cicd/cli) authenticates with these keys and wraps the common flows (deploy, rollback, logs, apply). For CI and other automation, use a [service account](/security/service-accounts) rather than a personal key: it keeps working when the person who set it up leaves.
 
 ## Revoking a key
 

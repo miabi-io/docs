@@ -11,7 +11,7 @@ the new version misbehaves, most requests never touched it and you abort; if it 
 promote it and it becomes the stable release.
 
 This is the opt-in alternative to the default [rolling
-switch](/docs/applications/releases-and-rollbacks#zero-downtime-updates), which cuts over all at
+switch](/applications/releases-and-rollbacks#zero-downtime-updates), which cuts over all at
 once as soon as the new container is healthy.
 
 ![A canary rollout showing the traffic split with Pause, Promote and Abort](/img/screenshots/canary-rollout.png)
@@ -25,16 +25,16 @@ Deployments tab. Miabi starts the new release under its own network alias beside
 splits traffic between them at the gateway.
 
 The setting applies to **every** deploy of that app, however it was triggered — the console, the
-CLI, a [pipeline](/docs/cicd/pipelines) run, or a [GitOps](/docs/cicd/gitops) reconcile. A manifest
+CLI, a [pipeline](/cicd/pipelines) run, or a [GitOps](/cicd/gitops) reconcile. A manifest
 can state it directly with
-[`spec.deployment.strategy`](/docs/cicd/manifest-reference#application); leaving that field out keeps
+[`spec.deployment.strategy`](/cicd/manifest-reference#application); leaving that field out keeps
 whatever the app is configured with. The older top-level `spec.strategy` still parses, but setting
 both is an error.
 
 The **first** deploy of an app is always a straight rollout, whatever the setting says: a canary
 splits traffic against the running release, and on a first deploy there is none.
 
-An app running as a [Swarm service](/docs/applications/scaling-and-resources#replicas) gets its canary as a
+An app running as a [Swarm service](/applications/scaling-and-resources#replicas) gets its canary as a
 **separate service**, named after the app's with `-canary`, with one replica. Only the gateway reaches
 it: other apps calling yours over the internal network by its name keep reaching the stable service.
 Promoting updates the stable service to the canary's image and removes the canary service; aborting
@@ -49,9 +49,9 @@ automatically and traffic returns to stable.
 
 ### Watching a rollout
 
-The rollout card's **See traffic flow** opens the [request flow](/docs/routes/request-flow) of the
+The rollout card's **See traffic flow** opens the [request flow](/routes/request-flow) of the
 app's route: the split between the two releases as it moves, with Pause, Resume, Promote and Abort
-next to it. With [Workspace Analytics](/docs/operations/analytics) on and a gateway that reports
+next to it. With [Workspace Analytics](/operations/analytics) on and a gateway that reports
 which backend answered, it shows the measured split and each release's requests, latency and 5xx
 rate.
 
@@ -67,7 +67,7 @@ By default the platform drives the rollout on a timer. Three settings control it
 
 The weight climbs until it reaches 100%, at which point the canary is promoted automatically. You
 can watch it and step in with Promote or Abort at any time, but the ramp decides when traffic moves.
-The [request flow](/docs/routes/request-flow) counts down to the next step: *Next: 50% in 0:40*, or
+The [request flow](/routes/request-flow) counts down to the next step: *Next: 50% in 0:40*, or
 *Promotes to stable in …* before the last one.
 
 ### Pausing the ramp
@@ -92,7 +92,7 @@ flow say the ramp paused itself. It never aborts on its own: you decide. **Abort
 back to stable. **Resume** continues the ramp anyway, and the check then stays off for the rest of that
 rollout, so a known, accepted error rate does not stop it again.
 
-This needs [Workspace Analytics](/docs/operations/analytics) and a gateway that reports which
+This needs [Workspace Analytics](/operations/analytics) and a gateway that reports which
 backend answered each request; without them the ramp never pauses itself. The check reads per-minute
 traffic, which is counted once the minute is over, so with a short step interval it can react a step
 late.

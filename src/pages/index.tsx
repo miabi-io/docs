@@ -103,12 +103,12 @@ function HomepageHeader() {
         <div className={styles.buttons}>
           <Link
             className="button button--primary button--lg"
-            to="/docs/getting-started/installation">
+            to="/getting-started/installation">
             Install Miabi
           </Link>
           <Link
             className="button button--secondary button--lg"
-            to="/docs/getting-started/quickstart">
+            to="/getting-started/quickstart">
             Deploy your first app
           </Link>
           <Link
@@ -231,19 +231,19 @@ function WaysToShip() {
                   <strong>Deploy.</strong> Each release is kept, so a rollback is one click away.
                 </li>
               </ol>
-              <Link to="/docs/getting-started/quickstart">Follow the quick start →</Link>
+              <Link to="/getting-started/quickstart">Follow the quick start →</Link>
             </TabItem>
             <TabItem value="manifest" label="Manifest">
               <CodeBlock language="yaml" title="miabi/guestbook.yaml">
                 {MANIFEST_EXAMPLE}
               </CodeBlock>
-              <Link to="/docs/cicd/manifest-reference">Read the manifest reference →</Link>
+              <Link to="/cicd/manifest-reference">Read the manifest reference →</Link>
             </TabItem>
             <TabItem value="cli" label="CLI">
               <CodeBlock language="bash" title="Terminal">
                 {CLI_EXAMPLE}
               </CodeBlock>
-              <Link to="/docs/cicd/gitops">Set up GitOps →</Link>
+              <Link to="/cicd/gitops">Set up GitOps →</Link>
             </TabItem>
           </Tabs>
         </div>
@@ -274,9 +274,9 @@ function QuickStart() {
         </div>
 
         <div className={styles.codeCta}>
-          <Link to="/docs/getting-started/installation">Full installation guide</Link>
+          <Link to="/getting-started/installation">Full installation guide</Link>
           <span aria-hidden="true">·</span>
-          <Link to="/docs/getting-started/existing-server">Install on a server you already use</Link>
+          <Link to="/getting-started/existing-server">Install on a server you already use</Link>
         </div>
       </div>
     </section>
@@ -293,27 +293,27 @@ const FEATURE_GROUPS: FeatureGroup[] = [
       {
         title: 'Applications',
         description: 'Deploy from Git (Dockerfile or buildpacks), an image, or a template. Releases, rollbacks, jobs, stacks, and environments.',
-        link: '/docs/applications/overview',
+        link: '/applications/overview',
       },
       {
         title: 'Rolling and canary releases',
         description: 'Old containers keep serving until the new release is healthy, and traffic shifts to it gradually. No service mesh.',
-        link: '/docs/applications/canary-deployments',
+        link: '/applications/canary-deployments',
       },
       {
         title: 'GitOps and manifests',
         description: 'Declare a workspace in miabi.io/v1 YAML. Plan, apply, prune, or let a Git source keep it in sync.',
-        link: '/docs/cicd/gitops',
+        link: '/cicd/gitops',
       },
       {
         title: 'Pipelines and runners',
         description: 'Pipeline-as-code with dedicated build runners, version policies, git-push deploy, and signed webhooks.',
-        link: '/docs/cicd/pipelines',
+        link: '/cicd/pipelines',
       },
       {
         title: 'Marketplace',
         description: 'Versioned templates such as WordPress, Ghost, Nextcloud, n8n, and Gitea, with release notes and safe upgrades.',
-        link: '/docs/marketplace/overview',
+        link: '/marketplace/overview',
       },
     ],
   },
@@ -323,27 +323,27 @@ const FEATURE_GROUPS: FeatureGroup[] = [
       {
         title: 'Domains, routing, and TLS',
         description: 'DNS-verified domains, automatic certificates (HTTP-01, DNS-01, wildcard), and 20+ gateway middlewares.',
-        link: '/docs/networking/domains',
+        link: '/networking/domains',
       },
       {
         title: 'Databases',
         description: 'PostgreSQL, MySQL, MariaDB, Redis, MongoDB, and libSQL with managed credentials and in-place upgrades.',
-        link: '/docs/databases/overview',
+        link: '/databases/overview',
       },
       {
         title: 'Storage and backups',
         description: 'Volumes on the disks you choose, shared and replicated storage that follows a service across nodes, and scheduled backups to S3.',
-        link: '/docs/storage/volumes',
+        link: '/storage/volumes',
       },
       {
         title: 'Built-in registry',
         description: 'A private registry namespaced per workspace, on local disk or S3, distributed to every node.',
-        link: '/docs/registry/overview',
+        link: '/registry/overview',
       },
       {
         title: 'Nodes and clusters',
         description: 'Start on one server. Add nodes over an outbound agent tunnel, or run Docker Swarm clusters as locations.',
-        link: '/docs/nodes/overview',
+        link: '/nodes/overview',
       },
     ],
   },
@@ -353,45 +353,45 @@ const FEATURE_GROUPS: FeatureGroup[] = [
       {
         title: 'Monitoring and analytics',
         description: 'Container metrics, logs, request latency, and cookieless web analytics, all derived from the gateway.',
-        link: '/docs/operations/analytics',
+        link: '/operations/analytics',
       },
       {
         title: 'Alerts',
         description: 'Stateful alerts on app events with deduplication and auto-resolve, in every member’s inbox.',
-        link: '/docs/operations/alerts',
+        link: '/operations/alerts',
       },
       {
         title: 'Workspaces and teams',
         description: 'Every resource belongs to a workspace, with members, organizations, roles, plans, and quotas.',
-        link: '/docs/workspaces/overview',
+        link: '/workspaces/overview',
       },
       {
         title: 'Identity and security',
         description: 'SSO, passkeys, 2FA, API tokens, service accounts, secrets encrypted per workspace, and an audit log.',
-        link: '/docs/security/authentication',
+        link: '/security/authentication',
       },
       {
         title: 'Migration and upgrades',
         description: 'Move workspaces between installs, import running containers, and upgrade Miabi in place.',
-        link: '/docs/operations/migration',
+        link: '/operations/migration',
       },
     ],
   },
 ];
 
 const TOPOLOGIES: FeatureItem[] = [
-  {title: 'One server', description: 'A VPS or a dedicated box. Where most installs start.', link: '/docs/use-cases/single-node'},
-  {title: 'Homelab', description: 'A mini PC or a Raspberry Pi, reachable from the internet or not.', link: '/docs/use-cases/homelab'},
-  {title: 'Swarm cluster', description: 'Replicas spread across nodes, rescheduled when one fails.', link: '/docs/use-cases/swarm-cluster'},
-  {title: 'Several regions', description: 'One control plane, a cluster per region or edge site.', link: '/docs/use-cases/multi-region'},
-  {title: 'Replicated storage', description: 'Apps with data move to a healthy node with their volumes.', link: '/docs/use-cases/replicated-storage'},
+  {title: 'One server', description: 'A VPS or a dedicated box. Where most installs start.', link: '/use-cases/single-node'},
+  {title: 'Homelab', description: 'A mini PC or a Raspberry Pi, reachable from the internet or not.', link: '/use-cases/homelab'},
+  {title: 'Swarm cluster', description: 'Replicas spread across nodes, rescheduled when one fails.', link: '/use-cases/swarm-cluster'},
+  {title: 'Several regions', description: 'One control plane, a cluster per region or edge site.', link: '/use-cases/multi-region'},
+  {title: 'Replicated storage', description: 'Apps with data move to a healthy node with their volumes.', link: '/use-cases/replicated-storage'},
 ];
 
 const AUDIENCES: FeatureItem[] = [
-  {title: 'Teams', description: 'A workspace per team or project, with roles and quotas.', link: '/docs/use-cases/teams'},
-  {title: 'Education', description: 'A workspace per student, sign-in with the university.', link: '/docs/use-cases/education'},
-  {title: 'Hosting providers', description: 'A workspace per client, sold as plans.', link: '/docs/use-cases/hosting-providers'},
-  {title: 'Several organizations', description: 'Separate companies or departments on one install.', link: '/docs/use-cases/multiple-organizations'},
+  {title: 'Teams', description: 'A workspace per team or project, with roles and quotas.', link: '/use-cases/teams'},
+  {title: 'Education', description: 'A workspace per student, sign-in with the university.', link: '/use-cases/education'},
+  {title: 'Hosting providers', description: 'A workspace per client, sold as plans.', link: '/use-cases/hosting-providers'},
+  {title: 'Several organizations', description: 'Separate companies or departments on one install.', link: '/use-cases/multiple-organizations'},
 ];
 
 function UseCases() {
@@ -430,7 +430,7 @@ function UseCases() {
         </div>
 
         <div className={styles.codeCta}>
-          <Link to="/docs/use-cases/overview">Choosing a setup →</Link>
+          <Link to="/use-cases/overview">Choosing a setup →</Link>
         </div>
       </div>
     </section>
@@ -468,10 +468,10 @@ function Features() {
 }
 
 const START_HERE: FeatureItem[] = [
-  {title: 'New to Miabi', description: 'What it is and how the pieces fit.', link: '/docs/getting-started/introduction'},
-  {title: 'Coming from Docker Compose', description: 'Import a docker-compose.yml as a stack, or adopt running containers.', link: '/docs/applications/stacks#importing-a-docker-compose-file'},
-  {title: 'Automating', description: 'CLI, manifests, GitHub Actions, and Terraform.', link: '/docs/cicd/cli'},
-  {title: 'Running the platform', description: 'Nodes, settings, backups, and upgrades.', link: '/docs/administration/platform-admin'},
+  {title: 'New to Miabi', description: 'What it is and how the pieces fit.', link: '/introduction'},
+  {title: 'Coming from Docker Compose', description: 'Import a docker-compose.yml as a stack, or adopt running containers.', link: '/applications/stacks#importing-a-docker-compose-file'},
+  {title: 'Automating', description: 'CLI, manifests, GitHub Actions, and Terraform.', link: '/cicd/cli'},
+  {title: 'Running the platform', description: 'Nodes, settings, backups, and upgrades.', link: '/administration/platform-admin'},
 ];
 
 function StartHere() {
@@ -502,10 +502,10 @@ function StartHere() {
             offline license key.
           </p>
           <div className={styles.buttons}>
-            <Link className="button button--primary button--lg" to="/docs/getting-started/installation">
+            <Link className="button button--primary button--lg" to="/getting-started/installation">
               Install Miabi
             </Link>
-            <Link className="button button--secondary button--lg" to="/docs/editions/community-vs-enterprise">
+            <Link className="button button--secondary button--lg" to="/editions/community-vs-enterprise">
               Compare editions
             </Link>
           </div>

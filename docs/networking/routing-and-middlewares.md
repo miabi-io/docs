@@ -16,29 +16,29 @@ and Miabi generates the routing.
 This page explains what the gateway does with a route. For the step-by-step of making an
 application reachable — declaring a port, one-click external access, attaching your own
 domain, or publishing a host port — start at
-**[Exposing an Application](/docs/applications/exposing-your-app)**. For the route itself — its
-fields, how requests are matched, and examples — see **[Understanding routes](/docs/routes/overview)**.
+**[Exposing an Application](/applications/exposing-your-app)**. For the route itself — its
+fields, how requests are matched, and examples — see **[Understanding routes](/routes/overview)**.
 :::
 
 ## How routing works
 
-When you create a route for a host under a verified [domain](/docs/networking/domains) and point it
-at an [application](/docs/applications/overview), Miabi **writes a route file into Goma's watched
+When you create a route for a host under a verified [domain](/networking/domains) and point it
+at an [application](/applications/overview), Miabi **writes a route file into Goma's watched
 file-provider directory** (`MIABI_GOMA_PROVIDER_DIR`, default `/etc/goma/providers`) that maps the
 hostname to the app's container on the **internal network**. Goma's file provider continuously
 watches that directory and hot-reloads the routes; it handles TLS termination (see
-[TLS certificates](/docs/networking/tls-certificates)) and forwards the request to the right
+[TLS certificates](/networking/tls-certificates)) and forwards the request to the right
 container.
 
 Miabi drives the control plane's gateway **purely through that directory — there is no API endpoint
 or auth token** between the two (gateways on other nodes work differently; see
 [Gateways per cluster](#gateways-per-cluster)). Miabi writes YAML; Goma watches and reloads it. The gateway's own `goma.yml` supports
 `${VAR}` environment-variable substitution (hosts, ACME email, Redis password, …), so a single
-`.env` configures both Miabi and the gateway. See [Configuration](/docs/getting-started/configuration).
+`.env` configures both Miabi and the gateway. See [Configuration](/getting-started/configuration).
 
 Routed traffic never needs a published port: apps and databases stay on internal networks and the
 gateway is the public surface. The one exception is a
-[host port](/docs/applications/exposing-your-app) an application explicitly requests and a platform
+[host port](/applications/exposing-your-app) an application explicitly requests and a platform
 admin approves — that traffic bypasses the gateway, and with it TLS and middlewares.
 
 ## Maintenance mode
@@ -132,7 +132,7 @@ untouched.
 Goma sits behind a **pluggable proxy abstraction**. Miabi talks to a generic reverse-proxy
 interface, and Goma is the default implementation. This keeps the door open for other
 proxies later without changing how you define domains, routes, or middlewares. See the
-[architecture overview](/docs/architecture/overview) for where the abstraction sits in the
+[architecture overview](/architecture/overview) for where the abstraction sits in the
 system.
 
 ## Workspace middlewares
@@ -184,11 +184,11 @@ Countries are [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alph
 (`US`, `FR`, `DE`, …). Private and internal traffic is never geo-fenced, and when a country
 can't be resolved the request is allowed by default (turn off **Allow unknown country** for
 fail-closed). To pass the resolved country to your apps for localization, turn on the gateway-wide
-[country header](/docs/operations/analytics#country-header-for-your-apps) (`X-Goma-Country`).
+[country header](/operations/analytics#country-header-for-your-apps) (`X-Goma-Country`).
 
 Geo rules need a **GeoIP database on the gateway**, which Miabi does not install for you:
 put a `.mmdb` country database at `/etc/miabi/geoip/country.mmdb` (picked up within 5 minutes, no restart) — see
-[GeoIP database](/docs/operations/analytics#geoip-database) for where to get one and which
+[GeoIP database](/operations/analytics#geoip-database) for where to get one and which
 licenses apply. Without it, no request resolves to a country, so **every** geo rule falls
 through to the fail-open/closed setting — worth knowing before you rely on one to block
 traffic.
@@ -206,13 +206,13 @@ Not every node runs a gateway. Apps in the **default cluster** are served by the
 gateway, through the file-provider directory described above; nodes joined to it never run one of their
 own. A standalone node outside it has **edge-gateway** connectivity: it runs its own Goma instance, with
 its own public ingress and TLS, for the apps placed there. A **swarm in another cluster** is served by
-the gateway on its gateway node, and by any [additional gateways](/docs/nodes/cluster-mode#additional-gateways-high-availability)
+the gateway on its gateway node, and by any [additional gateways](/nodes/cluster-mode#additional-gateways-high-availability)
 on other members. These gateways pull their cluster's routes from the control plane over HTTP rather
 than from a directory.
 
 Routing and middleware definitions stay workspace-level either way; Miabi renders them for whichever
-gateway serves the app. See [Adding a node](/docs/nodes/adding-a-node#connectivity) and
-[Cluster mode](/docs/nodes/cluster-mode) for how work is distributed.
+gateway serves the app. See [Adding a node](/nodes/adding-a-node#connectivity) and
+[Cluster mode](/nodes/cluster-mode) for how work is distributed.
 
 :::note
 Routes are generated from your domains and apps — you don't hand-edit Goma config. Manage

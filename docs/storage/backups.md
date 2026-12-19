@@ -7,7 +7,7 @@ description: Back up databases one at a time or a whole instance as a recovery p
 # Backups
 
 Miabi backs up both your **databases** and your **volume data**, on demand or on a schedule, and
-stores the result in the workspace's [backup target](/docs/storage/backup-targets). Each database
+stores the result in the workspace's [backup target](/storage/backup-targets). Each database
 backup runs an ecosystem tool as a one-shot container against your database.
 
 ![Backups](/img/screenshots/backups.png)
@@ -29,7 +29,7 @@ Redis backups are **not yet supported**, and a Redis instance has no **Backups**
 on persistence and replication for now.
 :::
 
-See [Databases overview](/docs/databases/overview) for how databases are provisioned in a
+See [Databases overview](/databases/overview) for how databases are provisioned in a
 workspace.
 
 ## Database backups
@@ -40,7 +40,7 @@ time. Whole-instance **Recovery points** have a tab of their own next to it.
 
 A backup goes to the workspace's S3 target when one is configured, and otherwise to the local backup
 volume. There is no destination to choose. Encryption follows the workspace
-[backup passphrase](/docs/storage/backup-targets#encrypting-database-backups), and an encrypted backup
+[backup passphrase](/storage/backup-targets#encrypting-database-backups), and an encrypted backup
 shows an **encrypted** badge.
 
 ### Running a backup
@@ -50,7 +50,7 @@ shows an **encrypted** badge.
 3. Select **Run backup**. The backup runs immediately, and its status appears in the list.
 
 Backups are numbered per database (`#1`, `#2`, …) and show their trigger (`manual`, `scheduled`, or
-`upgrade` for the safety dump a [version upgrade](/docs/databases/version-upgrades) takes), the
+`upgrade` for the safety dump a [version upgrade](/databases/version-upgrades) takes), the
 destination, the engine version they were taken from, and the file name.
 
 From the list you can:
@@ -81,8 +81,8 @@ The **Backup schedules** card automates backups of the selected database:
 A schedule writes to the workspace target, like a manual backup.
 
 A schedule can also be declared in a manifest, with a database's
-[`backup`](/docs/cicd/manifest-reference#backup) block or an instance's
-[`recoveryPoints`](/docs/cicd/manifest-reference#recoverypoints). Such a schedule is labelled
+[`backup`](/cicd/manifest-reference#backup) block or an instance's
+[`recoveryPoints`](/cicd/manifest-reference#recoverypoints). Such a schedule is labelled
 **manifest** and can't be deleted here; change or remove it in the manifest.
 
 :::tip
@@ -99,7 +99,7 @@ object storage so they survive losing the host. They need the workspace S3 targe
 
 :::info Enterprise
 Taking, adopting and scheduling recovery points is an
-[Enterprise](/docs/editions/community-vs-enterprise) feature. Listing, verifying, restoring,
+[Enterprise](/editions/community-vs-enterprise) feature. Listing, verifying, restoring,
 downloading a recovery kit and deleting existing recovery points work in every edition, so a license
 you never bought — or one that has lapsed — never puts a recovery point out of reach. Per-database
 backups above are free.
@@ -121,7 +121,7 @@ pinned backup in it is kept too.
 
 When the workspace has a backup passphrase, each recovery point is encrypted with a **random data key
 of its own**, and that key is sealed under the passphrase. That is what makes the passphrase
-[rotatable](/docs/storage/backup-targets#rotating-the-passphrase) without rewriting the backups. An
+[rotatable](/storage/backup-targets#rotating-the-passphrase) without rewriting the backups. An
 encrypted recovery point shows an **encrypted** badge.
 
 Next to its artifacts, each recovery point writes a small cleartext descriptor: the instance, engine,
@@ -145,7 +145,7 @@ The **Download recovery kit** action (lifebuoy icon) downloads a Markdown docume
 restore this recovery point **without Miabi**: where the artifacts are, the sealed key, the exact
 encryption format, and the commands that get from your passphrase to a restorable dump. It never
 contains the key itself, so it is safe to keep beside the backups. See
-[the recovery kit](/docs/storage/backup-targets#the-recovery-kit).
+[the recovery kit](/storage/backup-targets#the-recovery-kit).
 
 ### Finding recovery points in the bucket
 
@@ -164,13 +164,13 @@ before you adopt.
 
 ## Volume archives
 
-Volume archives capture the full contents of a [volume](/docs/storage/volumes) as a compressed archive
+Volume archives capture the full contents of a [volume](/storage/volumes) as a compressed archive
 in the workspace S3 target. Open the volume, go to its **Backups** tab, and select **Back up now**.
 The list shows each archive's size and status.
 
 :::caution Volume archives require S3
 There is no local destination for volume archives. Configure the workspace
-[S3 backup target](/docs/storage/backup-targets) first; until then the tab shows that volume backups
+[S3 backup target](/storage/backup-targets) first; until then the tab shows that volume backups
 are disabled.
 :::
 
@@ -188,7 +188,7 @@ volume, storage class, node, size and consistency but holds none of the data.
 
 - **Encryption.** When the workspace has a backup passphrase, each point is encrypted with a random
   data key of its own, sealed under the passphrase, exactly like database recovery points. It shows
-  an **Encrypted** badge. [Rotating the passphrase](/docs/storage/backup-targets#rotating-the-passphrase)
+  an **Encrypted** badge. [Rotating the passphrase](/storage/backup-targets#rotating-the-passphrase)
   re-seals volume points too.
 - **Verification.** Each point is checked against the bucket as soon as it lands: the archive must
   be there at the size it was written, and the sealed key must still open with the current
@@ -263,7 +263,7 @@ visible.
 Select **Restore** on a completed archive or recovery point in the volume's **Backups** tab. The
 archive's contents overwrite the volume's data. An encrypted recovery point is decrypted with the
 workspace backup passphrase, so the workspace must still hold the passphrase it was sealed under (or
-a later one it was [rotated](/docs/storage/backup-targets#rotating-the-passphrase) to).
+a later one it was [rotated](/storage/backup-targets#rotating-the-passphrase) to).
 
 :::caution
 Restoring overwrites existing data. Confirm you have the right backup before proceeding, and
@@ -273,5 +273,5 @@ prefer **Normal** unless you need the database dropped first.
 :::note
 Viewing backups is open to every workspace member. Running, scheduling, restoring, downloading and
 deleting backups, and scanning or adopting recovery points, need the **Developer** role or higher.
-Configuring the [backup target](/docs/storage/backup-targets) is **admin**-only.
+Configuring the [backup target](/storage/backup-targets) is **admin**-only.
 :::

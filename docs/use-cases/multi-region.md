@@ -32,12 +32,12 @@ Dashed lines are agent tunnels. Two things make this work:
 
 ## Setting it up
 
-1. **[Add a node](/docs/nodes/adding-a-node)** in the new place. Every added node starts as a
+1. **[Add a node](/nodes/adding-a-node)** in the new place. Every added node starts as a
    **standalone cluster** of its own, with its own gateway, and is usable right away.
 2. **Name the cluster and give it a location code** (for example `Frankfurt` · `eu-central`) with
    **Edit** on its page. Tenants see the name.
 3. **To make it a swarm,** choose **Enable Swarm** on that cluster and join more empty nodes to it from
-   the same page. Each cluster is its own swarm; see [Swarm in other clusters](/docs/nodes/cluster-mode#swarm-in-other-clusters).
+   the same page. Each cluster is its own swarm; see [Swarm in other clusters](/nodes/cluster-mode#swarm-in-other-clusters).
 4. **Set its public address and external domain** under **Networking & DNS** and **External access**,
    so DNS records and one-click app URLs point at this cluster's gateway.
 5. **Let workspaces choose.** A workspace sets its default location under **Settings → General**; the
@@ -61,7 +61,7 @@ referencing another app across two locations is refused with a message naming bo
 one application in the same location, and give each region its own copy of what it needs.
 
 A resource stays where it was created. Moving an application with its volumes and databases to
-another location is a [location migration](/docs/applications/moving-between-locations)
+another location is a [location migration](/applications/moving-between-locations)
 (Enterprise).
 
 ## A control plane that runs no apps
@@ -81,8 +81,8 @@ the routes they last loaded. What stops is everything that needs the control pla
 new routes, the console and the API. Agents reconnect by themselves when it is back.
 
 Treat the control plane like a database server: back it up with
-[platform backup](/docs/administration/platform-backup) (Enterprise) or your own PostgreSQL backups,
-and know how you would [rebuild it on a fresh host](/docs/administration/platform-backup#rebuilding-on-a-fresh-host).
+[platform backup](/administration/platform-backup) (Enterprise) or your own PostgreSQL backups,
+and know how you would [rebuild it on a fresh host](/administration/platform-backup#rebuilding-on-a-fresh-host).
 
 ## Edge and on-premises sites
 
@@ -99,16 +99,16 @@ On a shared platform, decide which tenants may use which clusters:
 
 | Need | Feature |
 |---|---|
-| A plan may only use some locations | [Plan placement](/docs/workspaces/plans-and-quotas#placement) |
-| A plan runs only on certain hardware inside a location | [Node pools](/docs/nodes/cluster-mode#node-pools) |
-| A cluster belongs to one customer and nobody else sees it | [Dedicated locations](/docs/workspaces/organizations#where-its-workloads-run) |
+| A plan may only use some locations | [Plan placement](/workspaces/plans-and-quotas#placement) |
+| A plan runs only on certain hardware inside a location | [Node pools](/nodes/cluster-mode#node-pools) |
+| A cluster belongs to one customer and nobody else sees it | [Dedicated locations](/workspaces/organizations#where-its-workloads-run) |
 
 In Community, a cluster can still be hidden from every workspace by restricting it to platform
 admins.
 
 ## Where to go next
 
-- [Multi-node & clusters](/docs/architecture/multi-node) — how the tunnel, gateways and DNS work.
-- [Replicated storage](/docs/use-cases/replicated-storage) — failover for stateful apps inside one
+- [Multi-node & clusters](/architecture/multi-node) — how the tunnel, gateways and DNS work.
+- [Replicated storage](/use-cases/replicated-storage) — failover for stateful apps inside one
   cluster.
-- [Hosting providers](/docs/use-cases/hosting-providers) — tiers and dedicated hardware.
+- [Hosting providers](/use-cases/hosting-providers) — tiers and dedicated hardware.

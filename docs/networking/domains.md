@@ -19,7 +19,7 @@ hostname you want to use. The domain is created in a **pending** state and belon
 to your current workspace. You can add apex domains (`example.com`) or subdomains
 (`app.example.com`). Tick **Wildcard** to also cover every host under it (`*.example.com`);
 serving those over HTTPS needs a wildcard certificate, which requires a
-[DNS provider](/docs/networking/dns-providers) or an uploaded certificate.
+[DNS provider](/networking/dns-providers) or an uploaded certificate.
 
 ## Verifying ownership
 
@@ -34,7 +34,7 @@ You have two paths:
 - **Manual** — copy the record into your DNS host, then click **Verify**. Miabi
   re-checks the public DNS and flips the domain to **verified**.
 - **Automatic** — if you've connected a
-  [DNS provider](/docs/networking/dns-providers), clicking **Verify** publishes the `TXT`
+  [DNS provider](/networking/dns-providers), clicking **Verify** publishes the `TXT`
   record for you and checks it. Once the domain is verified, Miabi also manages the address
   records for the routes you create under it.
 
@@ -54,7 +54,7 @@ of claim:
 | Verified via | Meaning | Re-checked? |
 |---|---|---|
 | **DNS** | The challenge `TXT` record was found in public DNS. | Yes — if the record disappears for several consecutive checks, the domain is un-verified and its routes go offline. |
-| **DNS provider** | The same proof, on a domain whose records Miabi manages through a [connected provider](/docs/networking/dns-providers). | Reasserted by the DNS reconcile job. |
+| **DNS provider** | The same proof, on a domain whose records Miabi manages through a [connected provider](/networking/dns-providers). | Reasserted by the DNS reconcile job. |
 | **Admin override** | A platform administrator marked the domain verified without a DNS proof, for a private or otherwise unreachable zone. | Checked, but **never revoked** — see below. |
 
 An **admin override** is a waiver, not a proof. Miabi keeps probing DNS for it and shows
@@ -86,7 +86,7 @@ Verify (or **Re-check**, once verified), edit and delete all act from the header
 
 ### Privileged workspaces
 
-Routes in a [privileged workspace](/docs/workspaces/overview) serve on a registered but
+Routes in a [privileged workspace](/workspaces/overview) serve on a registered but
 unverified domain. Those domains show as **serving · unverified** rather than *pending*,
 so the status matches what the gateway is actually doing. Privilege is a serving
 exemption only — it does not verify the domain and does not stop another workspace from
@@ -97,20 +97,20 @@ verifying the same name.
 :::tip
 For the whole exposure flow — declaring a container port, choosing between a generated URL
 and your own domain, and the route fields — see
-[Exposing an Application](/docs/applications/exposing-your-app).
+[Exposing an Application](/applications/exposing-your-app).
 :::
 
 
 Once verified, create a **route** for a hostname under the domain — **Networking → Routes →
 New route**, or from the application — and pick the target
-[application](/docs/applications/overview). Traffic for that hostname is then routed
-through [Goma Gateway](/docs/networking/routing-and-middlewares) to the app's
+[application](/applications/overview). Traffic for that hostname is then routed
+through [Goma Gateway](/networking/routing-and-middlewares) to the app's
 container on the internal network. Every route serving a host under the domain is listed on
 the domain's detail page.
 
 A route on a verified domain also gets **automatic TLS**: Goma requests an
 HTTP-01 certificate from Let's Encrypt, or serves a managed wildcard / uploaded
-certificate if one applies. See [TLS certificates](/docs/networking/tls-certificates).
+certificate if one applies. See [TLS certificates](/networking/tls-certificates).
 
 ## Domain status
 

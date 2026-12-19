@@ -1,4 +1,5 @@
 ---
+slug: /introduction
 sidebar_position: 1
 title: Introduction
 description: What Miabi is, who it's for, and how it works
@@ -53,7 +54,7 @@ on plain Docker, on one VPS today and multiple nodes and regions when you need t
 More broadly: anyone who wants what a public cloud offers (regions, tenants, managed databases, an
 API) without the recurring bill or the vendor lock-in.
 
-[Use cases](/docs/use-cases/overview) shows each of these setups end to end: one server, a cluster,
+[Use cases](/use-cases/overview) shows each of these setups end to end: one server, a cluster,
 several regions, replicated storage, a homelab, teams, universities, hosting providers and several
 organizations.
 
@@ -85,7 +86,7 @@ Install on any Linux server → create a workspace → create an application →
 deploy → receive automatic SSL → scale and manage. Everything in Miabi ladders up to this.
 
 Miabi doesn't need a clean, dedicated box — it installs alongside your existing Docker workloads,
-and you can [import containers you already run](/docs/nodes/docker-import) to manage them from the
+and you can [import containers you already run](/nodes/docker-import) to manage them from the
 console **without downtime**.
 
 ## Key features
@@ -99,12 +100,12 @@ console **without downtime**.
 | **Container registry** | Built-in, multi-tenant Docker registry namespaced per workspace, with local or S3/MinIO storage and image distribution across nodes |
 | **Marketplace** | Versioned official templates — WordPress, Ghost, Nextcloud, n8n, Gitea, Umami, and more |
 | **Multi-node & clustering** | Remote Docker hosts via an outbound agent tunnel; optional Docker Swarm cluster mode; housekeeping; Docker import |
-| **CI/CD & GitOps** | Pipeline-as-code, dedicated [build runners](/docs/cicd/runners), declarative GitOps reconciliation, git-push deploy, signed webhooks and notifications |
-| **Monitoring & operations** | Container CPU/memory/disk metrics with retained history, Prometheus client, externalized [log storage](/docs/operations/log-storage), append-only audit log |
-| **Workspace analytics** | HTTP traffic, latency percentiles (p50/p95/p99), live visitors, and cookieless [web analytics](/docs/operations/analytics) per workspace and app — derived from the gateway, so there is nothing to instrument |
+| **CI/CD & GitOps** | Pipeline-as-code, dedicated [build runners](/cicd/runners), declarative GitOps reconciliation, git-push deploy, signed webhooks and notifications |
+| **Monitoring & operations** | Container CPU/memory/disk metrics with retained history, Prometheus client, externalized [log storage](/operations/log-storage), append-only audit log |
+| **Workspace analytics** | HTTP traffic, latency percentiles (p50/p95/p99), live visitors, and cookieless [web analytics](/operations/analytics) per workspace and app — derived from the gateway, so there is nothing to instrument |
 | **Identity & teams** | Auth with JWT sessions and revocation, passkeys, API tokens, 2FA, OAuth/OIDC SSO, workspaces, organizations, RBAC, plans and quotas |
-| **Security & compliance** | Secrets encrypted at rest with per-workspace keys, non-root container security profiles, SSRF-guarded webhooks; and on Enterprise, SAML/SCIM, custom roles, per-resource policies, and [SIEM streaming](/docs/security/siem) |
-| **Automation** | REST + OpenAPI for everything, a [CLI](/docs/cicd/cli), an official [Terraform / OpenTofu provider](/docs/cicd/terraform) and a [VS Code extension](/docs/cicd/vscode) ([Marketplace](https://marketplace.visualstudio.com/items?itemName=miabi-io.miabi)) |
+| **Security & compliance** | Secrets encrypted at rest with per-workspace keys, non-root container security profiles, SSRF-guarded webhooks; and on Enterprise, SAML/SCIM, custom roles, per-resource policies, and [SIEM streaming](/security/siem) |
+| **Automation** | REST + OpenAPI for everything, a [CLI](/cicd/cli), an official [Terraform / OpenTofu provider](/cicd/terraform) and a [VS Code extension](/cicd/vscode) ([Marketplace](https://marketplace.visualstudio.com/items?itemName=miabi-io.miabi)) |
 
 ## How it fits together
 
@@ -120,8 +121,8 @@ Goma Gateway (routing, TLS/ACME) ─▶ Miabi (Go) ─▶ Docker Engine (local +
 
 The Miabi control plane is a single Go binary that serves both the REST API and the embedded web
 console. It talks to the local Docker Engine directly and to remote nodes through a lightweight
-[agent](/docs/nodes/agent). [Goma Gateway](/docs/networking/routing-and-middlewares) sits in front,
-handling routing and TLS. See [Architecture](/docs/architecture/overview) for the full picture.
+[agent](/nodes/agent). [Goma Gateway](/networking/routing-and-middlewares) sits in front,
+handling routing and TLS. See [Architecture](/architecture/overview) for the full picture.
 
 ## API reference
 
@@ -135,6 +136,6 @@ the code:
 
 ## Next steps
 
-- [Installation](/docs/getting-started/installation) — deploy Miabi on a fresh host.
-- [Configuration](/docs/getting-started/configuration) — environment variables and secrets.
-- [Quick Start](/docs/getting-started/quickstart) — deploy your first application.
+- [Installation](/getting-started/installation) — deploy Miabi on a fresh host.
+- [Configuration](/getting-started/configuration) — environment variables and secrets.
+- [Quick Start](/getting-started/quickstart) — deploy your first application.

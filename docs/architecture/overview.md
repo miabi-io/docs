@@ -62,7 +62,7 @@ flowchart TB
 Two things in that picture are worth reading twice.
 
 **Everything public goes through a Goma gateway.** App and database ports are not published on the
-host unless a [host port binding](/docs/applications/exposing-your-app#method-3--a-published-host-port)
+host unless a [host port binding](/applications/exposing-your-app#method-3--a-published-host-port)
 is approved, so a gateway is the only listening surface by default. The control plane's gateway serves the default
 cluster, and Miabi configures it by writing route files into a watched directory — no API between the
 two, no token to leak. Every other cluster is served by a gateway of its own on a remote node, which
@@ -85,7 +85,7 @@ Long operations run on an [asynq](https://github.com/hibiken/asynq) consumer bac
 deploys, image builds, database provisioning, backups, housekeeping, GitOps syncs. It is **embedded
 in the control plane by default** and can be split into its own process — same binary, `worker`
 subcommand — when deploy volume warrants it. See
-[Configuration](/docs/getting-started/configuration#the-background-worker).
+[Configuration](/getting-started/configuration#the-background-worker).
 
 ### Goma Gateway
 
@@ -95,7 +95,7 @@ app joins only while it has a route (a replicated service is reached over the cl
 overlay instead). Miabi writes per-route YAML into Goma's provider directory; Goma watches it and
 hot-reloads. A standalone node, or a remote swarm's gateway node and additional gateways, runs its
 own Goma that pulls its cluster's routes over HTTP. See
-[Routing & Middlewares](/docs/networking/routing-and-middlewares).
+[Routing & Middlewares](/networking/routing-and-middlewares).
 
 ### Control manager
 
@@ -106,7 +106,7 @@ what is running and reports the difference as app events, alerts and metrics. In
 also redeploys a missing app **in place**, on the node or cluster it already ran on; it never places
 or moves a workload. Lost data is never repaired unattended: an app or database whose volume is gone
 is refused a start until the data is restored, because Docker would otherwise hand it a new, empty
-volume. See [Reconciliation](/docs/operations/reconciliation).
+volume. See [Reconciliation](/operations/reconciliation).
 
 ### Leader election
 
@@ -115,14 +115,14 @@ reconciliation and the control manager's sweep. The server process that holds a 
 in Redis runs it, and renews the lease while it does; a second control plane started against the
 same Redis stands by until the lease frees. It is not multi-replica high availability — agent and
 runner tunnels still belong to the process they dialled, and a dedicated `worker` never leads. See
-[Leader election](/docs/operations/reconciliation#leader-election).
+[Leader election](/operations/reconciliation#leader-election).
 
 ### Node agent
 
-A remote Docker host joins by running the [agent](/docs/nodes/agent), which dials **outbound** to the
+A remote Docker host joins by running the [agent](/nodes/agent), which dials **outbound** to the
 control plane over a WebSocket tunnel and proxies the local Docker socket back through it. Outbound
 means no inbound firewall rule and no public Docker socket — a node behind NAT works unchanged. A
-remote swarm's managers are reached the same way. See [Multi-node & clusters](/docs/architecture/multi-node).
+remote swarm's managers are reached the same way. See [Multi-node & clusters](/architecture/multi-node).
 
 ### Clusters
 
@@ -135,7 +135,7 @@ volumes and database links never cross from one to another.
 ### Datastores
 
 - **PostgreSQL** is the system of record for every resource. Schema migrations run on startup, with
-  a versioned upgrade-step system for data migrations — see [Upgrades](/docs/upgrades/overview).
+  a versioned upgrade-step system for data migrations — see [Upgrades](/upgrades/overview).
 - **Redis** carries the asynq queue, the cache, rate limiting, session revocation, and the analytics
   event stream the gateway writes to.
 
@@ -151,6 +151,6 @@ volumes and database links never cross from one to another.
 
 ## Where to go next
 
-- [Request lifecycle](/docs/architecture/request-lifecycle) — what happens between a visitor and your container.
-- [Deployment pipeline](/docs/architecture/deployment-pipeline) — what happens when you press Deploy.
-- [Multi-node & clusters](/docs/architecture/multi-node) — how clusters, remote nodes and their gateways fit in.
+- [Request lifecycle](/architecture/request-lifecycle) — what happens between a visitor and your container.
+- [Deployment pipeline](/architecture/deployment-pipeline) — what happens when you press Deploy.
+- [Multi-node & clusters](/architecture/multi-node) — how clusters, remote nodes and their gateways fit in.

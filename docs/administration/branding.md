@@ -12,7 +12,7 @@ and in the console chrome, including people who have not signed in yet.
 :::info Enterprise
 Branding requires the `white_label` entitlement. Without a license the page explains that and
 offers a link to **License**; a Community install always shows Miabi's own identity. See
-[Community vs Enterprise](/docs/editions/community-vs-enterprise).
+[Community vs Enterprise](/editions/community-vs-enterprise).
 :::
 
 Branding belongs to the install, not to a person. It is kept separate from a user's own
@@ -52,7 +52,7 @@ page that happens to contain one is refused.
 
 | Policy | Effect |
 |---|---|
-| **Default** | The brand accent is what an account wears until its user picks their own in [preferences](/docs/workspaces/user-preferences). Changing the brand accent moves everyone who never picked. |
+| **Default** | The brand accent is what an account wears until its user picks their own in [preferences](/workspaces/user-preferences). Changing the brand accent moves everyone who never picked. |
 | **Enforced** | Every account wears the brand accent, whatever they chose. |
 
 The sign-in screens have no user, so they wear the brand accent (or Miabi's own) — never the accent of whoever signed in last on that browser.
@@ -66,9 +66,9 @@ text, shown escaped, with its line breaks kept — no HTML or Markdown.
 
 Branding stays **visible** after a license expires, including once it is degraded, so your users
 never find someone else's name on the sign-in page. It becomes **read-only**: the page shows what is
-set but refuses changes until the license is renewed. See [License states](/docs/editions/licensing#license-states).
+set but refuses changes until the license is renewed. See [License states](/editions/licensing#license-states).
 
 ## Where to go next
 
-- [Platform Admin](/docs/administration/platform-admin) — the rest of the admin console.
-- [Licensing](/docs/editions/licensing) — activating the `white_label` entitlement.
+- [Platform Admin](/administration/platform-admin) — the rest of the admin console.
+- [Licensing](/editions/licensing) — activating the `white_label` entitlement.

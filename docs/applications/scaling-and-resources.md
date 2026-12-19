@@ -20,12 +20,12 @@ Each application has per-app **resource limits** you set in its settings:
 | **Memory** | The maximum memory each container may use before it's constrained |
 
 If you leave a limit empty, the workspace's plan may fill it in with a default, or refuse the app
-until both are set. See [App resource defaults](/docs/workspaces/plans-and-quotas#app-resource-defaults).
+until both are set. See [App resource defaults](/workspaces/plans-and-quotas#app-resource-defaults).
 
-Limits protect the host and your other apps from a single noisy service. Set them based on the app's real needs, and leave headroom for the brief overlap during [zero-downtime deploys](/docs/applications/releases-and-rollbacks).
+Limits protect the host and your other apps from a single noisy service. Set them based on the app's real needs, and leave headroom for the brief overlap during [zero-downtime deploys](/applications/releases-and-rollbacks).
 
 :::tip
-Start conservative and watch real usage in [Monitoring](/docs/operations/monitoring), then adjust. Over-allocating memory wastes capacity; under-allocating risks restarts under load.
+Start conservative and watch real usage in [Monitoring](/operations/monitoring), then adjust. Over-allocating memory wastes capacity; under-allocating risks restarts under load.
 :::
 
 ## GPUs
@@ -33,7 +33,7 @@ Start conservative and watch real usage in [Monitoring](/docs/operations/monitor
 An app can also request **NVIDIA GPUs** for accelerated workloads (inference, training, transcoding).
 GPU access is gated by the workspace's plan and by which devices a platform admin has enabled on the
 node, so the GPU controls appear in an app's settings only when its plan allows them. See
-[GPUs](/docs/applications/gpus) for the full setup.
+[GPUs](/applications/gpus) for the full setup.
 
 ## Replicas
 
@@ -42,17 +42,17 @@ Increase the **replica count** to run several identical containers of your app a
 - **More throughput** — requests are spread across containers.
 - **Higher availability** — if one container fails, others keep serving.
 
-Running more than one replica requires [cluster mode](/docs/nodes/cluster-mode). When it is on, apps
+Running more than one replica requires [cluster mode](/nodes/cluster-mode). When it is on, apps
 created through the console, CLI or API deploy as replicated **swarm services** by default (you can opt a specific app
 back to a single container); an app applied from a manifest stays a container unless its
 `deployment.runtime` says `service`. Swarm load-balances east-west traffic across the replicas by the app's service alias,
 and **public ingress reaches them too** — the cluster's gateway reaches the service over a shared
 ingress overlay, wherever the scheduler placed the tasks: through its virtual IP, or its replicas'
 own addresses in a cluster set to
-[DNS round-robin](/docs/nodes/cluster-mode#service-load-balancing). The app's detail page shows the
+[DNS round-robin](/nodes/cluster-mode#service-load-balancing). The app's detail page shows the
 **real nodes** its replicas are running on.
 
-The service runtime is also a [plan capability](/docs/workspaces/plans-and-quotas#capability-gates):
+The service runtime is also a [plan capability](/workspaces/plans-and-quotas#capability-gates):
 on a plan that doesn't allow it, new apps are created as containers and an existing container app
 can't be switched to a service. Apps that already run as services keep running and stay editable.
 
@@ -83,16 +83,16 @@ How replicas are placed depends on your deployment:
 - **Single node** — all replicas run on the one host. You scale up to use that machine's capacity; total CPU and memory are bounded by the server.
 - **Multi-node** — replicas can be spread across nodes, giving you more total capacity and tolerance to a whole node failing.
 
-Miabi keeps the `Server`/node model from the start, so an app you scale today on a single host can spread across nodes later with no rework. See [Nodes overview](/docs/nodes/overview) for how multi-node placement works.
+Miabi keeps the `Server`/node model from the start, so an app you scale today on a single host can spread across nodes later with no rework. See [Nodes overview](/nodes/overview) for how multi-node placement works.
 
 :::note
 Stateful workloads need care when scaling. A replicated service can only safely share storage that
 every node can reach — a **shared (RWX) volume** (NFS/CIFS) or a host-path bind present on all nodes;
 a node-local volume is refused above one replica. In cluster mode Miabi automatically keeps an app
 that holds node-local storage as a single **container** pinned to its node, rather than a migratable
-service. See [Volumes](/docs/storage/volumes).
+service. See [Volumes](/storage/volumes).
 :::
 
 ## Applying changes
 
-Changes to limits and replica count apply on the next deploy, rolled out with zero-downtime switching. Watch the effect afterward in [Monitoring](/docs/operations/monitoring).
+Changes to limits and replica count apply on the next deploy, rolled out with zero-downtime switching. Watch the effect afterward in [Monitoring](/operations/monitoring).

@@ -38,7 +38,7 @@ version appears.
 
 Nothing about your install is sent: it is one unauthenticated `GET` of a static file, identified only
 by `User-Agent: miabi/<version>`, with no install id. (Installation counting is separate: see
-[Telemetry](/docs/operations/telemetry).) A `dev` build never checks.
+[Telemetry](/operations/telemetry).) A `dev` build never checks.
 Admins can read the cached result at `GET /api/v1/admin/update`.
 
 ## Downgrades are not supported
@@ -51,6 +51,6 @@ Miabi rolls **forward** only. The `upgrade_steps` table tracks which steps have 
 
 ## Where to go next
 
-- [Upgrading](/docs/upgrades/upgrading) — the procedure, for both install methods.
-- [Backups](/docs/storage/backups) — take one before every upgrade.
-- [Configuration](/docs/getting-started/configuration) — pinning the image version.
+- [Upgrading](/upgrades/upgrading) — the procedure, for both install methods.
+- [Backups](/storage/backups) — take one before every upgrade.
+- [Configuration](/getting-started/configuration) — pinning the image version.

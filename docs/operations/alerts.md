@@ -61,7 +61,7 @@ Deleting an application closes every alert still open about it. Its inbox items 
 not marked unread again, since the delete was yours.
 
 The workload-missing, cannot-be-brought-back and data-volume-lost alerts come from
-[Reconciliation](/docs/operations/reconciliation); they fire unless the control manager is off (or the
+[Reconciliation](/operations/reconciliation); they fire unless the control manager is off (or the
 app is set to **Leave this app alone**).
 
 :::tip Dedup and auto-resolve are the feature
@@ -128,9 +128,9 @@ the whole instance into a single notice.
   hot state (dedup windows, cooldowns) in Redis so it is correct across replicas.
 
 :::note
-This is separate from [webhooks & notification channels](/docs/cicd/webhooks-and-notifications)
+This is separate from [webhooks & notification channels](/cicd/webhooks-and-notifications)
 (Telegram/Slack/Discord) that fire on application *events*, and from the
-[Audit Log](/docs/operations/audit-log) (a compliance record of user actions).
+[Audit Log](/operations/audit-log) (a compliance record of user actions).
 Routing alerts to email/chat channels and escalation policies are on the
 roadmap.
 :::

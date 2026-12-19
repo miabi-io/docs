@@ -6,15 +6,15 @@ description: How Kubernetes objects map to Miabi, how to convert a Deployment, i
 
 # Migrating from Kubernetes
 
-Miabi runs on Docker, and on Docker Swarm in [cluster mode](/docs/nodes/cluster-mode), not on
-Kubernetes. It keeps what teams use every day: declarative manifests, [GitOps](/docs/cicd/gitops),
-rolling and [canary](/docs/applications/canary-deployments) deploys, health-gated rollouts,
-[managed databases](/docs/databases/provisioning) and [routes](/docs/routes/overview) with TLS. It drops the
+Miabi runs on Docker, and on Docker Swarm in [cluster mode](/nodes/cluster-mode), not on
+Kubernetes. It keeps what teams use every day: declarative manifests, [GitOps](/cicd/gitops),
+rolling and [canary](/applications/canary-deployments) deploys, health-gated rollouts,
+[managed databases](/databases/provisioning) and [routes](/routes/overview) with TLS. It drops the
 cluster machinery. Expect fewer objects: Services, Ingress controllers, cert-manager and most operators
 disappear into an `Application`, a `Route` and a `Database`.
 
 This page maps Kubernetes objects to Miabi, converts a Deployment, and lists what does not carry over.
-Miabi manifests are described in the [manifest reference](/docs/cicd/manifest-reference).
+Miabi manifests are described in the [manifest reference](/cicd/manifest-reference).
 
 ## How the objects map
 
@@ -22,65 +22,65 @@ Miabi manifests are described in the [manifest reference](/docs/cicd/manifest-re
 
 | Kubernetes | Miabi | Notes |
 |---|---|---|
-| Namespace | [Workspace](/docs/workspaces/overview) | The isolation boundary for apps, data, secrets and networking, and the scope of roles. |
-| Deployment | [`Application`](/docs/cicd/manifest-reference#application) | `deployment.runtime: service` and `deployment.replicas` for more than one replica. |
-| ReplicaSet, Pod | Release, container or Swarm task | Not managed directly. Each deploy makes a [release](/docs/applications/releases-and-rollbacks). |
-| Pod with sidecars | Several `Application`s in one [`Stack`](/docs/applications/stacks) | Each container is its own app; they reach each other by app name, not `localhost`. |
-| initContainer that migrates or seeds | [`Job`](/docs/cicd/manifest-reference#job) with `runPolicy: beforeRelease` | See [init containers](#init-containers). |
-| StatefulSet running your app | `Application` with a [`Volume`](/docs/storage/volumes), one replica | A node-local volume keeps the app on its node. |
-| StatefulSet running Postgres, MySQL, Redis or MongoDB | [`Database`](/docs/cicd/manifest-reference#database) | Credentials, [backups](/docs/storage/backups) and version upgrades are managed. |
-| Job | [`Job`](/docs/applications/jobs) | `runPolicy` `onChange`, `once`, `onRelease` or `beforeRelease`; `backoffLimit`. |
-| CronJob | [`CronJob`](/docs/cicd/manifest-reference#cronjob) | Runs in an app's image, environment and volumes; `concurrencyPolicy`. |
-| Downward API (pod name, node) | [`MIABI_*` variables](/docs/applications/environment-variables#variables-miabi-sets) | `MIABI_NODE`, `MIABI_REPLICA`, `MIABI_RELEASE` and more. |
+| Namespace | [Workspace](/workspaces/overview) | The isolation boundary for apps, data, secrets and networking, and the scope of roles. |
+| Deployment | [`Application`](/cicd/manifest-reference#application) | `deployment.runtime: service` and `deployment.replicas` for more than one replica. |
+| ReplicaSet, Pod | Release, container or Swarm task | Not managed directly. Each deploy makes a [release](/applications/releases-and-rollbacks). |
+| Pod with sidecars | Several `Application`s in one [`Stack`](/applications/stacks) | Each container is its own app; they reach each other by app name, not `localhost`. |
+| initContainer that migrates or seeds | [`Job`](/cicd/manifest-reference#job) with `runPolicy: beforeRelease` | See [init containers](#init-containers). |
+| StatefulSet running your app | `Application` with a [`Volume`](/storage/volumes), one replica | A node-local volume keeps the app on its node. |
+| StatefulSet running Postgres, MySQL, Redis or MongoDB | [`Database`](/cicd/manifest-reference#database) | Credentials, [backups](/storage/backups) and version upgrades are managed. |
+| Job | [`Job`](/applications/jobs) | `runPolicy` `onChange`, `once`, `onRelease` or `beforeRelease`; `backoffLimit`. |
+| CronJob | [`CronJob`](/cicd/manifest-reference#cronjob) | Runs in an app's image, environment and volumes; `concurrencyPolicy`. |
+| Downward API (pod name, node) | [`MIABI_*` variables](/applications/environment-variables#variables-miabi-sets) | `MIABI_NODE`, `MIABI_REPLICA`, `MIABI_RELEASE` and more. |
 
 ### Networking
 
 | Kubernetes | Miabi | Notes |
 |---|---|---|
-| Service (ClusterIP) | Nothing to declare | An app is reachable at its own name: `http://<app>:<port>`, or `{{ .applications.<app> }}` in a manifest. See [addressing another application](/docs/cicd/manifest-reference#addressing-another-application). |
-| Service (NodePort, LoadBalancer) | A port with `publish: true` and `hostPort` | See [port exposure](/docs/cicd/manifest-reference#port-exposure). |
-| Ingress, Gateway API HTTPRoute | [`Route`](/docs/routes/overview) | Hosts and path prefixes to an app and port. |
-| Ingress annotations (auth, rate limits, redirects) | [Middlewares](/docs/middlewares/overview), listed on the route in order | Built-in ones include `force-https`, `hsts` and rate limiting. |
-| cert-manager Issuer and Certificate | The route's TLS | ACME by default; wildcards over DNS-01 through a [DNS provider](/docs/networking/dns-providers). See [TLS certificates](/docs/networking/tls-certificates). |
-| NetworkPolicy | [Workspace networks](/docs/networking/workspace-networks) | Workspaces are isolated from each other; there is no per-app policy. |
+| Service (ClusterIP) | Nothing to declare | An app is reachable at its own name: `http://<app>:<port>`, or `{{ .applications.<app> }}` in a manifest. See [addressing another application](/cicd/manifest-reference#addressing-another-application). |
+| Service (NodePort, LoadBalancer) | A port with `publish: true` and `hostPort` | See [port exposure](/cicd/manifest-reference#port-exposure). |
+| Ingress, Gateway API HTTPRoute | [`Route`](/routes/overview) | Hosts and path prefixes to an app and port. |
+| Ingress annotations (auth, rate limits, redirects) | [Middlewares](/middlewares/overview), listed on the route in order | Built-in ones include `force-https`, `hsts` and rate limiting. |
+| cert-manager Issuer and Certificate | The route's TLS | ACME by default; wildcards over DNS-01 through a [DNS provider](/networking/dns-providers). See [TLS certificates](/networking/tls-certificates). |
+| NetworkPolicy | [Workspace networks](/networking/workspace-networks) | Workspaces are isolated from each other; there is no per-app policy. |
 
 ### Configuration and storage
 
 | Kubernetes | Miabi | Notes |
 |---|---|---|
-| ConfigMap as environment | `env` on the app | See [environment variables](/docs/applications/environment-variables). |
-| ConfigMap as files | [`Config`](/docs/secrets/configs) mounted with `mounts` | A content change redeploys the app. |
-| Secret | [`Secret`](/docs/secrets/overview), referenced as `{{ .secrets.<name> }}` | Resolved at deploy. |
-| Bitnami SealedSecret | [`SealedSecret`](/docs/secrets/sealed-secrets) | Sealed for one workspace and one name. |
-| PersistentVolumeClaim | [`Volume`](/docs/storage/volumes) | A volume can grow, not shrink. |
-| StorageClass | [Storage class](/docs/storage/storage-classes) | Defined by the operator. |
-| ReadWriteMany (NFS) | `miabi volumes create --driver nfs` | See the [CLI](/docs/cicd/cli). |
-| imagePullSecrets | [`Registry`](/docs/cicd/manifest-reference#registry) and `spec.registry` | |
+| ConfigMap as environment | `env` on the app | See [environment variables](/applications/environment-variables). |
+| ConfigMap as files | [`Config`](/secrets/configs) mounted with `mounts` | A content change redeploys the app. |
+| Secret | [`Secret`](/secrets/overview), referenced as `{{ .secrets.<name> }}` | Resolved at deploy. |
+| Bitnami SealedSecret | [`SealedSecret`](/secrets/sealed-secrets) | Sealed for one workspace and one name. |
+| PersistentVolumeClaim | [`Volume`](/storage/volumes) | A volume can grow, not shrink. |
+| StorageClass | [Storage class](/storage/storage-classes) | Defined by the operator. |
+| ReadWriteMany (NFS) | `miabi volumes create --driver nfs` | See the [CLI](/cicd/cli). |
+| imagePullSecrets | [`Registry`](/cicd/manifest-reference#registry) and `spec.registry` | |
 
 ### Scheduling and resources
 
 | Kubernetes | Miabi | Notes |
 |---|---|---|
-| Cluster | Cluster, seen by workspaces as a [location](/docs/nodes/cluster-mode#locations) | One node, or a Swarm in cluster mode. |
+| Cluster | Cluster, seen by workspaces as a [location](/nodes/cluster-mode#locations) | One node, or a Swarm in cluster mode. |
 | `resources.limits` | `resources.memory`, `resources.cpu` | `500m` becomes `"0.5"`. Limits only. |
-| GPU (`nvidia.com/gpu`) | `resources.gpu`, `gpuKind` | See [GPUs](/docs/applications/gpus). |
+| GPU (`nvidia.com/gpu`) | `resources.gpu`, `gpuKind` | See [GPUs](/applications/gpus). |
 | readinessProbe, livenessProbe | `healthcheck` (`http` or `command`) | One check, which gates every rollout. |
 | startupProbe | `healthcheck.startPeriodSeconds` | |
 | RollingUpdate `maxSurge` and `maxUnavailable` | `deployment.strategy: rolling` and `deployment.update` | `parallelism` and `delaySeconds`. |
-| Argo Rollouts or Flagger canary | `deployment.strategy: canary` | Weights are set in the console. See [canary deployments](/docs/applications/canary-deployments). |
-| nodeSelector, nodeAffinity | `placement.constraints`, `placement.node` | See [node placement](/docs/nodes/node-placement). |
-| securityContext | `security.runAsUser`, `readOnlyRootFilesystem`, `noNewPrivileges`, `capabilities` | The workspace's [security profile](/docs/security/container-security-profile) applies on top. |
+| Argo Rollouts or Flagger canary | `deployment.strategy: canary` | Weights are set in the console. See [canary deployments](/applications/canary-deployments). |
+| nodeSelector, nodeAffinity | `placement.constraints`, `placement.node` | See [node placement](/nodes/node-placement). |
+| securityContext | `security.runAsUser`, `readOnlyRootFilesystem`, `noNewPrivileges`, `capabilities` | The workspace's [security profile](/security/container-security-profile) applies on top. |
 
 ### Access and delivery
 
 | Kubernetes | Miabi | Notes |
 |---|---|---|
-| Role, RoleBinding | [Workspace roles](/docs/workspaces/roles-and-permissions) | Owner, Admin, Developer, Viewer. |
-| ServiceAccount for CI | [Service accounts](/docs/security/service-accounts) | Scoped tokens for pipelines. |
-| Helm chart | [`Project`](/docs/cicd/manifest-reference#project), or a [marketplace template](/docs/marketplace/creating-a-template) with inputs | Plain manifests have no values templating. |
+| Role, RoleBinding | [Workspace roles](/workspaces/roles-and-permissions) | Owner, Admin, Developer, Viewer. |
+| ServiceAccount for CI | [Service accounts](/security/service-accounts) | Scoped tokens for pipelines. |
+| Helm chart | [`Project`](/cicd/manifest-reference#project), or a [marketplace template](/marketplace/creating-a-template) with inputs | Plain manifests have no values templating. |
 | Kustomize overlays | One directory of manifests per workspace | |
-| Argo CD Application | [`GitSource`](/docs/cicd/gitops) | Automatic sync, prune and self-heal. |
-| `kubectl apply`, `diff`, `delete -f` | `miabi apply -f`, `--dry-run`, `miabi delete -f` | See the [CLI](/docs/cicd/cli). |
+| Argo CD Application | [`GitSource`](/cicd/gitops) | Automatic sync, prune and self-heal. |
+| `kubectl apply`, `diff`, `delete -f` | `miabi apply -f`, `--dry-run`, `miabi delete -f` | See the [CLI](/cicd/cli). |
 | `kubectl rollout status`, `rollout undo` | `miabi apps deploy --wait`, `miabi apps rollback` | |
 | `kubectl logs` | `miabi apps logs` | |
 | `kubectl config use-context` | `miabi context use` | |
@@ -128,11 +128,11 @@ spec:
 
 - The namespace becomes the workspace you apply to. It is not written in the manifest.
 - Kubernetes `args` becomes `command`, and Kubernetes `command` becomes `entrypoint`. See
-  [command and entrypoint](/docs/cicd/manifest-reference#command-and-entrypoint).
+  [command and entrypoint](/cicd/manifest-reference#command-and-entrypoint).
 - CPU in millicores becomes cores: `500m` is `"0.5"`. Memory units stay the same.
-- The Service and Ingress in front of `api` become a [`Route`](/docs/routes/creating-routes), or
+- The Service and Ingress in front of `api` become a [`Route`](/routes/creating-routes), or
   `externalAccess: true` on the port for a URL on the platform's domain.
-- A secret holding a database URL becomes a [`Database`](/docs/cicd/manifest-reference#database) and
+- A secret holding a database URL becomes a [`Database`](/cicd/manifest-reference#database) and
   `{{ .databases.<db>.uri }}`.
 
 ## Init containers
@@ -142,8 +142,8 @@ Miabi has no per-container init step. What an init container is used for decides
 **Migrations and seeds** become a `Job` with `runPolicy: beforeRelease`. It runs inside each deploy, in
 the new image, before the release starts. A failure fails the deploy and the current release keeps
 serving. It runs once per deployment, never once per replica. See
-[before each release](/docs/cicd/manifest-reference#before-each-release), or set a
-[pre-release command](/docs/applications/jobs#before-each-release) on the app in the console.
+[before each release](/cicd/manifest-reference#before-each-release), or set a
+[pre-release command](/applications/jobs#before-each-release) on the app in the console.
 
 ```yaml
 apiVersion: miabi.io/v1
@@ -164,8 +164,8 @@ deploy.
 ## Replicas
 
 `deployment.replicas` needs the `service` runtime, and the service runtime needs a location in
-[cluster mode](/docs/nodes/cluster-mode). On a single node without it, an app runs as one container.
-See [scaling and resources](/docs/applications/scaling-and-resources#replicas).
+[cluster mode](/nodes/cluster-mode). On a single node without it, an app runs as one container.
+See [scaling and resources](/applications/scaling-and-resources#replicas).
 
 A manifest stays a container unless it says `deployment.runtime: service`, even where cluster mode is
 on. Each replica gets its slot number in `MIABI_REPLICA`.
@@ -188,17 +188,17 @@ Say so before a migration starts:
    For Helm, `helm template` or `helm get manifest`.
 2. **Map** each object with the tables above, and flag everything without an equivalent.
 3. **Write** one directory of Miabi manifests per namespace. Databases become `Database`s.
-4. **Recreate secrets** in the workspace with `miabi secrets set`, or [seal them](/docs/secrets/sealed-secrets).
+4. **Recreate secrets** in the workspace with `miabi secrets set`, or [seal them](/secrets/sealed-secrets).
 5. **Check** with `miabi apply -f <dir> --dry-run`.
 6. **Move data**: dump and restore databases; copy volume contents with `kubectl cp` and
    `miabi volumes cp`.
 7. **Apply**, check the apps on their external-access URLs, then add domains and routes and switch DNS.
-8. **Hand it to GitOps**: a [Git source](/docs/cicd/gitops) per workspace takes over from Argo CD.
+8. **Hand it to GitOps**: a [Git source](/cicd/gitops) per workspace takes over from Argo CD.
 
 ## Related
 
-- [Manifest reference](/docs/cicd/manifest-reference)
-- [GitOps](/docs/cicd/gitops)
-- [Jobs](/docs/applications/jobs)
-- [Cluster mode](/docs/nodes/cluster-mode)
-- [AI agents (MCP)](/docs/cicd/mcp): the `migrate-from-kubernetes` skill converts manifests for you.
+- [Manifest reference](/cicd/manifest-reference)
+- [GitOps](/cicd/gitops)
+- [Jobs](/applications/jobs)
+- [Cluster mode](/nodes/cluster-mode)
+- [AI agents (MCP)](/cicd/mcp): the `migrate-from-kubernetes` skill converts manifests for you.

@@ -6,7 +6,7 @@ description: Dedicated build machines that keep build and pipeline load off your
 
 # Build Runners
 
-**Runners** are machines dedicated to build and pipeline work. When a [pipeline](/docs/cicd/pipelines) builds an image or runs a step, that work executes on a runner — never on the nodes that host your apps and databases. A node's only job is to *pull and run* the finished image; it never builds it.
+**Runners** are machines dedicated to build and pipeline work. When a [pipeline](/cicd/pipelines) builds an image or runs a step, that work executes on a runner — never on the nodes that host your apps and databases. A node's only job is to *pull and run* the finished image; it never builds it.
 
 This separation matters because a build spike (CPU, memory, disk, image layers, build cache) is exactly the kind of load you don't want competing with the production workloads a node is keeping up. Moving builds onto runners keeps hosting nodes calm and predictable, and keeps untrusted build inputs away from a production Docker daemon.
 
@@ -33,8 +33,8 @@ control plane to change it, or `RUNNER_VERSION` when installing. It defaults to 
 Any machine with Docker can be a runner — the control-plane host itself on a small install, or a dedicated build machine:
 
 1. In the console, open **GitOps & CI/CD → Runners → Add runner**. Give it a name, optional [labels](#labels-and-targeting), and a concurrency (how many jobs it may run at once).
-2. Miabi returns a **one-time registration token**, shown once and stored only as a hash — the same handling as a node [join token](/docs/nodes/adding-a-node). Copy it before you leave the page; you can regenerate it later, which invalidates the old one.
-3. On the build machine, run the command Miabi shows. Like the [node agent](/docs/nodes/agent), the runner dials **outbound** to the runner gateway — the machine needs no inbound ports open — authenticates, and appears **online** in the console.
+2. Miabi returns a **one-time registration token**, shown once and stored only as a hash — the same handling as a node [join token](/nodes/adding-a-node). Copy it before you leave the page; you can regenerate it later, which invalidates the old one.
+3. On the build machine, run the command Miabi shows. Like the [node agent](/nodes/agent), the runner dials **outbound** to the runner gateway — the machine needs no inbound ports open — authenticates, and appears **online** in the console.
 
 ```bash
 curl -fsSL https://get.miabi.io/runner | sudo bash -s -- \
@@ -146,7 +146,7 @@ before deploying a Git-source app, or the deploy will wait and then fail.
 
 ## Live logs
 
-A runner streams its output — step transitions, log lines, and the final status — back to the control plane as the job runs. That stream feeds the same live view as any other [pipeline](/docs/cicd/pipelines) run, so you watch a runner build exactly where you'd watch any deploy: in the run's log view, in real time, with full history retained afterward. The image a runner builds is stamped with provenance (which runner produced it), visible on the resulting deployment.
+A runner streams its output — step transitions, log lines, and the final status — back to the control plane as the job runs. That stream feeds the same live view as any other [pipeline](/cicd/pipelines) run, so you watch a runner build exactly where you'd watch any deploy: in the run's log view, in real time, with full history retained afterward. The image a runner builds is stamped with provenance (which runner produced it), visible on the resulting deployment.
 
 ## Security and least privilege
 
@@ -176,6 +176,6 @@ A shared runner a plan still names cannot be deleted; remove it from the plan fi
 
 ## Related
 
-- [Pipelines](/docs/cicd/pipelines)
-- [Deploy on push](/docs/cicd/git-push-deploy)
-- [Node Agent](/docs/nodes/agent)
+- [Pipelines](/cicd/pipelines)
+- [Deploy on push](/cicd/git-push-deploy)
+- [Node Agent](/nodes/agent)

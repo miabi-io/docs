@@ -125,7 +125,7 @@ under **Resources**, **If this app disappears** offers:
 | **Redeploy in place** | Redeployed even while the platform only observes. Has no effect when the platform mode is `off`. |
 
 The API field is `reconcile_policy` (`inherit`, `off`, `observe`, `enforce`), and in a manifest
-[`spec.reconcile.policy`](/docs/cicd/manifest-reference#application).
+[`spec.reconcile.policy`](/cicd/manifest-reference#application).
 
 ### Containers stopped outside Miabi
 
@@ -188,7 +188,7 @@ cluster over the data it should have kept. So Miabi treats lost data differently
   a database instance, is **refused** while its data volume is missing or replaced. This guard skips
   host-path, NFS and CIFS volumes, whose data does not live in a node-local Docker volume.
 
-Restore the data from [Backups](/docs/storage/backups), then start the workload.
+Restore the data from [Backups](/storage/backups), then start the workload.
 
 ## The Reconciliation page
 
@@ -217,13 +217,13 @@ here**. The same report is available from `GET /api/v1/admin/control-manager`.
 | `reconcile.breaker_open` | Enforcement gave up after repeated failures (*Automatic redeploy gave up*) |
 
 Events appear on the app or database timeline. You can subscribe [webhooks and notification
-channels](/docs/cicd/webhooks-and-notifications) to all of these except `reconcile.blocked`. They also drive the
+channels](/cicd/webhooks-and-notifications) to all of these except `reconcile.blocked`. They also drive the
 **Workload missing**, **Stopped outside Miabi**, **Data volume lost** and **Cannot be brought back**
-[alerts](/docs/operations/alerts).
+[alerts](/operations/alerts).
 Gateway findings have no workspace timeline and show only on the admin page, in metrics and in the audit
 log.
 
-With [`MIABI_METRICS_ENABLED=true`](/docs/operations/monitoring#prometheus-integration), `/metrics` exposes:
+With [`MIABI_METRICS_ENABLED=true`](/operations/monitoring#prometheus-integration), `/metrics` exposes:
 
 | Metric | Meaning |
 |---|---|
@@ -235,7 +235,7 @@ With [`MIABI_METRICS_ENABLED=true`](/docs/operations/monitoring#prometheus-integ
 
 ## Reconciliation vs Housekeeping
 
-[Housekeeping](/docs/nodes/housekeeping) is an **on-demand, per-node** tool: an admin previews one node's
+[Housekeeping](/nodes/housekeeping) is an **on-demand, per-node** tool: an admin previews one node's
 drift and chooses what to prune or redeploy. Reconciliation is the **continuous, platform-wide** sweep that
 runs without anyone asking. Both redeploy through the same deploy path, so the lost-data guard applies to
 both.

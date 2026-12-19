@@ -28,7 +28,7 @@ More templates (WordPress, Ghost, n8n, and others) come from the synced remote c
 
 The catalog is maintained by the Miabi project and grows over time. Templates are **extensible**,
 so the set can expand without changing how you install them. Anyone can author and contribute one —
-see [Creating a template](/docs/marketplace/creating-a-template).
+see [Creating a template](/marketplace/creating-a-template).
 
 ## Running your own catalog
 
@@ -54,8 +54,8 @@ working. The check runs at each sync rather than only at boot, so installing a l
 on the next sync without a restart — and a lapsed one returns the install to the official catalog
 the same way.
 
-See [Community vs Enterprise](/docs/editions/community-vs-enterprise) and
-[Licensing](/docs/editions/licensing).
+See [Community vs Enterprise](/editions/community-vs-enterprise) and
+[Licensing](/editions/licensing).
 :::
 
 Bundles are cached per source, so switching catalogs — or being returned to the official one by an
@@ -66,12 +66,12 @@ expired license — never serves the other catalog's templates.
 Every template is **versioned**. When you install one, you pin a specific version, and the
 template's history is tracked so you can move to a newer version later in a controlled way. This
 keeps installs reproducible and makes upgrades deliberate rather than accidental. See
-[Using templates](/docs/marketplace/using-templates) for the install and update flow.
+[Using templates](/marketplace/using-templates) for the install and update flow.
 
 ## Installs become normal applications
 
 Installing a template doesn't create a special, locked-down object — it creates **standard Miabi
-applications** in your workspace, grouped into a [stack](/docs/applications/stacks) when the template
+applications** in your workspace, grouped into a [stack](/applications/stacks) when the template
 has more than one, along with any databases, volumes and configs it declares. Once installed, every
 application feature applies:
 
@@ -83,16 +83,16 @@ application feature applies:
 
 In other words, the Marketplace is a fast starting point; after install you manage the result
 exactly like any app you deployed from Git or a Docker image. See
-[Applications overview](/docs/applications/overview).
+[Applications overview](/applications/overview).
 
 :::tip
 For data services like PostgreSQL, MySQL, MariaDB, Redis, MongoDB, and libSQL you can also provision them as managed
-[databases](/docs/databases/overview). Use the Marketplace template when you want a self-managed
+[databases](/databases/overview). Use the Marketplace template when you want a self-managed
 container app; use a managed database when you want Miabi to own credentials, backups, and upgrades.
 :::
 
 :::note
 To remove an install and everything it created, including its volumes and the database instances it
 provisioned, use **Uninstall** under **Marketplace → Installed**. See
-[Using templates](/docs/marketplace/using-templates#uninstalling).
+[Using templates](/marketplace/using-templates#uninstalling).
 :::

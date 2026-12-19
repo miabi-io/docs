@@ -18,12 +18,12 @@ From **Data → Databases → New database**:
 1. **Name** — a human-friendly label. If another instance in the workspace already uses it, Miabi
    adds a numeric suffix (`app-db-1`) rather than refusing.
 2. **Location** — shown when the workspace can deploy to more than one
-   [location](/docs/nodes/cluster-mode#locations). Private networks don't span locations, so keep a
+   [location](/nodes/cluster-mode#locations). Private networks don't span locations, so keep a
    database in the same location as the apps that use it.
 3. **Engine** — PostgreSQL, MySQL, MariaDB, Redis, MongoDB, or libSQL. See the
-   [overview](/docs/databases/overview) for what each is good for.
+   [overview](/databases/overview) for what each is good for.
 4. **Version / tag** — optional; left blank, the engine's default image tag is used. You can
-   [upgrade the version](/docs/databases/version-upgrades) later.
+   [upgrade the version](/databases/version-upgrades) later.
 5. **Size** or **Resources** — optionally, memory and CPU limits (see [below](#resource-sizing)).
 6. **Data volume size (MB)** — optional declared capacity of the data volume.
 
@@ -83,7 +83,7 @@ the database's events.
 
 ### Plan limits
 
-A [plan](/docs/workspaces/plans-and-quotas) can cap the **database CPU** and **database memory**
+A [plan](/workspaces/plans-and-quotas) can cap the **database CPU** and **database memory**
 a workspace's instances add up to. This budget is separate from the CPU and memory of its apps
 and jobs.
 
@@ -92,8 +92,8 @@ marketplace or created by a manifest — gets its engine's default size. Removin
 existing instance is refused there. Instances created before the cap
 count as zero until they are given limits.
 
-A [manifest](/docs/cicd/manifest-reference#database) or a
-[marketplace template](/docs/marketplace/creating-a-template) can state a size with `resources`
+A [manifest](/cicd/manifest-reference#database) or a
+[marketplace template](/marketplace/creating-a-template) can state a size with `resources`
 instead; a sized database always gets an instance of its own.
 
 ### Database sizes
@@ -101,7 +101,7 @@ instead; a sized database always gets an instance of its own.
 With an Enterprise licence, a platform admin can define named **database sizes**, such as `small`
 or `large`, and offer them on a plan. The create form and **Resources** then offer those sizes
 instead of, or alongside, memory and CPU. A database's page shows which size it runs on. See
-[database sizes](/docs/workspaces/plans-and-quotas#database-sizes) for how a plan offers them.
+[database sizes](/workspaces/plans-and-quotas#database-sizes) for how a plan offers them.
 
 ## What gets generated
 
@@ -111,8 +111,8 @@ After provisioning, Miabi creates and stores (encrypted at rest):
 - A generated **password** and a ready-to-use **connection string**.
 - An entry in the workspace's secret vault so apps can consume the credentials.
 
-See [Access & credentials](/docs/databases/access-and-credentials) for how apps connect,
-and [port forwarding](/docs/networking/port-forwarding) for temporary access from your own
+See [Access & credentials](/databases/access-and-credentials) for how apps connect,
+and [port forwarding](/networking/port-forwarding) for temporary access from your own
 machine.
 
 :::caution

@@ -20,12 +20,12 @@ jobs run on their schedule, and there is no manual trigger.
 
 These are mostly Miabi's own housekeeping. The same scheduler also runs the schedules workspaces
 define — database backup schedules (`backup`, `backup-set`), pipeline `on.schedule` triggers
-(`pipeline`) and [application cron jobs](/docs/applications/jobs) — so they appear in the list too,
+(`pipeline`) and [application cron jobs](/applications/jobs) — so they appear in the list too,
 one entry each.
 
 | Job | Schedule (control plane `TZ`) | What it does |
 |---|---|---|
-| `control-manager` | every minute | Checks that apps, swarm services, node gateways and data volumes still exist, and finishes stops and deletes a restart interrupted. Container events trigger extra checks of a single app between sweeps. See [Reconciliation](/docs/operations/reconciliation). |
+| `control-manager` | every minute | Checks that apps, swarm services, node gateways and data volumes still exist, and finishes stops and deletes a restart interrupted. Container events trigger extra checks of a single app between sweeps. See [Reconciliation](/operations/reconciliation). |
 | `node-health` | every minute | Probes each connected agent tunnel and drops ones that stopped responding |
 | `runner-lease-sweep` | every minute | Releases build-runner leases whose job died without releasing them |
 | `announcements` | every minute | Publishes scheduled announcements |
@@ -82,14 +82,14 @@ itself. A job slower than its interval never overlaps itself: a tick that arrive
 previous run is still going is skipped. A job failing consistently is worth investigating,
 because most of them exist to stop something else drifting silently.
 
-During [maintenance that pauses work](/docs/operations/maintenance#pausing-work), the jobs that
+During [maintenance that pauses work](/operations/maintenance#pausing-work), the jobs that
 change workloads or data (backups, GitOps syncs, registry cleanup, scheduled pipelines and
 CronJobs, the control manager) are marked **Paused** and skip their runs; each card shows when it
 last skipped one. They resume at their next tick after maintenance ends.
 
 When something looks stale — a certificate that should have renewed, a GitOps project that
 has not picked up a commit, a domain still showing an old verification state — check the
-job's last run and error here first. See [Configuration](/docs/getting-started/configuration)
+job's last run and error here first. See [Configuration](/getting-started/configuration)
 for the variables above.
 
 ## Image defaults
@@ -132,6 +132,6 @@ does not block a save when a component is renamed or removed.
 
 ## Where to go next
 
-- [Upgrades](/docs/upgrades/upgrading) — moving the instance to a newer release.
-- [Platform Settings](/docs/operations/platform-settings) — the wider instance configuration.
-- [Application jobs](/docs/applications/jobs) — the cron workloads a workspace defines.
+- [Upgrades](/upgrades/upgrading) — moving the instance to a newer release.
+- [Platform Settings](/operations/platform-settings) — the wider instance configuration.
+- [Application jobs](/applications/jobs) — the cron workloads a workspace defines.
