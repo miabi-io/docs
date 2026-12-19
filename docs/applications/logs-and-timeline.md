@@ -36,6 +36,8 @@ to the application and when:
 
 Where logs tell you what the app is *outputting*, the timeline tells you what *happened to* the app — a quick way to answer "what changed right before this started?"
 
+To see the same events for every app and database at once, use [Workspace Events](/docs/operations/workspace-events).
+
 ## Logs vs. timeline vs. audit vs. metrics
 
 Miabi separates these concerns so each view stays focused:

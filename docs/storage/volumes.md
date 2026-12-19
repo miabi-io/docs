@@ -28,7 +28,7 @@ Use a volume whenever an app needs to keep data between deployments, for example
 ## Creating a volume
 
 1. Open your workspace and go to **Data → Volumes**.
-2. Select **Create volume**.
+2. Select **New volume**.
 3. Give it a clear, descriptive **Name** (for example `wordpress-uploads`) and pick its **Type** (see
    [below](#volume-types--shared-storage)).
 4. Optionally set a **Size limit (MB)**, which counts against the plan's storage quota.
@@ -106,8 +106,10 @@ After redeploy, anything the app reads or writes under that path is backed by th
 volume. See [Applications overview](/docs/applications/overview) for the full deploy lifecycle.
 
 :::caution
-Choose the correct mount path for the software you run. Mounting over a directory that the image
-populates at build time can hide the image's files behind the (initially empty) volume.
+Choose the correct mount path for the software you run. The first time an empty **local** volume
+is mounted over a directory the image fills, Docker copies the image's files into it, so they show
+up in the volume's **Files** tab. A volume that already holds data, or a **host-path** volume, is
+mounted as it is and hides the image's files at that path.
 :::
 
 :::tip Mounting a config file, not a volume
