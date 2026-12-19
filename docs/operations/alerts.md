@@ -26,7 +26,7 @@ Three layers make that work:
   and shared.
 - **Notifications** — the per-user delivery. Read/unread is per user.
 
-![The alerts view with an active alert and its history](/img/screenshots/alerts.png)
+![The Notifications inbox with recovered alerts](/img/screenshots/alerts.png)
 
 ## What you get — the built-in catalog
 
@@ -77,6 +77,9 @@ never floods and never lies.
 - **Lifecycle:** an alert is `firing` → optionally `acknowledged` (you're on it,
   silence re-notification without hiding it) → `resolved` (auto when the
   condition clears, or manually). Resolved alerts are kept as history.
+- **Acknowledging and resolving by hand** is available through the API
+  (`POST /api/v1/workspaces/{workspace}/alerts/{alertID}/ack` and `…/resolve`);
+  the console has no alerts view yet; it shows alerts through the bell and the inbox.
 
 ## Who gets what
 
@@ -119,8 +122,8 @@ the whole instance into a single notice.
 
 - **In-app is always on and real-time.** New notifications push to the bell over
   **SSE** — the same mechanism as live deploy logs — so the unread badge updates
-  without a refresh. The **Notifications** page is the full, filterable inbox
-  (by workspace, severity, read/unread), with mark-read / mark-all-read.
+  without a refresh. The **Notifications** page is the full inbox, filterable by
+  workspace and **Unread only**, with mark-read / mark-all-read.
 - No configuration is required; the engine runs with the platform and keeps its
   hot state (dedup windows, cooldowns) in Redis so it is correct across replicas.
 

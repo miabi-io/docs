@@ -379,6 +379,9 @@ takes it over, and every app using it picks the credential up.
 A token pasted into the URL (`https://user:token@host/…`) is moved into the repository's encrypted
 credential and dropped from the URL.
 
+An exported manifest names the app's repository under `repository` and leaves `git` out, so it
+follows the repository when its URL changes. Applying it elsewhere needs a repository of that name.
+
 #### Build secrets
 
 A build arg whose value references the vault is passed to BuildKit as a secret with the arg's name
