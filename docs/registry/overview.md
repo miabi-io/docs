@@ -36,6 +36,11 @@ docker login registry.example.com -u acme -p mb_xxx          # acme = workspace 
 docker login registry.example.com -u jane -p mb_xxx
 ```
 
+The token needs registry access: a [**Container registry** level](/docs/security/api-tokens#registry-only-keys)
+(**Pull**, **Pull and push**, or **Pull, push and delete**) or a general scope that carries it (**Read** pulls,
+**Deploy** pushes, **Write** deletes). Pushing includes pulling: docker checks what the registry already has
+before it uploads.
+
 - A **workspace-scoped token** can only act on that one workspace.
 - An **account-wide token** can act on any workspace you're a **member** of, gated by your role (any member may pull; **developer and above** may push).
 
@@ -90,7 +95,8 @@ so the usage figure drops at once but the disk only then.
 
 ## Deleting tags
 
-Members with the **developer** role or higher can delete tags. Deletion must be enabled by the platform
+Members with the **developer** role or higher can delete tags. An API key needs **Pull, push and delete**, or
+**Write**: a push-only key can't delete, through the API or the registry itself. Deletion must be enabled by the platform
 admin, see [Administration → Garbage collection](/docs/registry/administration#garbage-collection).
 
 **A registry deletes images, not tags.** Every tag pointing at the same image goes with it: deleting `v1.4.2`

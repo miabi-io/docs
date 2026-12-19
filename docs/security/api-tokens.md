@@ -21,8 +21,9 @@ hash** — Miabi never keeps the plaintext.
    - **Workspace access** — one of your workspaces (the default is the one you are in), or
      **Account-wide (all my workspaces)**.
    - **Expiration** — **Never**, **30 days**, **60 days**, **90 days**, **180 days** or **365 days**.
-   - **Scopes** — the key's labels: **Read**, **Write**, **Deploy**, **Admin**, **Registry: Pull**,
-     **Registry: Push**. Scopes can't be changed later; create a new key instead.
+   - **Scopes** — **Read**, **Write**, **Deploy** and **Admin**, plus one **Container registry** level:
+     **No registry access**, **Pull**, **Pull and push** or **Pull, push and delete**. Scopes can't be changed
+     later; create a new key instead.
    - **Allowed IPs** *(optional)* — IP addresses or CIDR ranges, comma- or newline-separated. A request from
      any other address is refused. Leave it empty to allow all.
 4. Click **Create key**.
@@ -37,9 +38,21 @@ The plaintext key is shown only once and cannot be retrieved later. If you lose 
 
 ### Registry-only keys
 
-A key carrying only **Registry: Pull** and/or **Registry: Push** is limited to the built-in
-[container registry](/docs/registry/overview) (`docker login`, pull, push) and is refused by the rest of the
-API — a good fit for a CI job that only publishes images.
+A key with a **Container registry** level and no other scope is limited to the built-in
+[container registry](/docs/registry/overview): `docker login`, pull and push, and the workspace's registry
+routes of the API (`…/registry/…`, what `miabi registry` uses). The rest of the API refuses it. Untick
+**Read** to make one: a good fit for a CI job that only publishes images, or a cleanup job.
+
+| Level | Scope | Allows |
+|---|---|---|
+| **Pull** | `registry_read` | pull, list repositories and tags, preview **Select by rule…** |
+| **Pull and push** | `registry_write` | the above, and push |
+| **Pull, push and delete** | `registry_delete` | the above, and delete tags and repositories, and run **Free space** |
+
+Each level includes the ones above it. The general scopes carry registry access too: **Read** pulls,
+**Deploy** pushes, **Write** and above also delete. The role still applies: viewers pull, developers push, delete
+tags and preview **Select by rule…**, and deleting a repository or running **Free space** needs a workspace
+admin.
 
 ## Hashed storage
 
@@ -67,9 +80,9 @@ below it:
 
 | Scope | Grants | Covers |
 |---|---|---|
-| **Read** | read | every `GET`, and nothing else |
-| **Write** | write, read | creating, updating and deleting resources |
-| **Deploy** | deploy, read | `deploy`, `start`, `stop`, `restart`, `rollback`, `scale`, canary, `trigger`, `rerun`, `sync`, `promote`, `approve` |
+| **Read** | read | every `GET`, and nothing else; registry pull |
+| **Write** | write, read | creating, updating and deleting resources; registry pull, push and delete |
+| **Deploy** | deploy, read | registry pull and push; `deploy`, `start`, `stop`, `restart`, `rollback`, `scale`, canary, `trigger`, `rerun`, `sync`, `promote`, `approve` |
 | **Admin** | admin, write, deploy, read | everything below, plus the administrative routes named under it |
 | **`*`** | everything | no restriction |
 
