@@ -17,9 +17,9 @@ the fully automated path — from ownership checks to wildcard certificates.
 From **Networking → DNS Providers**, choose **Connect provider**, pick your DNS
 host, and supply the API credentials it needs (typically an API token or key/secret
 pair). Credentials are **encrypted at rest** — see
-[Encryption](/docs/security/encryption) — and scoped to your workspace.
+[Encryption](/security/encryption) — and scoped to your workspace.
 
-Once connected, link the provider to a [domain](/docs/networking/domains) from the **DNS**
+Once connected, link the provider to a [domain](/networking/domains) from the **DNS**
 column of the domain list or the domain's detail page; it is also used automatically for
 certificate challenges.
 
@@ -28,7 +28,7 @@ certificate challenges.
 A connected DNS provider enables three things:
 
 - **Ownership checks** — Miabi publishes the verification record for you, so verifying
-  a [domain](/docs/networking/domains) is a single click instead of a manual
+  a [domain](/networking/domains) is a single click instead of a manual
   copy-paste. The check itself reads live DNS — the domain's **authoritative
   nameservers** first, then the system resolver — never the provider's API: a record
   that exists only in a pending zone proves nothing.
@@ -42,7 +42,7 @@ A connected DNS provider enables three things:
   managed records deleted out of band. Miabi never replaces a record it did not create,
   including an `A` record where it would write a `CNAME`.
 - **DNS-01 challenges** — required for issuing **wildcard** (`*.example.com`) and
-  other [managed certificates](/docs/networking/tls-certificates) via DNS-01. Only a
+  other [managed certificates](/networking/tls-certificates) via DNS-01. Only a
   connected provider can solve these challenges.
 
 :::tip

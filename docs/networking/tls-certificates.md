@@ -8,7 +8,7 @@ description: Automatic HTTP-01, managed wildcard DNS-01, and uploaded custom cer
 
 Miabi serves traffic over HTTPS by default. There are **three certificate paths**, and most
 of the time you don't have to think about any of them — verified
-[domains](/docs/networking/domains) get a certificate automatically.
+[domains](/networking/domains) get a certificate automatically.
 
 ![TLS certificates](/img/screenshots/tls-certificates.png)
 
@@ -16,7 +16,7 @@ of the time you don't have to think about any of them — verified
 
 ### 1. Default HTTP-01 (handled inside Goma)
 
-By default, [Goma Gateway](/docs/networking/routing-and-middlewares) terminates TLS
+By default, [Goma Gateway](/networking/routing-and-middlewares) terminates TLS
 and obtains certificates from **Let's Encrypt using the HTTP-01 challenge**. This runs
 **globally inside Goma** — when a route serves a host under a verified domain, Goma requests,
 installs, and renews the certificate with no extra configuration. This is the right
@@ -31,12 +31,12 @@ The gateway's `certManager` can define more than one named provider — a public
 and an internal CA, say — with one of them as the default. Routes use the default unless
 told otherwise:
 
-- **Per route** — a [declarative Route](/docs/cicd/manifest-reference) sets `tls.provider` to
+- **Per route** — a [declarative Route](/cicd/manifest-reference) sets `tls.provider` to
   pick the provider for its automatic certificate.
 - **Per cluster** — the one-click URLs generated for apps in a cluster use that cluster's
   **certificate provider**, set by a platform admin next to its external domain in the
   cluster's **Edit** dialog (`MIABI_EXTERNAL_BASE_PROVIDER` pins it for the default cluster). See
-  [Cluster mode](/docs/nodes/cluster-mode#external-access).
+  [Cluster mode](/nodes/cluster-mode#external-access).
 
 Leaving either empty uses the gateway's default provider.
 
@@ -44,7 +44,7 @@ Leaving either empty uses the gateway's default provider.
 
 For **wildcard** domains (`*.example.com`) — or any case where HTTP-01 isn't suitable —
 Miabi issues certificates **itself** using `go-acme/lego` and the **DNS-01 challenge**,
-solved through your connected [DNS provider](/docs/networking/dns-providers). These are
+solved through your connected [DNS provider](/networking/dns-providers). These are
 stored as workspace **Certificates** and served through Goma's custom-cert path. They are
 **auto-renewed** before expiry.
 
@@ -87,12 +87,12 @@ serves it for the matching domain.
 ## Encryption at rest
 
 Private keys for managed and uploaded certificates are **encrypted at rest** and never
-logged or returned in plaintext. See [Encryption](/docs/security/encryption) for details
+logged or returned in plaintext. See [Encryption](/security/encryption) for details
 on how secrets are protected.
 
 :::caution
 All TLS termination for routed traffic happens at Goma, so certificates live in one place
-rather than being copied into each container. A [published host port](/docs/applications/exposing-your-app)
+rather than being copied into each container. A [published host port](/applications/exposing-your-app)
 bypasses the gateway — any TLS on it is the application's own.
 :::
 

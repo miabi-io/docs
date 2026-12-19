@@ -7,7 +7,7 @@ description: Deploy to Miabi from a GitHub Actions workflow with the official de
 # GitHub Actions
 
 [`miabi-io/deploy-action`](https://github.com/miabi-io/deploy-action) deploys an application to your
-panel from a GitHub workflow. It installs the [`miabi` CLI](/docs/cicd/cli) and runs
+panel from a GitHub workflow. It installs the [`miabi` CLI](/cicd/cli) and runs
 `miabi apps deploy` against your panel's public `/api/v1` API — **no SSH, no Docker socket, no server
 access**. GitHub needs nothing but a URL and a token.
 
@@ -15,7 +15,7 @@ The usual shape: build and push your image, then point Miabi at the new tag and 
 
 ## Quick start
 
-1. Create a **workspace-bound [API token](/docs/security/api-tokens)** with deploy permission for the
+1. Create a **workspace-bound [API token](/security/api-tokens)** with deploy permission for the
    app.
 2. Add two entries to the repository — a **variable** `MIABI_SERVER` (e.g. `https://miabi.example.com`)
    and a **secret** `MIABI_TOKEN`.
@@ -47,7 +47,7 @@ jobs:
 |---|---|---|
 | `app` | — | The app's name (handle). Omit it when the token is bound to a single app. |
 | `tag` | `${{ github.sha }}` | The image tag to deploy — normally the tag your build step just pushed. |
-| `strategy` | app default | `recreate` · `rolling` · `canary`. See [releases & rollbacks](/docs/applications/releases-and-rollbacks). |
+| `strategy` | app default | `recreate` · `rolling` · `canary`. See [releases & rollbacks](/applications/releases-and-rollbacks). |
 | `server` | `$MIABI_SERVER` | Your panel URL. |
 | `token` | `$MIABI_TOKEN` | The API token. **Always** from `secrets`, never inline. |
 | `workspace` | — | Name or id. Only needed when the token isn't bound to one workspace. |
@@ -108,7 +108,7 @@ jobs:
 ```
 
 The app must already point at that repository — set its image to
-`ghcr.io/<owner>/<repo>` once, with a [registry credential](/docs/applications/deploy-from-image) if
+`ghcr.io/<owner>/<repo>` once, with a [registry credential](/applications/deploy-from-image) if
 the package is private. The action only moves the app to a new **tag**; it doesn't create the app or
 change where its image comes from.
 
@@ -212,22 +212,22 @@ match the CLI's `--server` flag. Both still work and log a warning; precedence i
 | `Miabi server not set` | No `server` input and no `MIABI_SERVER` in the environment. |
 | `401` / token rejected | Revoked or wrong-workspace token, or the secret isn't exposed to this job (forks don't get secrets). |
 | `application "web" not found` | The `app` value is the app's **handle**, not its display name — check `miabi apps ls`. |
-| Job hangs then fails on timeout | The rollout is genuinely stuck: check the app's [deployment logs](/docs/applications/logs-and-timeline). Raise `timeout` for slow images. |
+| Job hangs then fails on timeout | The rollout is genuinely stuck: check the app's [deployment logs](/applications/logs-and-timeline). Raise `timeout` for slow images. |
 | Deploy succeeds, nothing changes | The tag you pushed isn't the tag you deployed — build and deploy must use the same value. |
 
 ## When to use something else
 
-- **No external CI at all** → [Deploy on Push](/docs/cicd/git-push-deploy): a Miabi pipeline with a push
+- **No external CI at all** → [Deploy on Push](/cicd/git-push-deploy): a Miabi pipeline with a push
   trigger builds and deploys on push, no GitHub workflow needed.
-- **Building on your own hardware** → [Pipelines](/docs/cicd/pipelines) run on Miabi's own
-  [runners](/docs/cicd/runners), so images never leave your network.
-- **Managing the whole workspace as code** → [GitOps](/docs/cicd/gitops) reconciles apps, databases,
+- **Building on your own hardware** → [Pipelines](/cicd/pipelines) run on Miabi's own
+  [runners](/cicd/runners), so images never leave your network.
+- **Managing the whole workspace as code** → [GitOps](/cicd/gitops) reconciles apps, databases,
   routes and secrets from a repository, rather than deploying one app.
 
 ## Related
 
-- [CLI](/docs/cicd/cli) — the tool the action wraps, and everything else it can do.
-- [API tokens](/docs/security/api-tokens) — creating and scoping the token.
-- [Deploy from an image](/docs/applications/deploy-from-image) — pointing the app at your registry.
-- [Releases & rollbacks](/docs/applications/releases-and-rollbacks) — strategies, and undoing a bad deploy.
-- [Examples](/docs/cicd/examples) — working `deploy.yml` and `trigger-pipeline.yml` workflows.
+- [CLI](/cicd/cli) — the tool the action wraps, and everything else it can do.
+- [API tokens](/security/api-tokens) — creating and scoping the token.
+- [Deploy from an image](/applications/deploy-from-image) — pointing the app at your registry.
+- [Releases & rollbacks](/applications/releases-and-rollbacks) — strategies, and undoing a bad deploy.
+- [Examples](/cicd/examples) — working `deploy.yml` and `trigger-pipeline.yml` workflows.

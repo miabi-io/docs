@@ -18,7 +18,7 @@ Think of a workspace as a self-contained tenant on your Miabi instance. When you
 
 Every workspace has two identifiers:
 
-- A unique **name** — a lowercase handle (`a-z`, `0-9`, `-`) that is the workspace's URL key and its [container-registry](/docs/registry/overview) namespace (`docker login -u <name>`). It can be renamed (URLs and the docker handle change with it, like renaming a GitHub org), except for the built-in system workspace. A rename marks the workspace's deployed apps **redeploy required**, so their [`MIABI_WORKSPACE_NAME`](/docs/applications/environment-variables#variables-miabi-sets) catches up at their next deploy.
+- A unique **name** — a lowercase handle (`a-z`, `0-9`, `-`) that is the workspace's URL key and its [container-registry](/registry/overview) namespace (`docker login -u <name>`). It can be renamed (URLs and the docker handle change with it, like renaming a GitHub org), except for the built-in system workspace. A rename marks the workspace's deployed apps **redeploy required**, so their [`MIABI_WORKSPACE_NAME`](/applications/environment-variables#variables-miabi-sets) catches up at their next deploy.
 - A free-text **display name** shown across the console.
 
 Internally the numeric ID and a stable UID remain the durable references, so a rename never breaks stored relationships, foreign keys, or exports.
@@ -35,7 +35,7 @@ Miabi is multi-tenant by design. Isolation is **enforced in two layers**:
 This means a token issued for one workspace can never reach another workspace's data, even if it knows the other resource's ID. There is no shared global namespace for tenant resources.
 
 :::note
-Roles and the dual-enforcement model are covered in detail in [Roles & Permissions](/docs/workspaces/roles-and-permissions).
+Roles and the dual-enforcement model are covered in detail in [Roles & Permissions](/workspaces/roles-and-permissions).
 :::
 
 ## What a workspace owns
@@ -54,10 +54,10 @@ A workspace is the parent of every resource you create:
 | **API tokens** | Workspace-scoped bearer tokens. |
 | **Encryption keys** | A per-workspace keyring that protects secrets at rest. |
 
-For the full picture of how these resources relate to one another, see the [Resource Model](/docs/concepts/resource-model).
+For the full picture of how these resources relate to one another, see the [Resource Model](/concepts/resource-model).
 
 ## Next steps
 
-- Invite collaborators in [Members & Invitations](/docs/workspaces/members-and-invitations).
-- Learn how the built-in [Organization](/docs/workspaces/organizations) holds identity settings such as SSO.
-- Understand per-workspace limits in [Plans & Quotas](/docs/workspaces/plans-and-quotas).
+- Invite collaborators in [Members & Invitations](/workspaces/members-and-invitations).
+- Learn how the built-in [Organization](/workspaces/organizations) holds identity settings such as SSO.
+- Understand per-workspace limits in [Plans & Quotas](/workspaces/plans-and-quotas).

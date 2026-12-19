@@ -41,7 +41,7 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           editUrl: 'https://github.com/miabi-io/miabi-docs/tree/main/',
-          routeBasePath: 'docs',
+          routeBasePath: '/',
           remarkPlugins: [miabiVersions],
         },
         blog: false,
@@ -51,6 +51,19 @@ const config: Config = {
       } satisfies Preset.Options,
     ],
   ],
+  plugins: [
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        // GitHub Pages has no server redirects, so every pre-move /docs URL gets a static redirect page.
+        createRedirects(path: string) {
+          if (path === '/' || path.startsWith('/search')) return [];
+          if (path === '/introduction') return ['/docs', '/docs/getting-started/introduction'];
+          return [`/docs${path}`];
+        },
+      },
+    ],
+  ],
   themes: [
     '@docusaurus/theme-mermaid',
     [
@@ -58,7 +71,7 @@ const config: Config = {
       {
         hashed: true, // cache-bust the index when content changes
         indexBlog: false, // blog is disabled above
-        docsRouteBasePath: '/docs',
+        docsRouteBasePath: '/',
         highlightSearchTermsOnTargetPage: true,
         searchResultLimits: 10,
         explicitSearchResultPath: true,
@@ -104,18 +117,18 @@ const config: Config = {
         {
           title: 'Documentation',
           items: [
-            {label: 'Introduction', to: '/docs/getting-started/introduction'},
-            {label: 'Installation', to: '/docs/getting-started/installation'},
+            {label: 'Introduction', to: '/introduction'},
+            {label: 'Installation', to: '/getting-started/installation'},
             {label: 'API Reference', href: 'https://demo.miabi.io/docs'},
           ],
         },
         {
           title: 'Features',
           items: [
-            {label: 'Applications', to: '/docs/applications/overview'},
-            {label: 'Domains & TLS', to: '/docs/networking/domains'},
-            {label: 'Databases', to: '/docs/databases/overview'},
-            {label: 'Marketplace', to: '/docs/marketplace/overview'},
+            {label: 'Applications', to: '/applications/overview'},
+            {label: 'Domains & TLS', to: '/networking/domains'},
+            {label: 'Databases', to: '/databases/overview'},
+            {label: 'Marketplace', to: '/marketplace/overview'},
           ],
         },
         {

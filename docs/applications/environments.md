@@ -41,14 +41,14 @@ for that environment and how many it needs.
   approve.
 - **Promote** is enabled once the gate is satisfied. It redeploys that release's image on its
   application through the ordinary deploy pipeline — the same mechanism as a
-  [rollback](/docs/applications/releases-and-rollbacks#one-click-rollback) — and records who
+  [rollback](/applications/releases-and-rollbacks#one-click-rollback) — and records who
   promoted it.
 
 :::note Promotion does not copy anything between applications
 A release belongs to one application, and promoting it redeploys it **on that application**. Its
 configuration comes from the application, as on every deploy. To run separate stages with their
 own variables, secrets, domains and limits, give each stage its own application — see
-[Environment Variables & Secrets](/docs/applications/environment-variables).
+[Environment Variables & Secrets](/applications/environment-variables).
 :::
 
 :::tip
@@ -57,6 +57,6 @@ Promote releases rather than rebuilding for each stage. Rebuilding can introduce
 
 ## Environments and the rest of Miabi
 
-- Group the applications of one system into a [Stack](/docs/applications/stacks).
-- Keep stage-specific secrets in the workspace vault. See [Encryption](/docs/security/encryption).
-- Wire deploys into your delivery flow with [Pipelines](/docs/cicd/pipelines).
+- Group the applications of one system into a [Stack](/applications/stacks).
+- Keep stage-specific secrets in the workspace vault. See [Encryption](/security/encryption).
+- Wire deploys into your delivery flow with [Pipelines](/cicd/pipelines).

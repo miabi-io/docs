@@ -15,16 +15,16 @@ infrastructure. It works the same with **Terraform** and **OpenTofu**.
 - Source: [github.com/miabi-io/terraform-provider-miabi](https://github.com/miabi-io/terraform-provider-miabi)
 - Per-resource reference: the [registry docs](https://registry.terraform.io/providers/miabi-io/miabi/latest/docs)
 
-The provider is a client of the public `/api/v1` REST API, like the [CLI](/docs/cicd/cli). Every call
-carries your API key, so it is bound by the key's scopes, your [role](/docs/workspaces/roles-and-permissions)
-and the workspace's [quotas](/docs/workspaces/plans-and-quotas), and every change it makes lands in
-the [audit log](/docs/operations/audit-log). It is part of the free Community Edition.
+The provider is a client of the public `/api/v1` REST API, like the [CLI](/cicd/cli). Every call
+carries your API key, so it is bound by the key's scopes, your [role](/workspaces/roles-and-permissions)
+and the workspace's [quotas](/workspaces/plans-and-quotas), and every change it makes lands in
+the [audit log](/operations/audit-log). It is part of the free Community Edition.
 
 ## Terraform or GitOps?
 
 Both are declarative; pick the one that fits how the rest of your stack is run.
 
-| | Terraform / OpenTofu | [GitOps manifests](/docs/cicd/gitops) |
+| | Terraform / OpenTofu | [GitOps manifests](/cicd/gitops) |
 |---|---|---|
 | Format | HCL | `miabi.io/v1` YAML |
 | Who applies | You or your CI, on `terraform apply` | Miabi, continuously from Git, or a one-shot `miabi apply` |
@@ -38,9 +38,9 @@ Don't manage the same resource with both: each would undo the other's changes.
 - **Terraform 1.11+ or OpenTofu 1.11+.** Older versions lack the
   [write-only arguments](#secrets-without-leaking-them-into-state) used for secrets.
 - An **API key with the `write` and `deploy` scopes.** Write and Deploy are
-  [siblings](/docs/security/api-tokens#what-each-scope-allows): the provider edits resources *and*
+  [siblings](/security/api-tokens#what-each-scope-allows): the provider edits resources *and*
   deploys or stops them, so it needs both. Create one under **Developers → API Keys**, or use a
-  [service account](/docs/security/service-accounts) key for CI.
+  [service account](/security/service-accounts) key for CI.
 
 ## Configure the provider
 
@@ -121,9 +121,9 @@ resource "miabi_route" "web" {
 ```
 
 `terraform apply` creates the instance and database, deploys the app, links the database (which
-injects `DB_URL`, `DB_HOST` and the rest, see [access and credentials](/docs/databases/access-and-credentials),
+injects `DB_URL`, `DB_HOST` and the rest, see [access and credentials](/databases/access-and-credentials),
 and redeploys the app to pick them up), then publishes it on `app.example.com`. The host must belong
-to a [verified domain](/docs/networking/domains) of the workspace.
+to a [verified domain](/networking/domains) of the workspace.
 
 The repository's [`examples/complete`](https://github.com/miabi-io/terraform-provider-miabi/blob/main/examples/complete/main.tf)
 adds a volume, a secret and a rate-limit middleware to the same setup.
@@ -132,16 +132,16 @@ adds a volume, a secret and a rate-limit middleware to the same setup.
 
 | Resource | Manages |
 |---|---|
-| `miabi_application` | An app from an image or a Git repository. Deploys on create and on every change that affects the container. Covers env vars, ports, volume mounts, CPU and memory limits, [GPUs](/docs/applications/gpus), [node placement](/docs/nodes/node-placement), the runtime and replicas. |
-| `miabi_route` | Publishes an application through the gateway on one or more hostnames, with [middlewares](/docs/middlewares/overview) and TLS. See [Routes](/docs/routes/overview). |
-| `miabi_database_instance` | A Postgres, MySQL, MariaDB, Redis, MongoDB or libSQL server. Changing `version` [upgrades it in place](/docs/databases/version-upgrades). |
+| `miabi_application` | An app from an image or a Git repository. Deploys on create and on every change that affects the container. Covers env vars, ports, volume mounts, CPU and memory limits, [GPUs](/applications/gpus), [node placement](/nodes/node-placement), the runtime and replicas. |
+| `miabi_route` | Publishes an application through the gateway on one or more hostnames, with [middlewares](/middlewares/overview) and TLS. See [Routes](/routes/overview). |
+| `miabi_database_instance` | A Postgres, MySQL, MariaDB, Redis, MongoDB or libSQL server. Changing `version` [upgrades it in place](/databases/version-upgrades). |
 | `miabi_database` | A logical database on an instance. |
 | `miabi_database_link` | Links a database to an application and injects its connection variables. |
-| `miabi_volume` | A persistent [volume](/docs/storage/volumes). Growing `size_mb` expands it in place. |
-| `miabi_secret` | A workspace [secret](/docs/secrets/overview), set through a write-only argument. |
+| `miabi_volume` | A persistent [volume](/storage/volumes). Growing `size_mb` expands it in place. |
+| `miabi_secret` | A workspace [secret](/secrets/overview), set through a write-only argument. |
 | `miabi_registry` | A container registry credential, used by `miabi_application.registry_id` to pull private images. |
-| `miabi_middleware` | A gateway policy (rate limit, basic auth, OIDC and the others in the [reference](/docs/middlewares/reference)) that routes reference by name. |
-| `miabi_cronjob` | A schedule that runs a command in an application's context. See [Jobs](/docs/applications/jobs). |
+| `miabi_middleware` | A gateway policy (rate limit, basic auth, OIDC and the others in the [reference](/middlewares/reference)) that routes reference by name. |
+| `miabi_cronjob` | A schedule that runs a command in an application's context. See [Jobs](/applications/jobs). |
 | `miabi_job` | A one-off job that runs according to its run policy. |
 
 **Data sources:** `miabi_workspace`, plus `miabi_application`, `miabi_database_instance`,
@@ -231,7 +231,7 @@ waiting). A failed deployment fails the apply, except on create: the app is kept
 **Only what you declare is managed.**
 
 - Only the keys listed in `env` and `secret_env` are managed. Variables injected by a database link,
-  set in the console or [by Miabi itself](/docs/applications/environment-variables#variables-miabi-sets) (`MIABI_*`) are left alone.
+  set in the console or [by Miabi itself](/applications/environment-variables#variables-miabi-sets) (`MIABI_*`) are left alone.
 - Once a `port` or `mount` block is declared, that list is authoritative. With none, ports detected
   from the image and volumes attached elsewhere are left alone.
 
@@ -266,7 +266,7 @@ first apply after an import adopts create-only arguments the API doesn't report 
 
 ## Running it in CI
 
-Use a [service account](/docs/security/service-accounts) key with the `write` and `deploy` scopes,
+Use a [service account](/security/service-accounts) key with the `write` and `deploy` scopes,
 bound to the workspace, and pass it as `MIABI_TOKEN`. Store the Terraform state in a remote backend
 your team shares; it holds resource ids and any `secret_env` values, so restrict who can read it.
 
@@ -287,7 +287,7 @@ jobs:
 
 ## See also
 
-- [CLI](/docs/cicd/cli): the same API from the shell, with the same `MIABI_*` settings
-- [GitOps](/docs/cicd/gitops) and the [manifest reference](/docs/cicd/manifest-reference)
-- [API keys](/docs/security/api-tokens) and their scopes
-- [Resource model](/docs/concepts/resource-model)
+- [CLI](/cicd/cli): the same API from the shell, with the same `MIABI_*` settings
+- [GitOps](/cicd/gitops) and the [manifest reference](/cicd/manifest-reference)
+- [API keys](/security/api-tokens) and their scopes
+- [Resource model](/concepts/resource-model)

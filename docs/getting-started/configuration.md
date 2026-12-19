@@ -16,7 +16,7 @@ from it, so the workflow is: **rename `.env.example` → `.env`, fill in the val
 `docker compose up`** — no per-service edits.
 
 :::caution If you installed with the installer, there is no `.env`
-A stack install (the [one-liner](/docs/getting-started/installation) or `docker run … install`)
+A stack install (the [one-liner](/getting-started/installation) or `docker run … install`)
 keeps its configuration in the manifest at **`/etc/miabi/miabi.yaml`**, and passes it to the
 containers itself. Creating a `.env` file there changes nothing — nothing reads it.
 
@@ -38,11 +38,11 @@ spots this). Re-running `setup` on a live stack is safe and idempotent: it leave
 spec is unchanged alone.
 
 At install time, pass them to the installer with `--env KEY=VALUE` or `--env-file PATH` — see
-[Configuring the control plane at install time](/docs/getting-started/installation#configuring-the-control-plane-at-install-time).
+[Configuring the control plane at install time](/getting-started/installation#configuring-the-control-plane-at-install-time).
 
 The variable names and meanings below are the same either way; only where you write them differs.
 Miabi owns a handful of keys in that file (the database URL, the secrets, the domain) and rejects
-attempts to override them from `env:` — see [The manifest](/docs/getting-started/installation#the-manifest).
+attempts to override them from `env:` — see [The manifest](/getting-started/installation#the-manifest).
 :::
 
 ## Core
@@ -56,7 +56,7 @@ attempts to override them from `env:` — see [The manifest](/docs/getting-start
 | `MIABI_WEB_URL` | — | Public URL of your instance (used for links, OAuth callbacks, invitations). Also the CORS allowlist, so it must be a concrete origin |
 | `MIABI_CORS_ORIGINS` | `MIABI_WEB_URL`, else `*` | Comma-separated allowed origins; a `*` wildcard is rejected in production |
 | `MIABI_TRUSTED_PROXIES` | *(empty)* | Comma-separated CIDRs or IPs allowed to set `X-Forwarded-For` / `X-Real-IP`. Empty trusts those headers from any client — see [Trusted proxies](#trusted-proxies) |
-| `MIABI_LOGIN_TOKEN_TTL_HOURS` | `24` | Lifetime of the API key minted by `miabi login` and **Copy login command** — see [Signing in from the CLI](/docs/security/authentication) |
+| `MIABI_LOGIN_TOKEN_TTL_HOURS` | `24` | Lifetime of the API key minted by `miabi login` and **Copy login command** — see [Signing in from the CLI](/security/authentication) |
 | `MIABI_LOGIN_TOKEN_MAX_TTL_HOURS` | `168` | Longest lifetime a caller may request for that key |
 | `MIABI_PASSKEYS_ENABLED` | `true` | Passkey (WebAuthn) sign-in. Needs `MIABI_WEB_URL`, which passkeys are bound to |
 | `MIABI_PASSKEY_RP_ID` | host of `MIABI_WEB_URL` | The WebAuthn relying-party ID. Set it to a parent domain (`example.com`) only if passkeys must work across its subdomains; changing it later invalidates every registered passkey |
@@ -69,7 +69,7 @@ attempts to override them from `env:` — see [The manifest](/docs/getting-start
 :::caution
 Generate strong random values for `MIABI_JWT_SECRET` and `MIABI_ENCRYPTION_KEY` with
 `openssl rand -hex 32`. Keep `.env` at `chmod 600` and out of version control. See
-[Encryption](/docs/security/encryption) for how secrets are protected at rest.
+[Encryption](/security/encryption) for how secrets are protected at rest.
 :::
 
 ### Log level
@@ -83,7 +83,7 @@ useful. Use `error` for near-silence.
 
 ### Timezone
 
-On a [stack install](/docs/getting-started/installation) `TZ` applies to the **whole** stack — Miabi,
+On a [stack install](/getting-started/installation) `TZ` applies to the **whole** stack — Miabi,
 PostgreSQL, Redis and the gateway — so their log timestamps agree. Setting it on the control plane
 alone would put Miabi's logs in a different timezone from every container it manages, which is the
 worst way to read a timeline across them.
@@ -95,16 +95,16 @@ removes a protection:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MIABI_PLAN_ENFORCEMENT` | `true` | Enforce per-workspace [plan quotas and capability gates](/docs/workspaces/plans-and-quotas). Set `false` to make every quota check pass and every gate open |
-| `MIABI_QUOTA_CPU_OVERCOMMIT` | `1` | How far a workspace's CPU limits may add up past its plan's CPU cores (app and database budgets), e.g. `4` lets a 2-core plan run apps whose limits total 8 cores. Memory is never overcommitted. See [shared CPU](/docs/workspaces/plans-and-quotas#shared-cpu) |
+| `MIABI_PLAN_ENFORCEMENT` | `true` | Enforce per-workspace [plan quotas and capability gates](/workspaces/plans-and-quotas). Set `false` to make every quota check pass and every gate open |
+| `MIABI_QUOTA_CPU_OVERCOMMIT` | `1` | How far a workspace's CPU limits may add up past its plan's CPU cores (app and database budgets), e.g. `4` lets a 2-core plan run apps whose limits total 8 cores. Memory is never overcommitted. See [shared CPU](/workspaces/plans-and-quotas#shared-cpu) |
 | `MIABI_SECURITY_ENFORCEMENT` | `true` | Stop a platform admin from raw-stopping or removing a Miabi-managed container from the admin node view. Set `false` only as a break-glass escape hatch |
-| `MIABI_UPDATE_CHECK` | `true` | Daily check (from `versions.miabi.io`) for newer Miabi, agent, runner and gateway releases, surfaced as admin notices; a security release is flagged as one. Notify-only — Miabi never upgrades itself. See [Upgrades](/docs/upgrades/upgrading) |
-| `MIABI_TELEMETRY` | `true` | Send the anonymous startup and daily [telemetry](/docs/operations/telemetry) event. Set `false` (or `DO_NOT_TRACK=1`) to turn it off. Environment only |
+| `MIABI_UPDATE_CHECK` | `true` | Daily check (from `versions.miabi.io`) for newer Miabi, agent, runner and gateway releases, surfaced as admin notices; a security release is flagged as one. Notify-only — Miabi never upgrades itself. See [Upgrades](/upgrades/upgrading) |
+| `MIABI_TELEMETRY` | `true` | Send the anonymous startup and daily [telemetry](/operations/telemetry) event. Set `false` (or `DO_NOT_TRACK=1`) to turn it off. Environment only |
 | `MIABI_PASSWORD_RESET_ENABLED` | `true` | Allow self-service password reset (the "forgot password" flow). A critical auth control, so it is fixed at boot — set `false` to disable it, and **restart** to apply. Not editable at runtime |
 
 ### GPUs
 
-Off by default. See [GPUs](/docs/applications/gpus) for the full workflow.
+Off by default. See [GPUs](/applications/gpus) for the full workflow.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -137,16 +137,16 @@ Off by default. See [GPUs](/docs/applications/gpus) for the full workflow.
 | `MIABI_METRICS_SCRAPE_SECONDS` | `60` | Metrics sampling interval |
 | `MIABI_METRICS_RETENTION_HOURS` | `24` | Metrics history window |
 | `MIABI_PROXY_NETWORK` | *(discovered)* | Docker network shared by the gateway and app containers so the proxy can reach backends (legacy alias: `MIABI_GOMA_NETWORK`). Unset, Miabi uses the network labelled `io.miabi.role=control-plane`, else an existing `miabi` network from before the rename, else creates `miabi-proxy` |
-| `MIABI_PROXY_SUBNET` | *(unset)* | Subnet every node creates the proxy network with. `miabi system setup` writes it from `spec.networking.proxy.subnet`. Unset, remote nodes copy the control plane's proxy network, else use `10.63.0.0/16`; see [the shared gateway network](/docs/networking/networks-and-subnets#the-shared-gateway-network) |
-| `MIABI_INTERNAL_NETWORK` | `miabi-internal` | The platform's [private network](/docs/networking/networks-and-subnets#the-platforms-private-network), where the control-plane database and cache live. `miabi system setup` writes it from `spec.networking.internal`; on a Compose stack it is the network `compose.yaml` creates |
+| `MIABI_PROXY_SUBNET` | *(unset)* | Subnet every node creates the proxy network with. `miabi system setup` writes it from `spec.networking.proxy.subnet`. Unset, remote nodes copy the control plane's proxy network, else use `10.63.0.0/16`; see [the shared gateway network](/networking/networks-and-subnets#the-shared-gateway-network) |
+| `MIABI_INTERNAL_NETWORK` | `miabi-internal` | The platform's [private network](/networking/networks-and-subnets#the-platforms-private-network), where the control-plane database and cache live. `miabi system setup` writes it from `spec.networking.internal`; on a Compose stack it is the network `compose.yaml` creates |
 | `MIABI_GOMA_PROVIDER_DIR` | `/etc/goma/providers` | Directory where Miabi writes per-route Goma config files that the gateway hot-reloads |
 | `MIABI_WEB_DIR` | — | Directory of the built web UI; when set, Miabi serves it as an SPA at `/`. The official image serves the UI from the embedded binary |
 | `DOCKER_HOST` | `unix:///var/run/docker.sock` | Docker Engine endpoint |
 | `MIABI_WORKER_HEALTH_ENABLED` | `true` | A dedicated `miabi worker` serves `/healthz` and `/readyz` on `MIABI_PORT`. Set `false` when a worker runs beside the server on one host, where both would bind the same port |
-| `MIABI_CONTROL_MANAGER_MODE` | — | How far [reconciliation](/docs/operations/reconciliation) goes when a workload disappears: `observe` reports it, `enforce` also redeploys it in place, `off` stops watching. Unset leaves it to **Platform Settings → Control manager** (`enforce` on a new install); set here it is pinned |
+| `MIABI_CONTROL_MANAGER_MODE` | — | How far [reconciliation](/operations/reconciliation) goes when a workload disappears: `observe` reports it, `enforce` also redeploys it in place, `off` stops watching. Unset leaves it to **Platform Settings → Control manager** (`enforce` on a new install); set here it is pinned |
 
 :::note On a managed install, the manifest sets these for you
-Many of the variables on this page have a field in the [install manifest](/docs/administration/install-manifest)
+Many of the variables on this page have a field in the [install manifest](/administration/install-manifest)
 — `spec.networking.pool`, `spec.networking.hostPorts`, `spec.backup`, `spec.license` and others.
 `miabi system setup` compiles those into the control plane's environment, so you configure them in one place
 rather than exporting variables by hand. A field stated there also **pins** the matching console
@@ -183,7 +183,7 @@ volume there** so the control plane can read the logs the worker writes.
 | `MIABI_LOG_TAIL_BYTES` | `16384` | Bounded tail (16 KiB) kept in the database |
 | `MIABI_LOG_COMPRESSION` | `gzip` | `gzip` or `none` |
 
-See [Log storage](/docs/operations/log-storage) for the full model.
+See [Log storage](/operations/log-storage) for the full model.
 
 ## The background worker
 
@@ -205,7 +205,7 @@ out never runs two deploys of the same application at once: each deploy holds a 
 Redis, and one cluster may hold at most half of a worker's `MIABI_WORKER_CONCURRENCY` slots, so a
 slow region cannot starve the rest.
 
-Scheduled jobs, periodic scans and [reconciliation](/docs/operations/reconciliation) are not queue
+Scheduled jobs, periodic scans and [reconciliation](/operations/reconciliation) are not queue
 work: they run in the **server** process that holds a leader lease in Redis. A second control plane
 started against the same Redis stands by instead of running them twice. This is not multi-replica
 high availability — agent and runner tunnels still belong to the process they dialled.
@@ -215,7 +215,7 @@ A dedicated worker answers `/healthz` and `/readyz` on `MIABI_PORT`; set
 
 ## Reverse proxy & TLS
 
-Routing and TLS termination are handled by [Goma Gateway](/docs/networking/routing-and-middlewares),
+Routing and TLS termination are handled by [Goma Gateway](/networking/routing-and-middlewares),
 configured through `goma/goma.yml`. Miabi drives the **local** gateway purely through the watched
 file-provider directory (`MIABI_GOMA_PROVIDER_DIR`) — it writes per-route files there and Goma
 hot-reloads them, with no API endpoint or token involved.
@@ -229,9 +229,9 @@ ACME email straight from the same `.env`. Only the braced `${VAR}` form is expan
 are left literal and a bare `$` (bcrypt hashes, regex) is untouched.
 
 Prefer **Traefik** as the edge proxy? Miabi ships a Traefik variant
-(`compose.traefik.yaml`) — see [Reverse proxy & Traefik](/docs/networking/reverse-proxy-and-traefik)
+(`compose.traefik.yaml`) — see [Reverse proxy & Traefik](/networking/reverse-proxy-and-traefik)
 for its trade-offs (label-based routing; rolling/canary and the built-in registry require Goma). See
-[TLS Certificates](/docs/networking/tls-certificates) for the certificate model.
+[TLS Certificates](/networking/tls-certificates) for the certificate model.
 
 ### Trusted proxies
 
@@ -282,7 +282,7 @@ emails are **silently skipped** — nothing fails, they simply never arrive.
 |----------|---------|-------------|
 | `MIABI_KEY_AUTO_ROTATE` | `false` | Enable the per-workspace encryption-key rotation cron |
 | `MIABI_KEY_ROTATE_MONTHS` | `6` | Max age of an active key before rotation (re-encrypts the workspace's secrets) |
-| `GOMA_CONFIG_ENCRYPTION_KEY` | — | Encrypts sensitive gateway config (middleware rules, TLS material) at rest: Miabi encrypts, Goma decrypts. Set the **same value on both** the `miabi` and `gateway` services (Miabi injects it into remote edge gateways automatically). Empty = off. See [Encryption](/docs/security/encryption) |
+| `GOMA_CONFIG_ENCRYPTION_KEY` | — | Encrypts sensitive gateway config (middleware rules, TLS material) at rest: Miabi encrypts, Goma decrypts. Set the **same value on both** the `miabi` and `gateway` services (Miabi injects it into remote edge gateways automatically). Empty = off. See [Encryption](/security/encryption) |
 
 ## Builds & runners
 
@@ -308,7 +308,7 @@ the switch to the console. An invalid host refuses to boot.
 The `s3` driver requires the `registry_s3` entitlement, checked where the driver is selected **and**
 where it is used — at startup and before each garbage collection. Without a license, or with `s3`
 and no bucket, the registry is **not started** and the reason is logged and shown on the Overview
-tab. See [Registry](/docs/registry/administration).
+tab. See [Registry](/registry/administration).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -345,7 +345,7 @@ tab. See [Registry](/docs/registry/administration).
 | `MIABI_FORWARD_RELAY_IMAGE` | `alpine/socat:latest` | Image used for the forward relay container |
 | `MIABI_METADATA_GUARD` | `false` | `true` blocks containers on every node from reaching cloud metadata services (`169.254.0.0/16`, Azure's `168.63.129.16`, Alibaba's `100.100.100.200`, AWS's `fd00:ec2::254`) with an nftables table, via an `mb-metadata-guard` container per node. DNS to those addresses stays open. Turning it back off removes the guard and its table. Needs `nft` on the host |
 | `MIABI_HOST_PROC` | `/host/proc` | procfs path for real host CPU/memory. The compose binds `/proc:/host/proc:ro` |
-| `MIABI_NODE_PINNING` | `true` | Workspace members (Developer and above) may pin volumes, apps and databases to a node of their location. `false` leaves node choice to platform admins. A plan can override it; see [node placement](/docs/nodes/node-placement#who-can-choose-a-node) |
+| `MIABI_NODE_PINNING` | `true` | Workspace members (Developer and above) may pin volumes, apps and databases to a node of their location. `false` leaves node choice to platform admins. A plan can override it; see [node placement](/nodes/node-placement#who-can-choose-a-node) |
 | `MIABI_NODE_STATS_AGENT` | `true` | Remote nodes' agents push their host CPU/memory readings. `false` measures each remote node with a short-lived helper container instead |
 
 ## Container security profile
@@ -355,19 +355,19 @@ tab. See [Registry](/docs/registry/administration).
 | `MIABI_FORCE_NON_ROOT_USER` | `false` | Force every app & job container to a non-root UID regardless of plan |
 | `MIABI_RESTRICTED_UID` | `100000` | The UID used by the restricted profile |
 | `MIABI_SECURITY_INIT_IMAGE` | `busybox:latest` | Init image used to prepare restricted containers |
-| `MIABI_CONTAINER_GRANTS_ENABLED` | `false` | Allow applications to be granted Linux capabilities and host devices. Off, nothing may be granted in **any** workspace — the system workspace included — and the console offers neither. See [Capabilities & devices](/docs/applications/capabilities-and-devices) |
+| `MIABI_CONTAINER_GRANTS_ENABLED` | `false` | Allow applications to be granted Linux capabilities and host devices. Off, nothing may be granted in **any** workspace — the system workspace included — and the console offers neither. See [Capabilities & devices](/applications/capabilities-and-devices) |
 
 ## Registration
 
-Self-service sign-up is off until you turn it on. See [Authentication](/docs/security/authentication).
+Self-service sign-up is off until you turn it on. See [Authentication](/security/authentication).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `MIABI_REGISTRATION_ENABLED` | `false` | Open the `/register` page. Fixed at boot — **restart** to apply, and it is shown read-only in Platform Settings |
 | `MIABI_REQUIRE_EMAIL_VERIFICATION` | — | Require a new account to confirm its address before it can sign in. Unset leaves it editable in Platform Settings; set here it is pinned read-only. Sign-up refuses to open if this is on with no SMTP configured |
 | `MIABI_ALLOWED_SIGNUP_DOMAINS` | — | Comma-separated domain allow-list (`acme.com,acme.co.uk`); a subdomain matches its parent. Blank admits any domain. Same pinning rule as above |
-| `MIABI_INVITATION_SIGNUP_ENABLED` | — | `true` / `false`: whether an invitee can [create their account from the invitation](/docs/workspaces/members-and-invitations#signing-up-from-an-invitation) while sign-up is closed. Unset leaves it to Platform Settings (default on) |
-| `MIABI_WORKSPACE_CREATION` | — | `anyone`, `except_invited` or `admins_only`: [who can create workspaces](/docs/workspaces/organizations#who-can-create-workspaces). Unset leaves it to Platform Settings (default `except_invited`). Any other value refuses to boot |
+| `MIABI_INVITATION_SIGNUP_ENABLED` | — | `true` / `false`: whether an invitee can [create their account from the invitation](/workspaces/members-and-invitations#signing-up-from-an-invitation) while sign-up is closed. Unset leaves it to Platform Settings (default on) |
+| `MIABI_WORKSPACE_CREATION` | — | `anyone`, `except_invited` or `admins_only`: [who can create workspaces](/workspaces/organizations#who-can-create-workspaces). Unset leaves it to Platform Settings (default `except_invited`). Any other value refuses to boot |
 
 ## Licensing
 
@@ -375,14 +375,14 @@ Self-service sign-up is off until you turn it on. See [Authentication](/docs/sec
 |----------|---------|-------------|
 | `MIABI_LICENSE` | — | The signed license token itself, auto-installed on boot. Wins over `MIABI_LICENSE_FILE`; a DB-installed license still wins over both. The installer's `--license-file` sets it |
 | `MIABI_LICENSE_FILE` | — | Path to a signed license token auto-installed on boot (air-gapped / IaC friendly). A newer DB-installed license still wins |
-| `MIABI_BILLING_ENROLMENT_CODE` | — | One-time code that [connects the instance to Miabi Console](/docs/administration/miabi-console) at boot. Needs `MIABI_BILLING_API_ENABLED=true`; a code already used is ignored |
+| `MIABI_BILLING_ENROLMENT_CODE` | — | One-time code that [connects the instance to Miabi Console](/administration/miabi-console) at boot. Needs `MIABI_BILLING_API_ENABLED=true`; a code already used is ignored |
 
 ## Platform backups
 
-The [platform backup](/docs/administration/platform-backup) destination, schedule, retention and
+The [platform backup](/administration/platform-backup) destination, schedule, retention and
 passphrase can be set with `MIABI_PLATFORM_BACKUP_*` variables instead of the admin page. When set,
 the environment wins and the matching fields are locked in the UI — see
-[Configuring from the environment](/docs/administration/platform-backup#configuring-from-the-environment)
+[Configuring from the environment](/administration/platform-backup#configuring-from-the-environment)
 for the full list.
 
 ## Advanced
@@ -391,7 +391,7 @@ for the full list.
 |----------|---------|-------------|
 | `MIABI_DEV_MODE` | `false` | Relax production guards. Never enable on a public instance |
 | `MIABI_OPENAPI_DOCS` | `true` | Serve the interactive API reference at `/docs` |
-| `MIABI_MARKETPLACE_URL` | `https://marketplace.miabi.io` | Where templates are synced from. A server base URL fetches `/v1/export`; a `.json` URL (e.g. a release asset) is fetched as-is. Set to an explicit empty value to disable syncing (offline kill switch). Pointing it at **your own** catalog requires an Enterprise license — see [private template registry](/docs/marketplace/overview#running-your-own-catalog) |
+| `MIABI_MARKETPLACE_URL` | `https://marketplace.miabi.io` | Where templates are synced from. A server base URL fetches `/v1/export`; a `.json` URL (e.g. a release asset) is fetched as-is. Set to an explicit empty value to disable syncing (offline kill switch). Pointing it at **your own** catalog requires an Enterprise license — see [private template registry](/marketplace/overview#running-your-own-catalog) |
 | `MIABI_DELETION_GRACE_DAYS` | `7` | Days an admin-scheduled account deletion waits before the data is purged |
 | `MIABI_RESTORE_MAX_MB` | `1024` | Max size of an uploaded database dump for restore |
 | `MIABI_STORAGE_USAGE_ENABLED` | `true` | Periodically measure each volume's real on-disk usage (`docker system df`) and cache it, so the UI shows declared-vs-used. Off ⇒ no filesystem walks; the UI shows declared sizes only |
@@ -406,10 +406,10 @@ for the full list.
 Per-workspace roles are **Owner > Admin > Developer > Viewer**. The **platform admin** is seeded on
 first boot from `MIABI_ADMIN_EMAIL` / `MIABI_ADMIN_PASSWORD`; that account manages nodes and
 platform-wide settings. See
-[Roles & Permissions](/docs/workspaces/roles-and-permissions) and
-[Platform Admin](/docs/administration/platform-admin).
+[Roles & Permissions](/workspaces/roles-and-permissions) and
+[Platform Admin](/administration/platform-admin).
 
 ## Next steps
 
-- [Quick Start](/docs/getting-started/quickstart) — deploy your first application.
-- [Security](/docs/security/authentication) — harden your instance.
+- [Quick Start](/getting-started/quickstart) — deploy your first application.
+- [Security](/security/authentication) — harden your instance.

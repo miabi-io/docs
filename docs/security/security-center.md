@@ -41,7 +41,7 @@ Miabi refuses to save an override that loosens it, and ignores one if the platfo
 underneath it, unless the platform rule has **Allow exceptions** set.
 
 Every denial and every audit-mode "would deny" is written to the **Events** tab and to the
-[audit log](/docs/security/siem), so it reaches your SIEM with no extra configuration. Changes to a
+[audit log](/security/siem), so it reaches your SIEM with no extra configuration. Changes to a
 policy are recorded too, with the old and new settings. Events older than 180 days are pruned from
 the Security Center; the audit log keeps its own retention.
 
@@ -112,7 +112,7 @@ The allowlist uses the client address Miabi resolves. Behind a proxy or load bal
 passes the real client address, or every admin may be refused.
 :::
 
-The unlock accepts only a TOTP code today. [Passkeys](/docs/security/passkeys) work for sign-in but are not yet
+The unlock accepts only a TOTP code today. [Passkeys](/security/passkeys) work for sign-in but are not yet
 accepted as an unlock factor, and an admin PIN and SSO step-up are not available yet.
 
 ### Locked out

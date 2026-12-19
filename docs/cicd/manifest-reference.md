@@ -7,11 +7,11 @@ description: Every miabi.io/v1 kind and field accepted by apply and GitOps — A
 # Manifest reference
 
 Every resource Miabi can manage declaratively, and every field its `spec` accepts. One schema drives
-all four consumers: the [apply API](/docs/cicd/gitops#one-shot-apply), [GitOps
-reconciliation](/docs/cicd/gitops), the [`miabi` CLI](/docs/cicd/cli), and the [Terraform provider](/docs/cicd/terraform).
+all four consumers: the [apply API](/cicd/gitops#one-shot-apply), [GitOps
+reconciliation](/cicd/gitops), the [`miabi` CLI](/cicd/cli), and the [Terraform provider](/cicd/terraform).
 
 Manifests are **strictly parsed** — an unknown key is an error, not a silently ignored typo. The
-[VS Code extension](/docs/cicd/vscode) completes and validates them against this schema as you type.
+[VS Code extension](/cicd/vscode) completes and validates them against this schema as you type.
 
 ## Document shape
 
@@ -26,7 +26,7 @@ spec: {}                    # kind-specific
 ```
 
 The installer's `install.miabi.io/v1` `ControlPlane` document is a separate format, not a resource you
-apply here — see [Install manifest](/docs/administration/install-manifest).
+apply here — see [Install manifest](/administration/install-manifest).
 
 A file may hold many documents separated by `---`, and a Git source may spread them over many files
 in a directory — they are all parsed into one bundle.
@@ -163,10 +163,10 @@ spec:
 | `command` | Replaces the image's `CMD` (argv form). Omit it to keep the image's. |
 | `entrypoint` | Replaces the image's `ENTRYPOINT` (argv form); `command` is passed to it as arguments. `[""]` clears the image's entrypoint, so `command` runs on its own. Omit it to keep the image's. Not allowed with `source.build.method: buildpack`, whose launcher is the entrypoint. See [command and entrypoint](#command-and-entrypoint). |
 | `stack` | Must name a [`Stack`](#stack) **in the same bundle**. Members share a network and resolve each other by name. Joins the app to the stack on create, and moves it when changed; omit it to keep a membership set in the console. A single-app export leaves it out, since it carries no Stack. |
-| `placement.location` | The [location](/docs/nodes/cluster-mode#locations) the app is created in, by name. Omit it to use its stack's location; else, when every database it references sits in one location, that location; else the workspace default. An app that mounts a volume is created on that volume's node. Fixed once created — see [locations](#locations). |
-| `placement.constraints` | Service only. Swarm placement constraints, such as `node.labels.disk==ssd` or `node.role!=manager`, narrowing the nodes of the app's location it runs on. An empty list clears them; omitting the field keeps them. A plan's [node pool](/docs/nodes/cluster-mode#node-pools) still applies on top. |
-| `placement.node` | A node of the app's location, by its [node name](/docs/nodes/node-placement#node-names). A container runs there; a service gets it as a constraint at each deploy. Omitting it keeps the current pin. See [pinning to a node](#pinning-to-a-node). |
-| `deployment.runtime` | `container` (default) runs one Docker container; `service` runs a replicated Swarm service, which needs a location that runs a swarm — see [cluster mode](/docs/nodes/cluster-mode). Omitted, `replicas` above 1, `deployment.update` or `placement.constraints` make the app a service; otherwise a new app is a container and an existing app keeps its runtime. Stated, a change converges, and it always wins. |
+| `placement.location` | The [location](/nodes/cluster-mode#locations) the app is created in, by name. Omit it to use its stack's location; else, when every database it references sits in one location, that location; else the workspace default. An app that mounts a volume is created on that volume's node. Fixed once created — see [locations](#locations). |
+| `placement.constraints` | Service only. Swarm placement constraints, such as `node.labels.disk==ssd` or `node.role!=manager`, narrowing the nodes of the app's location it runs on. An empty list clears them; omitting the field keeps them. A plan's [node pool](/nodes/cluster-mode#node-pools) still applies on top. |
+| `placement.node` | A node of the app's location, by its [node name](/nodes/node-placement#node-names). A container runs there; a service gets it as a constraint at each deploy. Omitting it keeps the current pin. See [pinning to a node](#pinning-to-a-node). |
+| `deployment.runtime` | `container` (default) runs one Docker container; `service` runs a replicated Swarm service, which needs a location that runs a swarm — see [cluster mode](/nodes/cluster-mode). Omitted, `replicas` above 1, `deployment.update` or `placement.constraints` make the app a service; otherwise a new app is a container and an existing app keeps its runtime. Stated, a change converges, and it always wins. |
 | `deployment.replicas` | 1–100. Above 1 runs the app as a service, so `runtime: service` can be left out. `replicas: 1` never changes the runtime: a service scaled to one stays a service, and turning it back into a container takes `runtime: container`. Omit it to keep the count the app runs at, so a scale made in the console is not undone. |
 | `deployment.strategy` | How a new release replaces the running one: `recreate`, `rolling` (default) or `canary`. **Omit it** to leave whatever the app is configured with in the console. A canary needs a running release to shift traffic against, so the first deploy of an app is always a straight rollout. Canary weights and interval stay console-side — they tune a rollout in flight rather than describing desired state. |
 | `deployment.update` | Service only. `parallelism` tasks are replaced at a time, with `delaySeconds` between batches. Omit it to keep the app's setting. Setting it, `deployment.replicas` above 1 or `placement.constraints` alongside `runtime: container` is an error, not a silent no-op. |
@@ -175,18 +175,18 @@ spec:
 | `env` / `secretEnv` | Every `secretEnv` key must also appear in `env`. Values support [interpolation](#interpolation). A key that reads a secret or a database credential (`{{ .secrets.* }}`, `{{ .databases.<name>.password }}`, `.uri`) needs no `secretEnv`: it is stored as a vault reference and resolved at deploy, and a credential that has to be stored as its value is encrypted automatically — see [secrets in env](#secrets-in-env). List a key under `secretEnv` when you write a sensitive value into the manifest literally. |
 | `mounts` | Exactly one of `volume` or `config`, and both must be declared in the same bundle. Mounts may nest: a config file mounted inside a volume's path is layered over the volume, so the app sees the config file there and the rest of the volume stays writable — useful for an image that writes into its own config directory. `key` and `mode` are valid only with a `config` — setting them on a volume mount is an error, not a silent no-op. A config mount is always read-only. Privileged host binds are **not** manifest-expressible. |
 | `reloadPolicy` | `restart` (default) redeploys the app when a mounted [`Config`](#config)'s content changes; `none` leaves it running, for apps that watch their own config file. |
-| `miabiEnv` | `false` stops Miabi setting its [`MIABI_*` variables](/docs/applications/environment-variables#variables-miabi-sets) in the app and its jobs. Omit it to keep the choice made in the console; stated, a change converges at the next deploy. |
-| `reconcile.policy` | The app's [control manager](/docs/operations/reconciliation#per-app-override) override: `inherit` (default) follows the platform, `off`, `observe` or `enforce`. Omit it to keep the console's choice. |
-| `reconcile.restartExternalStops` | `true` lets an enforcing control manager start the app's container again after it is [stopped outside Miabi](/docs/operations/reconciliation#containers-stopped-outside-miabi). Omit it to keep the console's choice. |
-| `security.runAsUser` | The account the container runs as — `uid`, `uid:gid`, `name` or `name:group` — like `docker run --user`. Omit to keep the image's own user. A workspace under the [restricted security profile](/docs/security/container-security-profile) must give a non-root **numeric** uid; a name is refused there, since the image decides what it maps to. Attached volumes are chowned to it on deploy. |
+| `miabiEnv` | `false` stops Miabi setting its [`MIABI_*` variables](/applications/environment-variables#variables-miabi-sets) in the app and its jobs. Omit it to keep the choice made in the console; stated, a change converges at the next deploy. |
+| `reconcile.policy` | The app's [control manager](/operations/reconciliation#per-app-override) override: `inherit` (default) follows the platform, `off`, `observe` or `enforce`. Omit it to keep the console's choice. |
+| `reconcile.restartExternalStops` | `true` lets an enforcing control manager start the app's container again after it is [stopped outside Miabi](/operations/reconciliation#containers-stopped-outside-miabi). Omit it to keep the console's choice. |
+| `security.runAsUser` | The account the container runs as — `uid`, `uid:gid`, `name` or `name:group` — like `docker run --user`. Omit to keep the image's own user. A workspace under the [restricted security profile](/security/container-security-profile) must give a non-root **numeric** uid; a name is refused there, since the image decides what it maps to. Attached volumes are chowned to it on deploy. |
 | `security.readOnlyRootFilesystem` | Mounts the container's root filesystem read-only. Volumes stay writable, so an image that writes elsewhere, such as `/tmp`, needs a volume there or it fails to start. One-off jobs keep a writable filesystem. |
 | `security.noNewPrivileges` | Stops a process gaining privileges through setuid binaries. The restricted security profile always sets it, so `false` is refused there rather than silently overridden. |
-| `security.capabilities` | `add` grants [capabilities](/docs/applications/capabilities-and-devices) from the allow-list, in a privileged workspace; `drop` removes any Linux capability, or `ALL` to keep only what `add` grants. The `CAP_` prefix is optional; a capability both added and dropped is an error. |
-| `security.devices` | Host devices exposed to the container — see [capabilities & devices](/docs/applications/capabilities-and-devices). Not allowed on a service. |
+| `security.capabilities` | `add` grants [capabilities](/applications/capabilities-and-devices) from the allow-list, in a privileged workspace; `drop` removes any Linux capability, or `ALL` to keep only what `add` grants. The `CAP_` prefix is optional; a capability both added and dropped is an error. |
+| `security.devices` | Host devices exposed to the container — see [capabilities & devices](/applications/capabilities-and-devices). Not allowed on a service. |
 | `healthcheck` | How a deploy knows the new release is up — see [health checks](#health-checks). Only the fields stated are applied; omit the block to keep the app's current check. |
 | `resources` | Omitted fields mean unlimited / none. |
 | `source` | Build the image from Git instead of pulling one — see [Building from source](#building-from-source). Mutually exclusive with `image`. |
-| `containerLabels` | Reserved namespaces (`io.miabi.*`, `com.docker.*`) are stripped rather than rejected. See [container labels](/docs/applications/container-labels). |
+| `containerLabels` | Reserved namespaces (`io.miabi.*`, `com.docker.*`) are stripped rather than rejected. See [container labels](/applications/container-labels). |
 
 Every `security` field is the manifest's to state: an omitted one means the container default, so
 removing a field from the file converges the app back to it. Hardening layers on top of the
@@ -246,7 +246,7 @@ spec:
 - `node` is refused together with a `node.id==` or `node.hostname==` constraint, since both would
   choose the node. Label and role constraints combine with it.
 - Whether workspace members may pin at all is set by the platform and the plan; see
-  [who can choose a node](/docs/nodes/node-placement#who-can-choose-a-node).
+  [who can choose a node](/nodes/node-placement#who-can-choose-a-node).
 
 For anything finer than one named node, use `placement.constraints` on a service:
 
@@ -260,7 +260,7 @@ For anything finer than one named node, use `placement.constraints` on a service
 
 Each constraint must read `<attribute>==<value>` or `<attribute>!=<value>`, and all of them must hold
 at once. The node must belong to the app's location, and to the plan's
-[node pool](/docs/nodes/cluster-mode#node-pools) if there is one. A pin no node satisfies is
+[node pool](/nodes/cluster-mode#node-pools) if there is one. A pin no node satisfies is
 accepted, but the service never starts: Swarm leaves its tasks pending.
 
 Constraints apply to services only; a container app is pinned with `placement.node`.
@@ -431,10 +431,10 @@ The two exposure knobs are orthogonal, and a port may use either, both, or neith
   request any host port (`1`–`65535`), so infrastructure that has to sit on a fixed port — `25`,
   `53`, `443` — can be published from a manifest. In a workspace that is **not** privileged, the
   binding is created pending and publishes only once a platform admin approves it — see
-  [moderating host ports](/docs/administration/workspace-oversight#moderating-host-ports).
+  [moderating host ports](/administration/workspace-oversight#moderating-host-ports).
 
 A port with neither is reachable only from inside the app's networks — which is what you want when a
-[label-driven proxy](/docs/networking/reverse-proxy-and-traefik) fronts it.
+[label-driven proxy](/networking/reverse-proxy-and-traefik) fronts it.
 
 ### Primary port
 
@@ -514,7 +514,7 @@ spec:
 With `placement.node`, the database lands only on an instance on that node: `auto` and `shared` reuse
 a compatible instance there, and `auto` provisions one there when none fits — never one on another
 node of the location. The node is fixed once the database exists, and refused on a
-[shared storage class](/docs/storage/storage-classes), whose failover a pin would undo.
+[shared storage class](/storage/storage-classes), whose failover a pin would undo.
 
 An empty `version` matches an instance at any version. Changing `version` on an existing database is
 refused — its data is not migrated automatically: keep the old version, or delete the database to
@@ -559,7 +559,7 @@ for them, since `metadata.name` already names the instance, and `instance: share
 
 `backup` keeps a backup schedule for the database. Backups are written to the workspace backup
 target, encrypted and verified according to the
-[workspace backup settings](/docs/storage/backup-targets); the manifest carries no passphrase or key.
+[workspace backup settings](/storage/backup-targets); the manifest carries no passphrase or key.
 
 | Field | Meaning |
 |---|---|
@@ -575,10 +575,10 @@ don't all dump at the same moment. A cron expression is used as written.
 Omitted, the database keeps whatever schedules it has, so a first GitOps apply never deletes the
 ones created in the console. A declared schedule shows as **manifest** in the console and can't be
 deleted there; schedules created by hand on the same database are left alone. `backup` is refused on
-Redis, whose data is covered by a [volume backup](/docs/storage/backups#volume-archives).
+Redis, whose data is covered by a [volume backup](/storage/backups#volume-archives).
 
 `resources` limits the database's instance: `memory` (with `Ki`, `Mi` or `Gi`) and `cpu` in cores, the
-engine tuned to the memory — see [resource sizing](/docs/databases/provisioning#resource-sizing).
+engine tuned to the memory — see [resource sizing](/databases/provisioning#resource-sizing).
 Stating them gives the database an instance of its own, since one it reused would already run with
 another's size: `auto` provisions a new instance instead of reusing one, and `shared` with
 `resources` is an error.
@@ -593,7 +593,7 @@ Omitted, the instance keeps whatever limits it has, so a size set in the console
 default is left alone. A stated limit converges, restarting the instance, and `"0"` removes it. A
 database whose instance also hosts other databases cannot converge a size; change it on the instance.
 
-With Enterprise [database sizes](/docs/workspaces/plans-and-quotas#database-sizes), `resources.size`
+With Enterprise [database sizes](/workspaces/plans-and-quotas#database-sizes), `resources.size`
 names a size instead of `memory` and `cpu` (setting both is an error). In a workspace whose plan offers
 sizes, plain `memory` and `cpu` get the smallest offered size covering them.
 
@@ -604,7 +604,7 @@ appears under that app with its scoped connection revealable there.
 :::warning
 Engine and version changes are **not** converged in place — that would recreate the data. Such a
 change fails the apply rather than destroying the database; migrate with a
-[version upgrade](/docs/databases/version-upgrades) instead.
+[version upgrade](/databases/version-upgrades) instead.
 :::
 
 ---
@@ -646,7 +646,7 @@ refused: [declare them as a `Database`](#redis-and-libsql).
 
 | Change | What happens |
 |---|---|
-| `version` | The instance is [upgraded](/docs/databases/version-upgrades) in place or by dump and restore; a downgrade is refused. Omitted, the instance keeps its version. |
+| `version` | The instance is [upgraded](/databases/version-upgrades) in place or by dump and restore; a downgrade is refused. Omitted, the instance keeps its version. |
 | `resources` | Converged in place, restarting the instance. Omitted, the instance keeps its limits. |
 | `engine`, `placement.location`, `placement.node`, `storageClass` | Refused: delete the instance and apply again. |
 
@@ -683,7 +683,7 @@ Recovery points already in the bucket are kept.
 
 ### `recoveryPoints`
 
-A [recovery point](/docs/storage/backups#recovery-points) backs up every database on the instance as one sealed,
+A [recovery point](/storage/backups#recovery-points) backs up every database on the instance as one sealed,
 verified set, including databases that other manifests declare. It is an Enterprise feature
 (`recovery_points`) and needs the workspace S3 backup target. A manifest that declares it on Community
 Edition, or without the S3 target, fails at plan time instead of skipping the block.
@@ -730,7 +730,7 @@ spec:
 
 ### `storageClass`
 
-Names the [storage class](/docs/storage/storage-classes) the volume is created on — which of the
+Names the [storage class](/storage/storage-classes) the volume is created on — which of the
 operator's disks holds its data.
 
 **Omit it and the manifest stays portable**: an unstated class means "whatever this install
@@ -778,20 +778,20 @@ spec:
 | `minNumbers` | `0` | Minimum digits. |
 | `minSpecial` | `0` | Minimum symbols. Setting it implies `symbols: true`; an explicit `symbols: false` wins, and no symbols are generated. |
 
-These are the same options the console's [generator](/docs/secrets/overview) exposes, drawing from
+These are the same options the console's [generator](/secrets/overview) exposes, drawing from
 the same alphabet — so a policy written here and the same policy set in the UI produce comparable
 values. Minimums that exceed `length` are trimmed rather than silently ignored, symbols first.
 
 Secret values are **write-only**: never read back, never shown in a plan, and never diffed. An
 existing secret is treated as in sync, so a bundle can safely re-apply without churning values.
-Rotate through the [vault](/docs/secrets/overview) or the API.
+Rotate through the [vault](/secrets/overview) or the API.
 
 ---
 
 ## SealedSecret
 
 A vault secret whose value is sealed to the workspace's public key, so the manifest is safe to commit.
-Make one with `miabi secrets seal NAME`. See [Sealed secrets](/docs/secrets/sealed-secrets).
+Make one with `miabi secrets seal NAME`. See [Sealed secrets](/secrets/sealed-secrets).
 
 ```yaml
 apiVersion: miabi.io/v1
@@ -824,7 +824,7 @@ is.
 
 A set of named configuration files, mounted into applications as read-only files — the file-shaped
 counterpart to a `Secret`. Content is encrypted at rest and rendered like app `env` before it is
-stored. See [Configuration files](/docs/secrets/configs) for the full model.
+stored. See [Configuration files](/secrets/configs) for the full model.
 
 ```yaml
 apiVersion: miabi.io/v1
@@ -851,7 +851,7 @@ spec:
 | `delimiters` | Exactly two distinct, non-empty markers, replacing `{{ }}` for this config only. Use it for files whose own syntax is `{{ }}` (Prometheus annotations, Grafana dashboards). |
 
 **Limits:** 256 KB per file, 512 KB total. The per-file cap is what matters — in
-[cluster mode](/docs/nodes/cluster-mode) each file becomes a Docker config object, and Docker caps
+[cluster mode](/nodes/cluster-mode) each file becomes a Docker config object, and Docker caps
 those at 500 KB, so a larger file would validate here and fail at deploy.
 
 Mount it from an [`Application`](#application):
@@ -951,7 +951,7 @@ for a GitSource, which the control plane clones itself.
 
 ## GitSource
 
-A [GitOps](/docs/cicd/gitops) project: a repository path of manifests the workspace keeps reconciled.
+A [GitOps](/cicd/gitops) project: a repository path of manifests the workspace keeps reconciled.
 Applying one creates the project and syncs it straight away; with `syncPolicy: auto` it then stays in
 step with Git.
 
@@ -983,7 +983,7 @@ spec:
 | `requireSealedSecrets` | `false` | Refuse a sync while any `Secret` carries a plaintext `value`. |
 | `deletePolicy` | `orphan` | What deleting the project does to the resources it created: `orphan` leaves them running, `cascade` tears them down. |
 
-These are the [source options](/docs/cicd/gitops#source-options) of the console, plus `deletePolicy`.
+These are the [source options](/cicd/gitops#source-options) of the console, plus `deletePolicy`.
 `orphan` is the default so that pruning a project by mistake never takes its apps with it.
 
 A project's name is fixed once it is created: it is the handle manifests and nested projects address
@@ -1042,12 +1042,12 @@ backend, so the app keeps running while a migration or a deploy happens behind a
 response. Because a manifest is the desired state, **removing the block resumes traffic** — an
 apply un-parks a route that was parked by hand in the console. Details, including how the response
 is rendered as plain text, JSON, or XML depending on the caller, are in
-[Routing & middlewares](/docs/networking/routing-and-middlewares#maintenance-mode).
+[Routing & middlewares](/networking/routing-and-middlewares#maintenance-mode).
 
 **`maintenance.html`** is the page browsers get instead of `message`. It is compared with surrounding
 whitespace trimmed, so a YAML block scalar's trailing newline is not a change, and a plan shows it as
 a size and hash rather than printing the page. See
-[An HTML page for browsers](/docs/networking/routing-and-middlewares#an-html-page-for-browsers).
+[An HTML page for browsers](/networking/routing-and-middlewares#an-html-page-for-browsers).
 
 A parked route still reports its sync status as *live*: the gateway is serving it, it is simply
 serving your notice.
@@ -1159,7 +1159,7 @@ spec:
 **`rule` is free-form on purpose.** The shape belongs to the middleware type, and the gateway's own
 catalogue owns it — validating it a second time here would be a copy that drifts the moment the
 catalogue gains a field. A malformed rule is refused when you apply, naming the field at fault. The
-[middleware reference](/docs/middlewares/overview) documents every type and its rule.
+[middleware reference](/middlewares/overview) documents every type and its rule.
 
 **Secrets in a rule are interpolated and then encrypted at rest.** Write `{{ .secrets.name }}`
 rather than a literal password, so the credential lives in the vault and the manifest is safe to
@@ -1210,7 +1210,7 @@ spec:
 | `concurrencyPolicy` | What a fire does while the previous run is active: start another, skip this fire, or cancel the running one. |
 | `suspend` | Only compared when stated. Leave it out and a pause made in the console survives the next sync. |
 | `env` / `secretEnv` | The run's own variables, added on top of the app's and replacing any of the same name. Values support [interpolation](#interpolation) as an application's env does: a secret or database credential is kept as a vault reference and resolved when the run starts. List a key under `secretEnv` to store a literal value encrypted. Owned by the manifest: a key removed from `env` is removed from the schedule. |
-| `inheritEnv` | `true` (default) runs with the app's and its stack's variables. `false` runs with only `env` and the [`MIABI_*` variables](/docs/applications/environment-variables#variables-miabi-sets), for an `image` that shouldn't see the app's secrets. Volumes, networks and the user are unchanged. |
+| `inheritEnv` | `true` (default) runs with the app's and its stack's variables. `false` runs with only `env` and the [`MIABI_*` variables](/applications/environment-variables#variables-miabi-sets), for an `image` that shouldn't see the app's secrets. Volumes, networks and the user are unchanged. |
 | `placement.node` | The node every run lands on, inside the app's location. Omitted, a run follows the app: its pin, else the node of its node-local volumes, else its node. A node away from a node-local volume the app mounts is refused, since the run would see an empty volume. There is no `placement.location`: a run always lands in its app's location. Job placement is manifest-only; the console and the job API have no node field, and a console edit keeps a manifest's pin. |
 
 A CronJob a GitOps source owns is read-only in the console: **Run now**, pause and resume still work
@@ -1366,7 +1366,7 @@ Config's file contents are rendered as templates before they are applied. Four c
 | `{{ .databases.<name>.host }}` | A managed database's connection details. Also `.port`, `.user`, `.password`, `.name`, `.uri` (or its alias `.url`), and, with [`readOnlyUser: true`](#database), `.readonly_user`, `.readonly_password` and `.readonly_uri`. Bare `{{ .databases.<name> }}` yields the URI. |
 | `{{ .applications.<name>.url }}` | Another application's address. Also `.host`, `.port`, `.scheme`. Bare `{{ .applications.<name> }}` yields the URL. |
 | `{{ .secrets.<name> }}` | A workspace secret. In `env` it is kept as a reference and resolved **at deploy** — see [secrets in env](#secrets-in-env). Elsewhere, its value is resolved at apply time. |
-| `{{ .inputs.<key> }}` | Marketplace templates only — see [creating a template](/docs/marketplace/creating-a-template). |
+| `{{ .inputs.<key> }}` | Marketplace templates only — see [creating a template](/marketplace/creating-a-template). |
 
 Helper functions: `randAlphaNum`, `randHex`, `base64`, `default`, `lower`, `upper`.
 
@@ -1459,7 +1459,7 @@ markers, so only the references you meant are substituted.
 ### Secrets in env
 
 In application and Stack `env`, a secret reference is **never stored as its value**. Apply saves it
-as the vault reference `${{ secrets.NAME }}`, the same form [env vars](/docs/applications/environment-variables)
+as the vault reference `${{ secrets.NAME }}`, the same form [env vars](/applications/environment-variables)
 set in the console use, and the secret is read into the container each time the app deploys:
 
 ```yaml
@@ -1488,7 +1488,7 @@ stored as its value, still encrypted without a `secretEnv` entry; rotating the s
 A Middleware `rule` and Config files resolve `{{ .secrets.NAME }}` at apply time; a Middleware `rule`
 is then encrypted at rest, and a rotated secret converges on the next apply. A Config whose files set
 `delimiters` can instead carry the runtime form `${{ secrets.NAME }}`, resolved for each app that
-mounts it — see [configs](/docs/secrets/configs#referencing-secrets-and-app-env). A [Registry](#registry) `password`
+mounts it — see [configs](/secrets/configs#referencing-secrets-and-app-env). A [Registry](#registry) `password`
 takes either form, as its table shows.
 :::
 
@@ -1656,7 +1656,7 @@ GitOps diff view runs the same check.
 
 ## Related
 
-- [GitOps](/docs/cicd/gitops) — continuous reconciliation from a Git source.
-- [CLI](/docs/cicd/cli) — `miabi apply`, `miabi delete`, and the rest.
-- [Creating a marketplace template](/docs/marketplace/creating-a-template) — the same resources,
+- [GitOps](/cicd/gitops) — continuous reconciliation from a Git source.
+- [CLI](/cicd/cli) — `miabi apply`, `miabi delete`, and the rest.
+- [Creating a marketplace template](/marketplace/creating-a-template) — the same resources,
   packaged with user inputs.

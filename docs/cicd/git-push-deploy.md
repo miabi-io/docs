@@ -11,11 +11,11 @@ change up. Two things can act on a push:
 
 | Listener | What a push does | Set up in |
 |---|---|---|
-| A **[pipeline](/docs/cicd/pipelines)** with an `on.push` trigger | Runs the pipeline at the pushed commit: build, test, then deploy the app it is bound to | The pipeline's **Push webhook** dialog |
-| A **[GitOps source](/docs/cicd/gitops)** | Reconciles the workspace against the manifests in the repository on its next sweep, when the source syncs automatically | The GitOps source |
+| A **[pipeline](/cicd/pipelines)** with an `on.push` trigger | Runs the pipeline at the pushed commit: build, test, then deploy the app it is bound to | The pipeline's **Push webhook** dialog |
+| A **[GitOps source](/cicd/gitops)** | Reconciles the workspace against the manifests in the repository on its next sweep, when the source syncs automatically | The GitOps source |
 
 A Git-backed application on its own does **not** redeploy when you push. Deploys of it are started from
-the console, the [CLI](/docs/cicd/cli), the API or [GitHub Actions](/docs/cicd/github-actions) — or by a
+the console, the [CLI](/cicd/cli), the API or [GitHub Actions](/cicd/github-actions) — or by a
 pipeline, as below.
 
 ![Push webhook setup for a pipeline](/img/screenshots/git-push-deploy.png)
@@ -25,7 +25,7 @@ pipeline, as below.
 1. **Give the app a pipeline.** The simplest is to commit a `.miabi/pipeline.yaml` to the repository. When
    you create a Git-source app from a repository that carries one, Miabi offers to adopt it, and from
    then on a deploy of that app runs through the pipeline. You can also create a pipeline in the console
-   and bind it to the app. See [Pipelines](/docs/cicd/pipelines).
+   and bind it to the app. See [Pipelines](/cicd/pipelines).
 2. **Add a push trigger** to the pipeline, listing the branches that should deploy:
 
    ```yaml
@@ -53,7 +53,7 @@ From then on:
    `X-Hub-Signature-256` HMAC, or GitLab's `X-Gitlab-Token` — and rejects anything else.
 3. If the pushed branch matches `on.push.branches`, a run starts, **pinned to the pushed commit**. A push to
    any other branch is accepted and ignored.
-4. The run builds the image on a [runner](/docs/cicd/runners), and its `deploy` step rolls out a new
+4. The run builds the image on a [runner](/cicd/runners), and its `deploy` step rolls out a new
    **deployment**. Traffic shifts to the new release using the app's deploy strategy; the previous release
    stays available for rollback.
 
@@ -71,7 +71,7 @@ role; treat it like any other credential.
 
 ## Push to reconcile a workspace
 
-A [GitOps source](/docs/cicd/gitops) applies the manifests in a repository to a workspace. An **automatic**
+A [GitOps source](/cicd/gitops) applies the manifests in a repository to a workspace. An **automatic**
 source reconciles every three minutes, so a push reaches the workspace within a few minutes with no
 webhook to configure. To apply a change sooner, or on a manual source, choose **Sync now** on the source.
 
@@ -86,7 +86,7 @@ To build from private repositories and deploy private images, Miabi stores two k
 
 Webhooks do not use these: each pipeline has its own webhook secret.
 
-Both are managed in the console and are **never stored in plain text and never logged**. See [Encryption](/docs/security/encryption) for how secrets are protected at rest.
+Both are managed in the console and are **never stored in plain text and never logged**. See [Encryption](/security/encryption) for how secrets are protected at rest.
 
 :::caution
 Grant credentials the least access they need — a deploy key or a scoped token rather than a personal account password — so a single connection can't reach more than it should.
@@ -103,9 +103,9 @@ Grant credentials the least access they need — a deploy key or a scoped token 
 
 ## Related
 
-- [Deploy from Git](/docs/applications/deploy-from-git)
-- [Pipelines](/docs/cicd/pipelines)
-- [GitOps](/docs/cicd/gitops)
-- [Encryption](/docs/security/encryption)
-- [GitHub Actions](/docs/cicd/github-actions) — deploy from your own workflow instead.
-- [Webhooks & notifications](/docs/cicd/webhooks-and-notifications) — outbound webhooks for deploy events.
+- [Deploy from Git](/applications/deploy-from-git)
+- [Pipelines](/cicd/pipelines)
+- [GitOps](/cicd/gitops)
+- [Encryption](/security/encryption)
+- [GitHub Actions](/cicd/github-actions) — deploy from your own workflow instead.
+- [Webhooks & notifications](/cicd/webhooks-and-notifications) — outbound webhooks for deploy events.

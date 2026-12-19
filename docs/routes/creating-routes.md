@@ -12,9 +12,9 @@ Every route can be made two ways: in the **console**, or in a **manifest** you a
 Before you start:
 
 - The app has a **container port** declared — the port its process listens on inside the container.
-  See [Declare a container port](/docs/applications/exposing-your-app#first-declare-a-container-port).
+  See [Declare a container port](/applications/exposing-your-app#first-declare-a-container-port).
 - The host's **domain is registered** in the workspace, and verified for the route to go live. See
-  [Domains](/docs/networking/domains).
+  [Domains](/networking/domains).
 - The host's DNS **points at the gateway**, so certificates can be issued and visitors arrive.
 
 ## A single app on a hostname
@@ -69,7 +69,7 @@ The form checks each host before you save:
 | Shown in | Means | Saving |
 |---|---|---|
 | Red | The host has a scheme (`https://`), a path or a port, or is not a valid name | Blocked: enter the bare host name |
-| Red | No domain of the workspace covers it, or its domain is suspended | Blocked: [add the domain](/docs/networking/domains) first |
+| Red | No domain of the workspace covers it, or its domain is suspended | Blocked: [add the domain](/networking/domains) first |
 | Amber | Its domain is not verified yet | Allowed: the route stays offline until the domain is verified |
 | Amber | The host is listed twice | Allowed: it is saved once |
 
@@ -113,7 +113,7 @@ spec:
 
 The longest matching path wins, so `/api/orders` goes to `api` and everything else to `frontend`,
 whatever order the routes were created in. See
-[How a request finds its route](/docs/routes/overview#how-a-request-finds-its-route).
+[How a request finds its route](/routes/overview#how-a-request-finds-its-route).
 
 ## A protected route
 
@@ -158,7 +158,7 @@ spec:
 ```
 
 The order is behaviour: here the rate limit rejects a flood before any password is checked. See
-[Order matters](/docs/middlewares/overview#order-matters).
+[Order matters](/middlewares/overview#order-matters).
 
 ## Restricting methods and using your own certificate
 
@@ -225,6 +225,6 @@ curl -I --resolve guestbook.example.com:443:<server-ip> https://guestbook.exampl
 | `401` / `429` | A middleware answered — auth or rate limit — before the app was reached. |
 | `502` | The route matched but the app did not answer — check the target port and that the app is running. |
 | `503` | The route is in maintenance. |
-| A certificate error | The certificate is not issued yet; port 80 must be reachable for ACME. See [TLS certificates](/docs/networking/tls-certificates). |
+| A certificate error | The certificate is not issued yet; port 80 must be reachable for ACME. See [TLS certificates](/networking/tls-certificates). |
 
 The route's page shows its sync status and, when it is offline, the reason.

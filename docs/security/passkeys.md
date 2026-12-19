@@ -14,7 +14,7 @@ elsewhere. Passkeys are part of the Community edition and are on by default.
 
 1. Go to **Account → Security**. The **Passkeys** card lists the passkeys you already have.
 2. Click **Add a passkey**.
-3. Confirm your current password. If [two-factor authentication](/docs/security/two-factor-auth) is
+3. Confirm your current password. If [two-factor authentication](/security/two-factor-auth) is
    on, also enter a current authenticator code.
 4. Optionally give it a **Name** (for example `Work laptop`), then click **Continue**.
 5. Follow your browser's or password manager's prompt to create the passkey.
@@ -29,7 +29,7 @@ also delete the passkey from your device or password manager afterwards.
 :::note Single sign-on accounts
 An account created by an OAuth/OIDC, SAML or SCIM provider has no Miabi password to confirm, so it
 can't manage passkeys: its sign-in strength belongs to the identity provider. Accounts that sign in
-with a local password or through [LDAP / Active Directory](/docs/security/sso#ldap--active-directory)
+with a local password or through [LDAP / Active Directory](/security/sso#ldap--active-directory)
 can.
 :::
 
@@ -43,7 +43,7 @@ Your password keeps working as a fallback.
 
 The usual account rules still apply to a passkey sign-in: a disabled account is refused, an
 unverified email is refused when the platform requires verification, a required password change is
-still enforced, and [enforced SSO](/docs/security/saml-and-scim#enforced-sso) refuses it for
+still enforced, and [enforced SSO](/security/saml-and-scim#enforced-sso) refuses it for
 non-admins.
 
 ## Passkeys and two-factor authentication
@@ -56,7 +56,7 @@ Keep TOTP enabled anyway. It still protects password sign-ins, and adding a new 
 TOTP code when two-factor is on.
 
 Passkeys are not yet accepted as a factor for the
-[admin console unlock](/docs/security/security-center#the-admin-console-unlock), which takes a TOTP code.
+[admin console unlock](/security/security-center#the-admin-console-unlock), which takes a TOTP code.
 
 ## Lost passkeys
 
@@ -88,5 +88,5 @@ restart Miabi after changing them.
 
 ## Related
 
-- [Two-Factor Authentication](/docs/security/two-factor-auth)
-- [Authentication](/docs/security/authentication)
+- [Two-Factor Authentication](/security/two-factor-auth)
+- [Authentication](/security/authentication)

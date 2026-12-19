@@ -6,7 +6,7 @@ description: Pipeline-as-code CI/CD in Miabi — build, test, scan, and deploy a
 
 # Pipelines
 
-**Pipelines** bring pipeline-as-code CI/CD to Miabi. You describe the ordered steps that turn a **specific commit** into an image and a release — test, build, scan, deploy — and Miabi runs them on a [build runner](/docs/cicd/runners), streaming logs and per-step status to the console.
+**Pipelines** bring pipeline-as-code CI/CD to Miabi. You describe the ordered steps that turn a **specific commit** into an image and a release — test, build, scan, deploy — and Miabi runs them on a [build runner](/cicd/runners), streaming logs and per-step status to the console.
 
 ![Pipeline runs](/img/screenshots/pipelines.png)
 
@@ -72,7 +72,7 @@ file instead. It can still be **disabled**, which is the switch to reach for whe
 :::note
 Adopting a repository pipeline lets whoever can push to the repository choose the images and commands a
 runner executes. A platform admin can turn adoption off for the whole install with **Allow pipelines from
-`.miabi/pipeline.yaml`** in [platform settings](/docs/operations/platform-settings); Git apps then always build
+`.miabi/pipeline.yaml`** in [platform settings](/operations/platform-settings); Git apps then always build
 directly.
 :::
 
@@ -84,7 +84,7 @@ checks out into the shared `/workspace` before the first step, and where a `uses
 | Bound to | Checks out | Pushes to | `uses: deploy` |
 |---|---|---|---|
 | An **application** | the app's Git repository, at the run's commit | `ws_<id>/<app-name>` | yes — deploys that app |
-| A **repository** | the registered [Git repository](/docs/applications/deploy-from-git), at the run's commit | `ws_<id>/pl_<pipeline-name>` | no |
+| A **repository** | the registered [Git repository](/applications/deploy-from-git), at the run's commit | `ws_<id>/pl_<pipeline-name>` | no |
 | Nothing | nothing — steps run against an empty workspace | — | no |
 
 Binding to a **repository** is how you build and push an image without an application attached: a
@@ -108,7 +108,7 @@ the same thing on another install. Names resolve within the workspace only.
 - Images land under `pl_<pipeline-name>` in your workspace's registry namespace, kept apart from
   application images so a pipeline and an unrelated app of the same name never collide.
 
-Each build is tagged by the repository's [version policy](/docs/cicd/versioning): `v1.0.0`, then a
+Each build is tagged by the repository's [version policy](/cicd/versioning): `v1.0.0`, then a
 patch bump per build, for a new pipeline. Pipelines created before versioning existed keep
 `run-<number>` tags until you enable it.
 
@@ -146,7 +146,7 @@ Each step is either a **container step** (`image` + `run`) or a **built-in** (`u
 
 ### `uses: build`
 
-Turns the checked-out workspace into an image — a **Dockerfile** build, or **Cloud Native Buildpacks** (see below) — pushes it to the [built-in registry](/docs/registry/overview), captures the digest, and records an [Image](/docs/registry/overview) with build provenance (which runner produced it).
+Turns the checked-out workspace into an image — a **Dockerfile** build, or **Cloud Native Buildpacks** (see below) — pushes it to the [built-in registry](/registry/overview), captures the digest, and records an [Image](/registry/overview) with build provenance (which runner produced it).
 
 These optional keys configure the build:
 
@@ -226,18 +226,18 @@ Builds reuse cached layers, so a run rebuilds only what changed. The cache is ke
 To rebuild from scratch:
 
 - **One step, always** — set `cache: false` on the `build` step.
-- **One run** — choose **Run without cache** on the pipeline, or **Re-run without cache** on a run (`no_cache: true` on the trigger or re-run API, `--no-cache` in the [CLI](/docs/cicd/cli)).
+- **One run** — choose **Run without cache** on the pipeline, or **Re-run without cache** on a run (`no_cache: true` on the trigger or re-run API, `--no-cache` in the [CLI](/cicd/cli)).
 - **An application's next build** — invalidate the app's build cache (`miabi apps invalidate-cache`). It applies to pipeline runs and direct deploys of that app alike.
 
 ### `uses: deploy`
 
-Deploys the image the `build` step produced, **by digest** — no rebuild: the node pulls exactly the digest the runner pushed. It targets the pipeline's bound app by default; `app: <name-or-id>` overrides the target. The deploy is queued once the whole run **succeeds**, so a failing later step stops it. This produces a normal Miabi [deployment](/docs/applications/overview) with the app's own deploy strategy, so releases, health checks, [canary](/docs/applications/canary-deployments) rollouts, and **rollback** all apply.
+Deploys the image the `build` step produced, **by digest** — no rebuild: the node pulls exactly the digest the runner pushed. It targets the pipeline's bound app by default; `app: <name-or-id>` overrides the target. The deploy is queued once the whole run **succeeds**, so a failing later step stops it. This produces a normal Miabi [deployment](/applications/overview) with the app's own deploy strategy, so releases, health checks, [canary](/applications/canary-deployments) rollouts, and **rollback** all apply.
 
 ## Triggers
 
 `on:` decides how a run starts — a run is always pinned to a specific commit:
 
-- **`push`** — your Git host's push webhook fires a run for the pushed commit, when the branch is in `branches` (an empty list matches every branch). See [Deploy on push](/docs/cicd/git-push-deploy).
+- **`push`** — your Git host's push webhook fires a run for the pushed commit, when the branch is in `branches` (an empty list matches every branch). See [Deploy on push](/cicd/git-push-deploy).
 - **`manual`** — the **Run now** button or `POST …/trigger` (HEAD of the app's ref, or a commit you pass).
 - **`schedule`** — a cron entry that runs the bound app's branch HEAD.
 
@@ -261,7 +261,7 @@ steps:
     run: npm ci && npm test
 ```
 
-Values may reference a [workspace secret](/docs/secrets/overview) as `${{ secrets.NAME }}`. The
+Values may reference a [workspace secret](/secrets/overview) as `${{ secrets.NAME }}`. The
 reference is resolved **by the control plane** when the job is dispatched — a runner never reads
 your vault — and the resolved value is masked out of the live log stream. A reference to a secret
 that does not exist fails the run before it starts, rather than running a build with a blank token.
@@ -281,7 +281,7 @@ A resolved secret travels to the runner and lives in that job's process environm
 duration of the step — the same trust already placed in a runner for registry credentials. A
 workspace's secrets are therefore only as protected as the runners registered to it, which is
 worth weighing before pointing a pipeline that references production credentials at a
-[self-hosted runner](/docs/cicd/runners) on a shared machine.
+[self-hosted runner](/cicd/runners) on a shared machine.
 :::
 
 :::caution
@@ -316,14 +316,14 @@ outside the build context.
 ### Provided by the runner
 
 The runner exports run context to every step as environment variables. A deployed app gets a
-different set, described in [Variables Miabi sets](/docs/applications/environment-variables#variables-miabi-sets).
+different set, described in [Variables Miabi sets](/applications/environment-variables#variables-miabi-sets).
 
 | Variable | Meaning |
 |----------|---------|
 | `MIABI_IMAGE` | Image ref the `build` step produced (`repo:tag`) — set for steps **after** build |
 | `MIABI_IMAGE_DIGEST` | Immutable `repo@sha256:…` form of the same image |
 | `MIABI_IMAGE_REPOSITORY` | The repository a `build` step pushes to |
-| `MIABI_VERSION` / `MIABI_IMAGE_TAG` | The run's [version](/docs/cicd/versioning) (`1.4.3`) and the tag it renders to (`v1.4.3`), when the repository has a version policy |
+| `MIABI_VERSION` / `MIABI_IMAGE_TAG` | The run's [version](/cicd/versioning) (`1.4.3`) and the tag it renders to (`v1.4.3`), when the repository has a version policy |
 | `MIABI_COMMIT` | Resolved commit the workspace was checked out at |
 | `MIABI_REF` / `MIABI_BRANCH` | The ref and branch the run builds |
 | `MIABI_PIPELINE` | The pipeline's name |
@@ -364,15 +364,15 @@ In the run view the step shows a red **failed** state with a `continue-on-error`
 
 ## Running & observing a run
 
-Runs execute on a registered [runner](/docs/cicd/runners); with no runner available, a run waits for one and then fails. The run view shows a **live stepper** — each step transitions running → succeeded/failed in real time over SSE — with **streaming logs** you can filter per step, plus the **built image** (repository, digest, commit, size, runner). Every run records its resolved commit and produced image, and the history is retained for audit.
+Runs execute on a registered [runner](/cicd/runners); with no runner available, a run waits for one and then fails. The run view shows a **live stepper** — each step transitions running → succeeded/failed in real time over SSE — with **streaming logs** you can filter per step, plus the **built image** (repository, digest, commit, size, runner). Every run records its resolved commit and produced image, and the history is retained for audit.
 
 A run is `pending` until a runner takes it, then `running`, and ends `succeeded`, `failed`, or `canceled`. It records what started it — `push`, `manual`, `schedule`, or `rerun`. **Re-run** starts a new run of the **same commit** (`POST …/runs/{runID}/rerun`). The pipelines list follows run transitions live, and the API exposes the same stream at `GET …/pipelines/runs/stream`.
 
-From a terminal, `miabi pipeline ls`, `miabi pipeline run <pipeline> [--branch …] [--commit …] [--no-cache]`, and `miabi pipeline rerun <run-id> [--no-cache]` do the same — see the [CLI](/docs/cicd/cli).
+From a terminal, `miabi pipeline ls`, `miabi pipeline run <pipeline> [--branch …] [--commit …] [--no-cache]`, and `miabi pipeline rerun <run-id> [--no-cache]` do the same — see the [CLI](/cicd/cli).
 
 ## Relation to deployments
 
-A pipeline's `deploy` step produces a **deployment** — the same release object you see everywhere in Miabi, so deployment history, health checks, and **rollback** all apply. Pipelines orchestrate *how* a release is produced; deployments are *what* gets produced. To deploy on every push, add a push trigger and webhook — see [Deploy on push](/docs/cicd/git-push-deploy).
+A pipeline's `deploy` step produces a **deployment** — the same release object you see everywhere in Miabi, so deployment history, health checks, and **rollback** all apply. Pipelines orchestrate *how* a release is produced; deployments are *what* gets produced. To deploy on every push, add a push trigger and webhook — see [Deploy on push](/cicd/git-push-deploy).
 
 ## A complete example
 
@@ -478,7 +478,7 @@ What each step does:
 | `version` | Exports `VERSION` to later steps through `$MIABI_ENV`, and writes it into the build context as a file. |
 | `build` | Builds `docker/api.Dockerfile` from `services/api`, with a [build arg](#uses-build), for both [platforms](#multi-platform-images). It sees no `env`, so the version reaches the image as the file `version` wrote. |
 | `scan` | Uses the per-job [registry credentials](#provided-by-the-runner) to pull the image it just built, by digest. |
-| `notify` | Reads a [workspace secret](/docs/secrets/overview), and the `VERSION` exported earlier. |
+| `notify` | Reads a [workspace secret](/secrets/overview), and the `VERSION` exported earlier. |
 | `deploy` | Queued only once the whole run succeeds, and deploys exactly the digest `build` pushed. |
 
 A few things to know before you copy it:
@@ -493,11 +493,11 @@ A few things to know before you copy it:
 
 ## Related
 
-- [Build runners](/docs/cicd/runners)
-- [Versioning](/docs/cicd/versioning)
-- [Container registry](/docs/registry/overview)
-- [GitOps](/docs/cicd/gitops)
-- [Deploy on push](/docs/cicd/git-push-deploy)
-- [GitHub Actions](/docs/cicd/github-actions) — build on GitHub's runners and deploy the result.
-- [Webhooks & notifications](/docs/cicd/webhooks-and-notifications)
-- [Examples](/docs/cicd/examples) — a ready `.miabi/pipeline.yaml` for Node.js, Go, Python, PHP, Laravel, Java and Spring Boot.
+- [Build runners](/cicd/runners)
+- [Versioning](/cicd/versioning)
+- [Container registry](/registry/overview)
+- [GitOps](/cicd/gitops)
+- [Deploy on push](/cicd/git-push-deploy)
+- [GitHub Actions](/cicd/github-actions) — build on GitHub's runners and deploy the result.
+- [Webhooks & notifications](/cicd/webhooks-and-notifications)
+- [Examples](/cicd/examples) — a ready `.miabi/pipeline.yaml` for Node.js, Go, Python, PHP, Laravel, Java and Spring Boot.

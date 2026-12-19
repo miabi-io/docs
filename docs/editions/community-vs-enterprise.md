@@ -15,7 +15,7 @@ Enterprise functionality is gated in two layers:
 1. **Build tag.** Enterprise features are compiled behind the `enterprise` build tag. A binary built without it links a **deny-all stub** in place of those features.
 2. **Signed license key.** Even in the Enterprise binary, features stay locked until they are unlocked at runtime by a **signed license key**, verified **offline** against a public key embedded in the binary.
 
-This means there is no hidden code path to "turn on" Enterprise in a Community build, and no network call is needed to validate a license. See [Licensing](/docs/editions/licensing) for how activation works.
+This means there is no hidden code path to "turn on" Enterprise in a Community build, and no network call is needed to validate a license. See [Licensing](/editions/licensing) for how activation works.
 
 ### Which artifact you run
 
@@ -35,13 +35,13 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 | Built-in container registry (local storage) | ✓ | ✓ |
 | Registry S3/MinIO storage | — | ✓ |
 | Volumes on the built-in `default` storage class | ✓ | ✓ |
-| [Storage classes](/docs/storage/storage-classes) — volumes on the disks you mount (bare metal, dedicated hosts) | ✓ unlimited | ✓ unlimited |
-| [Organizations](/docs/workspaces/organizations) — tenant realms owning workspaces, users, their own SSO and their own locations | the built-in `default` one | ✓ create more |
-| [Passkey](/docs/security/passkeys) (WebAuthn) sign-in | ✓ | ✓ |
+| [Storage classes](/storage/storage-classes) — volumes on the disks you mount (bare metal, dedicated hosts) | ✓ unlimited | ✓ unlimited |
+| [Organizations](/workspaces/organizations) — tenant realms owning workspaces, users, their own SSO and their own locations | the built-in `default` one | ✓ create more |
+| [Passkey](/security/passkeys) (WebAuthn) sign-in | ✓ | ✓ |
 | OAuth/OIDC SSO providers | one | multiple |
 | Hide an SSO provider from the login page | — | ✓ |
 | Workspace roles from OIDC group claims | — | ✓ |
-| [SAML 2.0 + enforced SSO · SCIM 2.0 provisioning](/docs/security/saml-and-scim) | — | ✓ |
+| [SAML 2.0 + enforced SSO · SCIM 2.0 provisioning](/security/saml-and-scim) | — | ✓ |
 | LDAP / Active Directory sign-in | — | ✓ |
 | Custom RBAC roles | — | ✓ |
 | Per-resource permission policies | — | ✓ |
@@ -55,13 +55,13 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 | Per-user workspace and membership limit overrides | — | ✓ |
 | Multi-cluster (clusters as locations, a gateway per cluster) | ✓ | ✓ |
 | Advanced multi-cluster: plan placement across clusters, locations and node pools | — | ✓ |
-| [Live location migration](/docs/applications/moving-between-locations): move an app with its volumes and databases | — | ✓ |
+| [Live location migration](/applications/moving-between-locations): move an app with its volumes and databases | — | ✓ |
 | Database sizes (named CPU and memory sizes, offered per plan) | — | ✓ |
 | Per-database backups and schedules | ✓ | ✓ |
-| [Recovery points](/docs/storage/backups#recovery-points) — a whole database instance, or a [volume](/docs/storage/backups#volume-recovery-points), as one set | restore, verify and delete existing ones; a manual volume backup is a plain archive | ✓ take, adopt and schedule |
+| [Recovery points](/storage/backups#recovery-points) — a whole database instance, or a [volume](/storage/backups#volume-recovery-points), as one set | restore, verify and delete existing ones; a manual volume backup is a plain archive | ✓ take, adopt and schedule |
 | Volume backup schedules | — | ✓ |
 | Platform announcements to user inboxes | — | ✓ |
-| [Platform maintenance](/docs/operations/maintenance): read-only or full, pause work, upgrade and restore in maintenance | ✓ | ✓ |
+| [Platform maintenance](/operations/maintenance): read-only or full, pause work, upgrade and restore in maintenance | ✓ | ✓ |
 | Scheduled maintenance windows | — | ✓ |
 | Platform (control-plane) backup & restore | — | ✓ |
 | Workspace analytics (all dashboards, read API, configurable retention) | ✓ | ✓ |
@@ -73,7 +73,7 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 | Platform-shared runner pool | ✓ unlimited | ✓ unlimited |
 | Offer only some shared runners to a plan | — | ✓ |
 | GPU workloads (NVIDIA passthrough) | ✓ | ✓ |
-| White-label [branding](/docs/administration/branding) (accent policy, logos, favicon, sign-in notice) | — | ✓ |
+| White-label [branding](/administration/branding) (accent policy, logos, favicon, sign-in notice) | — | ✓ |
 | Restricted (force non-root) security profile | — | ✓ |
 | Canary deployments (automatic ramp, or manual control with routing by header/cookie/query/IP) | ✓ | ✓ |
 | Support | Community (GitHub issues) | [Enterprise support](https://miabi.io/support) — commercial support and SLAs |
@@ -83,10 +83,10 @@ The Community edition includes the entire core platform — deploying apps, cust
 :::
 
 :::note
-Enterprise is about identity, governance and multi-tenancy, never about how much infrastructure you run: [organizations](/docs/workspaces/organizations) that turn one instance into several tenants, multiple and hidden SSO providers with group mapping, SAML, LDAP and SCIM, custom roles and per-resource policies, the audit log viewer with export and SIEM streaming, quota and per-user limit overrides, advanced multi-cluster placement and database sizes, announcements, platform backup, S3/MinIO storage for the container registry, a private template registry and image mirror, shared runners offered per plan, white-label branding, a restricted security profile, and analytics CSV export. It also adds [recovery points](/docs/storage/backups#recovery-points) that back up a whole database instance or a volume as one set. A commercial license also comes with [Enterprise support](https://miabi.io/support) — commercial support and SLAs, direct to the maintainers. A license can also set an explicit plan cap; see [Licensing](/docs/editions/licensing#limits).
+Enterprise is about identity, governance and multi-tenancy, never about how much infrastructure you run: [organizations](/workspaces/organizations) that turn one instance into several tenants, multiple and hidden SSO providers with group mapping, SAML, LDAP and SCIM, custom roles and per-resource policies, the audit log viewer with export and SIEM streaming, quota and per-user limit overrides, advanced multi-cluster placement and database sizes, announcements, platform backup, S3/MinIO storage for the container registry, a private template registry and image mirror, shared runners offered per plan, white-label branding, a restricted security profile, and analytics CSV export. It also adds [recovery points](/storage/backups#recovery-points) that back up a whole database instance or a volume as one set. A commercial license also comes with [Enterprise support](https://miabi.io/support) — commercial support and SLAs, direct to the maintainers. A license can also set an explicit plan cap; see [Licensing](/editions/licensing#limits).
 :::
 
 ## Where to go next
 
-- [Licensing](/docs/editions/licensing) — how the offline license key works and how to activate it.
-- [Roles & Permissions](/docs/workspaces/roles-and-permissions) — the workspace role model (custom roles are Enterprise).
+- [Licensing](/editions/licensing) — how the offline license key works and how to activate it.
+- [Roles & Permissions](/workspaces/roles-and-permissions) — the workspace role model (custom roles are Enterprise).

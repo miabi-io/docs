@@ -22,7 +22,7 @@ Codes work once and expire after 24 hours. The Billing page shows the connection
 disconnect it.
 
 To connect at install time instead, pass the code to the
-[installer](/docs/getting-started/installation#connecting-to-a-billing-console) as
+[installer](/getting-started/installation#connecting-to-a-billing-console) as
 `MIABI_BILLING_ENROLMENT_CODE`, with `MIABI_BILLING_API_ENABLED=true`. The instance connects itself
 once it is up.
 

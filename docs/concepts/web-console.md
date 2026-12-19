@@ -15,7 +15,7 @@ nothing extra to deploy.
 ## Anatomy
 
 - **Workspace switcher** — every screen operates in the context of the [active
-  workspace](/docs/workspaces/overview). Switch workspaces (or your personal space) from the
+  workspace](/workspaces/overview). Switch workspaces (or your personal space) from the
   switcher; the rest of the UI re-scopes instantly.
 - **Sidebar navigation** — grouped into sections: **Overview**, **Analytics**, **Deploy**
   (Applications, Stacks, Jobs, Marketplace), **Data** (Databases, Volumes), **Networking**,
@@ -23,7 +23,7 @@ nothing extra to deploy.
   and **Workspace** (members, events, audit log, notifications, settings).
 - **Dashboard** — an at-a-glance overview of the workspace, roughly in the order you care about
   it: anything failing (as a banner you can act on), quick actions for the things you start most,
-  the app/database/stack counts, a [**Traffic** card](/docs/operations/analytics#on-the-workspace-dashboard)
+  the app/database/stack counts, a [**Traffic** card](/operations/analytics#on-the-workspace-dashboard)
   with the last 24 hours of requests and who is on the site right now, live CPU/memory/network,
   and then the inventory — applications, stacks, and a running feed of workspace activity.
 
@@ -44,7 +44,7 @@ reconciliation), **Identity**, **Tenants** (organizations, workspaces, plans, da
 announcements), **Infrastructure** (clusters, nodes, ports, storage classes, kernel grants, shared
 runners, registry), **Networking** (domains, routes), **Platform** (settings, branding, deployment
 config, platform backup) and **Enterprise**. See
-[Platform Admin](/docs/administration/platform-admin).
+[Platform Admin](/administration/platform-admin).
 
 ## Search and jump
 
@@ -94,7 +94,7 @@ endpoint-level detail, open the interactive API reference at `/docs` on your ins
 [hosted API reference](https://demo.miabi.io/docs).
 
 :::tip
-Working against the API directly? Create an [API token](/docs/security/api-tokens) scoped to a
+Working against the API directly? Create an [API token](/security/api-tokens) scoped to a
 workspace and call the same endpoints the console uses.
 :::
 

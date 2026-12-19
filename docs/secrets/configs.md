@@ -12,11 +12,11 @@ to change a line; writing them at boot means a wrapper script.
 
 A **config** is a workspace-scoped, named set of files that Miabi projects into containers as
 **read-only files** at deploy time. It is the file-shaped counterpart to a
-[secret](/docs/secrets/overview): same workspace scope, same encryption at rest, same
+[secret](/secrets/overview): same workspace scope, same encryption at rest, same
 reference-it-from-many-apps model — but the unit is a file, not a value. Open **Configs** in the
 workspace sidebar to manage them.
 
-| | [Secret](/docs/secrets/overview) | Config |
+| | [Secret](/secrets/overview) | Config |
 |---|---|---|
 | Unit | One opaque value | A set of named files |
 | Consumed as | An environment variable | Files on disk |
@@ -42,7 +42,7 @@ A config has a **name** (lowercase `[a-z0-9-]`, unique in the workspace), one or
 | `version` | Bumps on every content change, for display and rollback. |
 
 **Limits.** 256 KB per file, 512 KB total. The per-file cap is the one that matters: in
-[cluster mode](/docs/nodes/cluster-mode) each file becomes a Docker config object, and Docker caps
+[cluster mode](/nodes/cluster-mode) each file becomes a Docker config object, and Docker caps
 those at 500 KB.
 
 ## Creating a config
@@ -61,7 +61,7 @@ contents. Replacement is the default because a config is a declarative object an
 idempotent in CI. With `--merge`, only the named files are patched and the rest are left alone; since
 that has to read the current content first, `--merge` needs admin.
 
-From a **manifest**, as a [`Config` resource](/docs/cicd/manifest-reference#config):
+From a **manifest**, as a [`Config` resource](/cicd/manifest-reference#config):
 
 ```yaml
 apiVersion: miabi.io/v1
@@ -112,9 +112,9 @@ Open the application's **Volumes** tab and find the **Config files** card:
 4. Select **Mount config**, then redeploy the app.
 
 The card lists the app's existing config mounts, each with **Remove mount**. A mount can also come
-from a manifest applied with [`miabi apply`](/docs/cicd/gitops#one-shot-apply), from
-[GitOps](/docs/cicd/gitops), or from a
-[marketplace template](/docs/marketplace/creating-a-template#shipping-configuration-files).
+from a manifest applied with [`miabi apply`](/cicd/gitops#one-shot-apply), from
+[GitOps](/cicd/gitops), or from a
+[marketplace template](/marketplace/creating-a-template#shipping-configuration-files).
 
 ## Interpolation
 
@@ -129,7 +129,7 @@ spec:
       token: {{ .secrets.grafana-token }}
 ```
 
-The same collections and helpers as [manifest interpolation](/docs/cicd/manifest-reference#interpolation)
+The same collections and helpers as [manifest interpolation](/cicd/manifest-reference#interpolation)
 are available, and an unresolvable reference is a hard error rather than a blank.
 
 Plenty of config formats use `{{ }}` themselves — Prometheus alert annotations, Grafana dashboards,
@@ -156,7 +156,7 @@ it, at deploy time**:
 
 | Reference | Resolves to |
 |---|---|
-| `${{ secrets.NAME }}` | A workspace [secret](/docs/secrets/overview) |
+| `${{ secrets.NAME }}` | A workspace [secret](/secrets/overview) |
 | `${{ env.NAME }}` | An environment variable of the app mounting the config |
 
 ```yaml
@@ -210,7 +210,7 @@ digest** only. Reading content is an explicit action:
 
 - **List and inspect** (names, sizes, digest, version) — any workspace member with read access.
 - **Create, edit, delete** — members with edit permission (see
-  [Roles & Permissions](/docs/workspaces/roles-and-permissions)).
+  [Roles & Permissions](/workspaces/roles-and-permissions)).
 - **Reveal** the content — workspace **admins** only, and **every reveal is audit-logged**, exactly
   like a secret reveal.
 
@@ -233,7 +233,7 @@ miabi configs rm prom-conf [--yes]
 ```
 
 `cat` and `edit` on a sensitive config need `--reveal` (admin, audited). See the
-[CLI reference](/docs/cicd/cli#configs).
+[CLI reference](/cicd/cli#configs).
 
 ## Over the API
 
@@ -251,9 +251,9 @@ miabi configs rm prom-conf [--yes]
 
 ## Related
 
-- [Secrets](/docs/secrets/overview) — the value-shaped counterpart, consumed as env.
-- [Manifest reference](/docs/cicd/manifest-reference#config) — `kind: Config` and config mounts.
-- [Volumes](/docs/storage/volumes) — persistent read-write storage, the other kind of mount.
-- [Creating a template](/docs/marketplace/creating-a-template#shipping-configuration-files) — shipping config files in a marketplace template.
-- [Encryption](/docs/security/encryption) — how content is protected at rest.
-- [Audit log](/docs/operations/audit-log) — where reveals are recorded.
+- [Secrets](/secrets/overview) — the value-shaped counterpart, consumed as env.
+- [Manifest reference](/cicd/manifest-reference#config) — `kind: Config` and config mounts.
+- [Volumes](/storage/volumes) — persistent read-write storage, the other kind of mount.
+- [Creating a template](/marketplace/creating-a-template#shipping-configuration-files) — shipping config files in a marketplace template.
+- [Encryption](/security/encryption) — how content is protected at rest.
+- [Audit log](/operations/audit-log) — where reveals are recorded.

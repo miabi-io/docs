@@ -7,7 +7,7 @@ description: Write and validate Miabi manifests and pipelines in VS Code, see wh
 # VS Code Extension
 
 The official **Miabi extension** for Visual Studio Code helps you write and validate
-[`miabi.io/v1` manifests](/docs/cicd/manifest-reference) and [pipeline files](/docs/cicd/pipelines),
+[`miabi.io/v1` manifests](/cicd/manifest-reference) and [pipeline files](/cicd/pipelines),
 shows what is running in your workspace, and lets you plan, apply and deploy from the editor.
 
 - Marketplace: [`miabi-io.miabi`](https://marketplace.visualstudio.com/items?itemName=miabi-io.miabi)
@@ -31,7 +31,7 @@ the schema work, is installed with it.
 
 Editing needs neither the CLI nor a sign-in: completion, validation and snippets work offline, in any
 folder and in Restricted Mode. Everything that talks to a server goes through the
-**[`miabi` CLI](/docs/cicd/cli)**, so install it and sign in to plan, apply, deploy or browse your
+**[`miabi` CLI](/cicd/cli)**, so install it and sign in to plan, apply, deploy or browse your
 workspace:
 
 ```bash
@@ -41,7 +41,7 @@ miabi login --server https://miabi.example.com
 
 :::note No token in the editor
 The extension stores no token and has no sign-in of its own. The CLI owns authentication and
-[contexts](/docs/cicd/cli), so the editor acts with the same identity, [role](/docs/workspaces/roles-and-permissions)
+[contexts](/cicd/cli), so the editor acts with the same identity, [role](/workspaces/roles-and-permissions)
 and API key scopes as `miabi` in your terminal, and switching context in either is seen by both.
 :::
 
@@ -75,7 +75,7 @@ Then use the **Deploy** lens above the resource.
 ### Completion and validation
 
 Manifests, pipeline files (`kind: Pipeline`) and installer configs get completion, validation and hovers
-with the same text as the [manifest reference](/docs/cicd/manifest-reference). The schemas are
+with the same text as the [manifest reference](/cicd/manifest-reference). The schemas are
 generated from Miabi's own parser types, so they always match what the server accepts.
 
 There is one snippet per kind, listed by name (**Miabi Application**, **Miabi Route**, **Miabi Secret**
@@ -93,7 +93,7 @@ you apply. **Go to definition** jumps from a reference to the manifest that decl
 ### Which files it recognises
 
 Any YAML file that declares `apiVersion: miabi.io/v1` near the top, wherever it lives:
-[GitOps](/docs/cicd/gitops) sources can point at any directory, so there is no file name convention to
+[GitOps](/cicd/gitops) sources can point at any directory, so there is no file name convention to
 rely on. A top-level `kind: Pipeline` makes it a pipeline file, with its own schema and a **Run** lens.
 
 Files matching `miabi.manifestGlobs` (by default `*.miabi.yaml` and `*.miabi.yml`) get the schema before
@@ -134,7 +134,7 @@ applied. **Compare with live** diffs a declared application against the export, 
 before you apply.
 
 Exporting is audited by Miabi, so it only runs when you ask. Secret environment variables come back by
-name with an empty value. An app owned by a [GitOps](/docs/cicd/gitops) source is refused, because its
+name with an empty value. An app owned by a [GitOps](/cicd/gitops) source is refused, because its
 manifest lives in that repository.
 
 ## Resource graph
@@ -149,7 +149,7 @@ what an apply would change. A reference to something no file declares is drawn d
 **not found** when the workspace does not have it either. From a resource you can deploy an app,
 compare it with live, or open it in the browser or the console.
 
-[GitOps projects](/docs/cicd/gitops) get the same view from the **GitOps** group in the Workspace view,
+[GitOps projects](/cicd/gitops) get the same view from the **GitOps** group in the Workspace view,
 read from the project's repository at its tracked ref.
 
 ![The graph of a GitOps project: a route in front of the web app, which calls an API backed by a database](/img/vscode/gitops.png)
@@ -164,7 +164,7 @@ read from the project's repository at its tracked ref.
 
 Resources also offer **Open in console**, **Copy name**, database logs, **Copy connection URI**, secret
 **Reveal and copy** and route **Open in browser**. Revealing a secret, database credentials or a
-sensitive config asks first, is [audited](/docs/operations/audit-log), and the clipboard is cleared
+sensitive config asks first, is [audited](/operations/audit-log), and the clipboard is cleared
 after a minute.
 
 ![The Miabi sidebar and status bar](/img/vscode/sidebar.png)
@@ -210,7 +210,7 @@ commands. With an older CLI, those parts show an update hint.
 
 ## Related
 
-- [Manifest reference](/docs/cicd/manifest-reference) — every kind and field the extension completes.
-- [`miabi` CLI](/docs/cicd/cli) — the extension runs it for everything that talks to a server.
-- [GitOps](/docs/cicd/gitops) — reconcile the same manifests continuously from Git.
-- [Terraform & OpenTofu](/docs/cicd/terraform) — manage the same resources in HCL instead.
+- [Manifest reference](/cicd/manifest-reference) — every kind and field the extension completes.
+- [`miabi` CLI](/cicd/cli) — the extension runs it for everything that talks to a server.
+- [GitOps](/cicd/gitops) — reconcile the same manifests continuously from Git.
+- [Terraform & OpenTofu](/cicd/terraform) — manage the same resources in HCL instead.

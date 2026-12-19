@@ -9,14 +9,14 @@ description: The platform admin's view of networking — the address configurati
 **Admin → Networks** is where a platform admin sees how Miabi addresses its networks across every
 node: what the configuration says, what each node's engine actually holds, and which subnet went to
 which network. Workspace members see their own networks under
-[Workspace networks](/docs/networking/workspace-networks); this page covers all of them.
+[Workspace networks](/networking/workspace-networks); this page covers all of them.
 
 ![Admin → Networks: the configuration card and a node network check where every node matches](/img/screenshots/admin-networks.png)
 
 ## Configuration
 
 Read-only: the values come from the environment or the
-[install manifest](/docs/administration/install-manifest) and apply at boot.
+[install manifest](/administration/install-manifest) and apply at boot.
 
 | Row | Set by | Meaning |
 |---|---|---|
@@ -35,7 +35,7 @@ The proxy subnet badge says which source won:
 - **default**: neither exists, so nodes use `10.63.0.0/16`. A node where that range overlaps another
   network falls back to Docker's pool and logs a warning. A configured subnet never falls back.
 
-See [Networks overview](/docs/networking/networks-and-subnets#changing-the-subnets) to change them.
+See [Networks overview](/networking/networks-and-subnets#changing-the-subnets) to change them.
 
 ## Node network check
 
@@ -59,7 +59,7 @@ node shows **as configured**, **unreachable**, or a list of findings:
 
 Recreating a network means detaching its containers. For a workspace network, a redeploy of its apps
 puts them back; for `miabi-proxy` on the control-plane host, see
-[Turning IPv6 on](/docs/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install),
+[Turning IPv6 on](/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install),
 which does the same in place.
 
 ### Removing orphaned networks
@@ -92,7 +92,7 @@ the **Node** column reads *every node*.
 
 ## Related
 
-- [Networks overview](/docs/networking/networks-and-subnets): every network Miabi creates.
-- [Platform settings](/docs/operations/platform-settings): the **Networking** card links here.
-- [Cluster mode → Network check](/docs/nodes/cluster-mode#network-check): probing the overlay between
+- [Networks overview](/networking/networks-and-subnets): every network Miabi creates.
+- [Platform settings](/operations/platform-settings): the **Networking** card links here.
+- [Cluster mode → Network check](/nodes/cluster-mode#network-check): probing the overlay between
   nodes, which this page does not do.

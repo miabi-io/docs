@@ -71,7 +71,7 @@ report.
 miabi workspace import --code-file code.txt --freeze --deploy
 ```
 
-With two saved CLI [contexts](/docs/cicd/cli), one per install, a single command does both steps: it
+With two saved CLI [contexts](/cicd/cli), one per install, a single command does both steps: it
 starts the migration on `old`, imports on `new`, and prints the report.
 
 ```bash
@@ -94,7 +94,7 @@ If the import fails, a frozen source is unfrozen automatically and serves again.
 
 ## What moves
 
-A migration carries what a [portable workspace bundle](/docs/storage/backup-targets) carries: apps
+A migration carries what a [portable workspace bundle](/storage/backup-targets) carries: apps
 and their environment, stacks, databases with their contents, volumes with their data, secrets,
 configs, networks, registry and Git credentials, DNS connections, uploaded certificates, middlewares,
 routes, domains, cron schedules, pipelines, GitOps sources and members (matched by email).

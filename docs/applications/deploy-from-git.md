@@ -6,7 +6,7 @@ description: Connect a GitHub, GitLab, or Bitbucket repository and let Miabi clo
 
 # Deploy from Git
 
-Deploying from Git is the most common way to run an application in Miabi. You connect a repository, pick a branch, and Miabi builds an image from the code on a [build runner](/docs/cicd/runners) — automatically detecting how to build it.
+Deploying from Git is the most common way to run an application in Miabi. You connect a repository, pick a branch, and Miabi builds an image from the code on a [build runner](/cicd/runners) — automatically detecting how to build it.
 
 ![The deploy-from-Git configuration screen](/img/screenshots/deploy-from-git.png)
 
@@ -57,7 +57,7 @@ For private repositories, Miabi needs access. Add an access **token** to the rep
 *Auto-created* and starts without one. When its connection check fails, the app page shows a banner
 with an **Add credentials** link. The credential is stored per workspace, encrypted at rest, and
 reused by every application on that repository. To keep it in Git too, declare it as a
-[`GitRepository`](/docs/cicd/manifest-reference#gitrepository) manifest that references the token
+[`GitRepository`](/cicd/manifest-reference#gitrepository) manifest that references the token
 in the vault.
 
 :::warning SSH keys do not work for app builds
@@ -67,7 +67,7 @@ token (a read-only deploy token or fine-grained access token) instead.
 :::
 
 :::caution
-Use scoped, read-only deploy keys or tokens where possible. Credentials are never logged and are stored encrypted — see [Encryption](/docs/security/encryption).
+Use scoped, read-only deploy keys or tokens where possible. Credentials are never logged and are stored encrypted — see [Encryption](/security/encryption).
 :::
 
 ## How builds work
@@ -81,21 +81,21 @@ The app's **Build method** decides how the image is built:
 ### Dockerfile options
 
 Under **Dockerfile options** (and the `build.dockerfile` block of a
-[manifest](/docs/cicd/manifest-reference#building-from-source)):
+[manifest](/cicd/manifest-reference#building-from-source)):
 
 - **Dockerfile** — the file to build, relative to the source path. Default `Dockerfile`.
 - **Target stage** — builds one stage of a multi-stage Dockerfile.
 - **Build args** — passed as `--build-arg`. A value containing `${{ secrets.NAME }}` is resolved
   from the vault at build time and passed as a build secret instead, so it never lands in an image
   layer. Read it with `RUN --mount=type=secret,id=NAME`; see
-  [build secrets](/docs/cicd/manifest-reference#build-secrets).
+  [build secrets](/cicd/manifest-reference#build-secrets).
 
 These options, and a source path on a buildpack build, need a runner on version 0.5.0 or later.
 
-Every build runs on a registered [runner](/docs/cicd/runners), which pushes the image to the registry;
+Every build runs on a registered [runner](/cicd/runners), which pushes the image to the registry;
 the node only pulls it. There is no fallback to building on the node: with no runner available, the
 deploy waits and then fails. The result is an immutable image that becomes a new
-[release](/docs/applications/releases-and-rollbacks).
+[release](/applications/releases-and-rollbacks).
 
 ### Build cache
 
@@ -141,12 +141,12 @@ An app you built here can be described as a manifest and committed alongside you
 GitOps manifest → Generate manifest**. The generated document carries the repository, ref and build settings
 under `source`, so applying it elsewhere rebuilds from the same code rather than pulling the image
 this install happened to produce. See the
-[manifest reference](/docs/cicd/manifest-reference#building-from-source).
+[manifest reference](/cicd/manifest-reference#building-from-source).
 
 ## Switching to a prebuilt image
 
 A Git app can switch to pulling a prebuilt image without being recreated — see
-[Switching between image and Git](/docs/applications/deploy-from-image#switching-between-image-and-git).
+[Switching between image and Git](/applications/deploy-from-image#switching-between-image-and-git).
 Note that switching away from Git removes any pipeline adopted from the repository.
 
 ## Redeploying
@@ -154,8 +154,8 @@ Note that switching away from Git removes any pipeline adopted from the reposito
 Trigger a new build manually from the **Deployments** tab at any time. An application has no
 build-on-push setting of its own: to build and ship a release on every push, or for anything beyond
 these build options (tests before the build, several images, approvals), write a
-[pipeline](/docs/cicd/pipelines) with a push trigger. See [Deploy on push](/docs/cicd/git-push-deploy).
+[pipeline](/cicd/pipelines) with a push trigger. See [Deploy on push](/cicd/git-push-deploy).
 
 :::tip
-Every Git deploy produces a tracked release. If a build ships a regression, roll back instantly from the [Releases](/docs/applications/releases-and-rollbacks) tab.
+Every Git deploy produces a tracked release. If a build ships a regression, roll back instantly from the [Releases](/applications/releases-and-rollbacks) tab.
 :::

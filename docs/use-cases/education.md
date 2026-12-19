@@ -30,12 +30,12 @@ Most courses use both: personal workspaces for labs, and a workspace per team fo
 
 Choose one:
 
-- **The university's identity provider** as an [OIDC SSO provider](/docs/security/sso). Students and
+- **The university's identity provider** as an [OIDC SSO provider](/security/sso). Students and
   staff sign in with their university account; nobody manages passwords on Miabi.
 - **Self-service sign-up limited to the university's domain.** Set `MIABI_REGISTRATION_ENABLED=true`,
   `MIABI_ALLOWED_SIGNUP_DOMAINS` to the student and staff email domains, and
   `MIABI_REQUIRE_EMAIL_VERIFICATION=true`. Verification needs a mail server. See
-  [Opening self-service sign-up](/docs/administration/users-and-accounts#opening-self-service-sign-up).
+  [Opening self-service sign-up](/administration/users-and-accounts#opening-self-service-sign-up).
 
 ### A plan for students
 
@@ -52,7 +52,7 @@ workspace lands on it:
 
 Set `MIABI_QUOTA_CPU_OVERCOMMIT` (for example `4`) when most student apps sit idle most of the time:
 each app keeps its own CPU limit, but the class's limits may add up to more cores than the plan
-grants. Memory is never overcommitted. See [Shared CPU](/docs/workspaces/plans-and-quotas#shared-cpu).
+grants. Memory is never overcommitted. See [Shared CPU](/workspaces/plans-and-quotas#shared-cpu).
 
 Keep a second plan for staff and course workspaces with larger quotas.
 
@@ -65,47 +65,47 @@ workspaces beyond their personal one:
 - **Admins only** — every course and team workspace is opened by staff; students join by invitation.
 
 **Default max workspaces per user — owned**, on the same page, caps how many each student may own.
-See [Who can create workspaces](/docs/workspaces/organizations#who-can-create-workspaces).
+See [Who can create workspaces](/workspaces/organizations#who-can-create-workspaces).
 
 ### Builds
 
-Register two or three [shared runners](/docs/cicd/runners#managing-shared-runners) on machines with
+Register two or three [shared runners](/cicd/runners#managing-shared-runners) on machines with
 enough CPU for a burst of builds before a deadline. Builds never run on the nodes that host apps, so a
 class building at once does not slow down the apps already running.
 
 ## During the course
 
-- **One-click URLs.** Set an [external domain](/docs/applications/exposing-your-app) such as
+- **One-click URLs.** Set an [external domain](/applications/exposing-your-app) such as
   `apps.<university-domain>` with a wildcard DNS record; every student app gets an HTTPS address
   without anyone touching DNS.
 - **Databases in one click.** PostgreSQL, MySQL, MariaDB, Redis and MongoDB from the console or a
   manifest; students learn connection strings and migrations, not database administration.
 - **Logs and metrics per app**, so students debug their own deployments.
-- **Teach the real workflow.** Git push to deploy, [manifests](/docs/cicd/manifest-reference) in the
+- **Teach the real workflow.** Git push to deploy, [manifests](/cicd/manifest-reference) in the
   repository, rollbacks and canary releases are all available in a student workspace.
 
 ## Deadlines and the end of a term
 
 - **Freeze submissions at the deadline.** A platform admin can set a workspace to **read-only** from
   **Platform admin → Workspaces**: its apps keep running for grading, but nothing can be changed or
-  deployed. See [Restricting a workspace](/docs/administration/workspace-oversight#restricting-a-workspace).
+  deployed. See [Restricting a workspace](/administration/workspace-oversight#restricting-a-workspace).
 - **Clean up afterwards.** A workspace's Owner deletes it from its settings, which also destroys its
   encryption key and with it every secret.
-- **Let students keep their work.** A workspace can be [migrated](/docs/operations/migration) to
+- **Let students keep their work.** A workspace can be [migrated](/operations/migration) to
   another Miabi install with its configuration and data.
 
 ## For a whole university (Enterprise)
 
 | Need | Feature |
 |---|---|
-| Each faculty with its own owner, limits and identity provider | [Organizations](/docs/use-cases/multiple-organizations) |
+| Each faculty with its own owner, limits and identity provider | [Organizations](/use-cases/multiple-organizations) |
 | A student who needs more for a thesis project | Per-workspace quota overrides |
-| Student apps never run as root | [Restricted security profile](/docs/security/container-security-profile) |
-| A maintenance notice to every student | [Announcements](/docs/administration/announcements) |
-| The faculty's hardware for the faculty's courses | [Dedicated locations](/docs/workspaces/organizations#where-its-workloads-run) |
+| Student apps never run as root | [Restricted security profile](/security/container-security-profile) |
+| A maintenance notice to every student | [Announcements](/administration/announcements) |
+| The faculty's hardware for the faculty's courses | [Dedicated locations](/workspaces/organizations#where-its-workloads-run) |
 
 ## Where to go next
 
-- [Plans & quotas](/docs/workspaces/plans-and-quotas) — every quota and capability.
-- [One cluster, several servers](/docs/use-cases/swarm-cluster) — when one server is not enough for
+- [Plans & quotas](/workspaces/plans-and-quotas) — every quota and capability.
+- [One cluster, several servers](/use-cases/swarm-cluster) — when one server is not enough for
   the class.

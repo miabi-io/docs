@@ -12,9 +12,9 @@ A **job** runs a one-off command inside your application's runtime context — t
 
 ## What a job is
 
-When you start a job, Miabi launches a container from your app's current [release](/docs/applications/releases-and-rollbacks) and runs the command you specify. Because it shares the app's [environment variables and secrets](/docs/applications/environment-variables), the command can reach your database, object storage, and other dependencies exactly as the app does — without you handing it any credentials by hand.
+When you start a job, Miabi launches a container from your app's current [release](/applications/releases-and-rollbacks) and runs the command you specify. Because it shares the app's [environment variables and secrets](/applications/environment-variables), the command can reach your database, object storage, and other dependencies exactly as the app does — without you handing it any credentials by hand.
 
-A job also gets the app's CPU and memory limits and its [GPU request](/docs/applications/gpus), so a training or transcoding job runs with the same GPUs the app asks for.
+A job also gets the app's CPU and memory limits and its [GPU request](/applications/gpus), so a training or transcoding job runs with the same GPUs the app asks for.
 
 ## Common use cases
 
@@ -53,8 +53,8 @@ completion and then the container is cleaned up. It does not affect your serving
 
 ## The job's environment
 
-A job runs with the app's [environment variables and secrets](/docs/applications/environment-variables),
-its stack's shared variables, and the [`MIABI_*` variables](/docs/applications/environment-variables#variables-miabi-sets)
+A job runs with the app's [environment variables and secrets](/applications/environment-variables),
+its stack's shared variables, and the [`MIABI_*` variables](/applications/environment-variables#variables-miabi-sets)
 Miabi sets (`MIABI_KIND` is `job` or `cronjob`). On top of those it can have **its own variables**:
 
 - A job variable with the same name as the app's **replaces** it, for that job only — for example
@@ -88,7 +88,7 @@ release starts, such as your framework's migrate command.
 
 The command is stored as a declared Job named `<app>-pre-release` with run policy **before each
 release**. In a manifest, the same thing is a `kind: Job` with
-[`runPolicy: beforeRelease`](/docs/cicd/manifest-reference#before-each-release). An app a Git
+[`runPolicy: beforeRelease`](/cicd/manifest-reference#before-each-release). An app a Git
 source or the marketplace manages takes its Jobs from there, so this setting is read-only.
 
 ## Scheduled jobs
@@ -107,12 +107,12 @@ command, image, user and [environment](#the-jobs-environment) as a run, plus:
 A cronjob's **name** is unique in the workspace: lowercase letters, digits and hyphens, generated
 when you leave it blank. A **display name** is the free-text label the list shows.
 
-How many cronjobs a workspace may have is a [plan](/docs/workspaces/plans-and-quotas) limit.
+How many cronjobs a workspace may have is a [plan](/workspaces/plans-and-quotas) limit.
 
 ## Jobs from manifests
 
 Cronjobs and jobs can also be declared as `kind: CronJob` and `kind: Job` in [apply and GitOps
-manifests](/docs/cicd/manifest-reference#cronjob), or with the [Terraform provider](/docs/cicd/terraform)'s `miabi_cronjob`
+manifests](/cicd/manifest-reference#cronjob), or with the [Terraform provider](/cicd/terraform)'s `miabi_cronjob`
 and `miabi_job` resources.
 
 - A cronjob a Git source manages shows a **gitops** badge. It is read-only here: **Run now**, pause
@@ -129,7 +129,7 @@ and `miabi_job` resources.
 Job output streams live to the console while the command runs, and the full output is retained afterward so you can review what happened. The exit status tells you whether the command succeeded.
 
 :::caution
-Jobs run with your app's real credentials and can modify live data — a migration or maintenance command affects production just as the app would. Review the command before running it, and prefer testing destructive operations in a non-production [environment](/docs/applications/environments) first.
+Jobs run with your app's real credentials and can modify live data — a migration or maintenance command affects production just as the app would. Review the command before running it, and prefer testing destructive operations in a non-production [environment](/applications/environments) first.
 :::
 
-Starting, cancelling and scheduling jobs is recorded in the workspace [audit log](/docs/operations/audit-log).
+Starting, cancelling and scheduling jobs is recorded in the workspace [audit log](/operations/audit-log).

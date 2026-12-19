@@ -38,7 +38,7 @@ processes pick the change up within 15 seconds. No restart is needed.
 
 Platform settings are **instance-wide**, not workspace-scoped, so they are managed by the
 **platform administrator** rather than by individual workspace members. This keeps cross-tenant
-configuration in one trusted place. See [Platform administration](/docs/administration/platform-admin)
+configuration in one trusted place. See [Platform administration](/administration/platform-admin)
 for the full admin surface and who holds that role.
 
 :::note
@@ -55,16 +55,16 @@ workspaces and apply to the whole instance.
 |------|---------|--------|
 | Registration & access | **Require email verification** (`require_email_verification`) | New self-service accounts must confirm their address before signing in |
 | | **Allowed signup domains** (`allowed_signup_domains`) | Comma-separated allow-list for self-service sign-up; blank admits any domain |
-| | **Let invitees create their account from the invitation** (`invitation_signup_enabled`) | An invitee without an account can [sign up from the invitation](/docs/workspaces/members-and-invitations#signing-up-from-an-invitation), even while self-service sign-up is closed (default on) |
-| | **Who can create workspaces** (`workspace_creation`) | `anyone`, `except_invited` (default) or `admins_only` — see [Who can create workspaces](/docs/workspaces/organizations#who-can-create-workspaces) |
-| Platform | **Allow custom container labels** (`custom_labels_enabled`) | Fleet-wide kill-switch for [custom container labels](/docs/applications/container-labels). When off, the feature is disabled everywhere regardless of any plan capability; when on, the per-plan capability decides |
+| | **Let invitees create their account from the invitation** (`invitation_signup_enabled`) | An invitee without an account can [sign up from the invitation](/workspaces/members-and-invitations#signing-up-from-an-invitation), even while self-service sign-up is closed (default on) |
+| | **Who can create workspaces** (`workspace_creation`) | `anyone`, `except_invited` (default) or `admins_only` — see [Who can create workspaces](/workspaces/organizations#who-can-create-workspaces) |
+| Platform | **Allow custom container labels** (`custom_labels_enabled`) | Fleet-wide kill-switch for [custom container labels](/applications/container-labels). When off, the feature is disabled everywhere regardless of any plan capability; when on, the per-plan capability decides |
 | | **Allow pipelines from .miabi/pipeline.yaml** (`repo_pipelines_enabled`) | Fleet-wide kill-switch for adopting a pipeline from a repository; when off, git apps always build directly |
-| | **Control manager** (`control_manager_mode`) | `off`, `observe` or `enforce` (the default on a new install) — see [Reconciliation](/docs/operations/reconciliation) |
-| Limits & retention | **Default max workspaces per user — owned** / **— joined as member** | The per-user caps for the whole install. With an Enterprise licence an [organization](/docs/workspaces/organizations#workspace-limits) may carry its own instead. Defaults: `10` owned, unlimited joined. `-1` = unlimited, `0` = none |
-| | **Audit log retention (days)** (`audit_log_retention_days`) | See [Audit Log](/docs/operations/audit-log#retention) (default `90`; `0` keeps entries forever) |
+| | **Control manager** (`control_manager_mode`) | `off`, `observe` or `enforce` (the default on a new install) — see [Reconciliation](/operations/reconciliation) |
+| Limits & retention | **Default max workspaces per user — owned** / **— joined as member** | The per-user caps for the whole install. With an Enterprise licence an [organization](/workspaces/organizations#workspace-limits) may carry its own instead. Defaults: `10` owned, unlimited joined. `-1` = unlimited, `0` = none |
+| | **Audit log retention (days)** (`audit_log_retention_days`) | See [Audit Log](/operations/audit-log#retention) (default `90`; `0` keeps entries forever) |
 | Resource limits | **Max CPU cores per app** / **Max memory per app, MB** | Per-application caps (`0` = unlimited) |
 
-Maintenance has its own page: see [Platform Maintenance](/docs/operations/maintenance).
+Maintenance has its own page: see [Platform Maintenance](/operations/maintenance).
 
 Some keys are handled specially:
 
@@ -75,18 +75,18 @@ Some keys are handled specially:
   boot, shown as *set by environment*, and can't be edited.
 - **Boot-time access controls.** **Allow self-service sign-up** (`MIABI_REGISTRATION_ENABLED`) and **Allow
   self-service password reset** (`MIABI_PASSWORD_RESET_ENABLED`) aren't stored settings. The Registration
-  & access card shows them read-only — see [Authentication](/docs/security/authentication).
+  & access card shows them read-only — see [Authentication](/security/authentication).
 - **Read-only.** The **Install ID** is system-managed and shown under **Deployment**. The
   **Encryption** and **Networking** cards are read-only too: they report what boot configuration
   produced — encryption posture, and the address family, subnet pool and shared proxy network. **Open
-  Networks** leads to [Admin → Networks](/docs/administration/networks), which has the full view.
+  Networks** leads to [Admin → Networks](/administration/networks), which has the full view.
 - **Reserved.** Keys named `cluster_name` or starting with `app.`, `image.` or `brand.` belong to other
   admin pages. They are hidden from this list and refused by the settings API.
 
 ## Settings vs. environment variables
 
 Some configuration is supplied at boot through environment variables (for example the metrics
-scrape interval and retention covered in [Configuration](/docs/getting-started/configuration)),
+scrape interval and retention covered in [Configuration](/getting-started/configuration)),
 while platform settings are managed live in the console.
 
 - **Environment variables** — set at startup; good for deployment-level and infrastructure values.

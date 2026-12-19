@@ -48,13 +48,13 @@ sequenceDiagram
 
 The route's own status tells you whether the gateway is even trying: a route on an unverified domain
 is **offline** and never reaches step 3. See
-[Exposing an application](/docs/applications/exposing-your-app).
+[Exposing an application](/applications/exposing-your-app).
 
 ## Why the gateway is the only listener
 
 App and database containers publish nothing on the host. An app lives on its workspace's Docker
 network; while it has a route, Miabi also attaches its container to the shared proxy network
-([`miabi-proxy`](/docs/networking/networks-and-subnets#the-shared-gateway-network)) under a stable alias, and that is where the gateway reaches it. A replicated service is
+([`miabi-proxy`](/networking/networks-and-subnets#the-shared-gateway-network)) under a stable alias, and that is where the gateway reaches it. A replicated service is
 reached over its cluster's ingress overlay instead. The control plane, its database and its cache
 sit on a separate private network no app joins. That has three consequences worth knowing:
 
@@ -64,12 +64,12 @@ sit on a separate private network no app joins. That has three consequences wort
   networks. Routed apps share the proxy network, so do not rely on the network alone to keep an
   exposed app's unauthenticated ports private.
 - **Reaching an app without the gateway means asking for it explicitly** — a
-  [host port binding](/docs/applications/exposing-your-app#method-3--a-published-host-port), which a
+  [host port binding](/applications/exposing-your-app#method-3--a-published-host-port), which a
   platform admin has to approve.
 
 ## Analytics are out of band
 
 Steps 10-12 happen after the response has already been sent. The gateway writes request events to a
 Redis stream and the worker aggregates them into minute buckets — so
-[analytics](/docs/operations/analytics) never sit in the request path, and losing the worker costs
+[analytics](/operations/analytics) never sit in the request path, and losing the worker costs
 you statistics rather than traffic.

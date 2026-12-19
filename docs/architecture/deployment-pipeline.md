@@ -49,11 +49,11 @@ deploy that never comes up leaves it there.
 
 **The strategy decides the overlap.** Rolling starts the new container before stopping the old one;
 recreate stops first, which is what a published host port forces because two containers cannot bind
-the same port. [Canary](/docs/applications/canary-deployments) runs both at once and splits traffic
+the same port. [Canary](/applications/canary-deployments) runs both at once and splits traffic
 between them.
 
 **Builds never run on a hosting node.** A Git-source deploy hands the build to a registered
-[runner](/docs/cicd/runners), which pushes the image to the registry; the node only pulls it. With no
+[runner](/cicd/runners), which pushes the image to the registry; the node only pulls it. With no
 runner available the deploy waits, and fails once `MIABI_RUNNER_WAIT_TIMEOUT_MINUTES` (default 30)
 passes — there is no local-build fallback. That is what keeps a heavy build from competing with the
 apps already running on a node.
@@ -66,6 +66,6 @@ region cannot hold every worker slot.
 ## Following a deploy
 
 The deployment's log is streamed live and each stage is recorded on the app's
-[timeline](/docs/applications/logs-and-timeline). When a deploy fails, that log names the stage —
+[timeline](/applications/logs-and-timeline). When a deploy fails, that log names the stage —
 `pulling image`, `creating container`, health check — which is usually enough to know whether the
 problem is your image, your registry credentials, or your application.

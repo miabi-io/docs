@@ -6,7 +6,7 @@ description: Enable the built-in registry, choose local or S3/MinIO storage, set
 
 # Registry Administration
 
-The built-in [container registry](/docs/registry/overview) is managed by a **platform admin** from **Admin → Container Registry**. It is disabled by default, so single-node installs are unaffected until you turn it on.
+The built-in [container registry](/registry/overview) is managed by a **platform admin** from **Admin → Container Registry**. It is disabled by default, so single-node installs are unaffected until you turn it on.
 
 ![Registry administration: storage usage, quotas and garbage collection](/img/screenshots/admin-registry.png)
 
@@ -14,7 +14,7 @@ The built-in [container registry](/docs/registry/overview) is managed by a **pla
 
 Turn it on under **Admin → Container Registry → Configuration**: set a **Host**, tick **Enable the registry**, and save. Point DNS for that hostname at the gateway. Miabi then:
 
-1. runs the registry container on the platform's [private network](/docs/networking/networks-and-subnets#the-platforms-private-network) (`MIABI_INTERNAL_NETWORK`), and
+1. runs the registry container on the platform's [private network](/networking/networks-and-subnets#the-platforms-private-network) (`MIABI_INTERNAL_NETWORK`), and
 2. seeds its gateway route + middlewares (TLS redirect, authentication, and namespace rewrite) automatically.
 
 Changes apply immediately — the container is recreated and the gateway route rewritten on save. No restart.
@@ -87,7 +87,7 @@ Configured under **Admin → Container Registry → Storage**, or pinned in the 
 
 Images are stored in a managed Docker volume on the control-plane node. This is the default and is included in the **Community** edition.
 
-By default the volume (`mb-registry-data`) lives in Docker's data root, usually the boot disk. To put it on another disk, register that disk as a [storage class](/docs/storage/storage-classes) on the control-plane node (or as a shared class), then pick it under **Storage class**, or set `MIABI_REGISTRY_STORAGE_CLASS`. For example, an HDD class:
+By default the volume (`mb-registry-data`) lives in Docker's data root, usually the boot disk. To put it on another disk, register that disk as a [storage class](/storage/storage-classes) on the control-plane node (or as a shared class), then pick it under **Storage class**, or set `MIABI_REGISTRY_STORAGE_CLASS`. For example, an HDD class:
 
 ```bash
 miabi system env set MIABI_REGISTRY_STORAGE_CLASS=hdd --apply
@@ -97,7 +97,7 @@ The registry then runs on its own volume, `mb-registry-data-<class>`, at `<class
 
 ### S3 / MinIO — Enterprise
 
-Storing images in S3-compatible object storage (durable, off-box, shareable) requires an **[Enterprise license](/docs/editions/community-vs-enterprise)** (the `registry_s3` entitlement). Without it the driver is disabled in the console and refused by the API.
+Storing images in S3-compatible object storage (durable, off-box, shareable) requires an **[Enterprise license](/editions/community-vs-enterprise)** (the `registry_s3` entitlement). Without it the driver is disabled in the console and refused by the API.
 
 Fill in the bucket, region, endpoint and credentials on the **Storage** tab, or set them in the environment:
 
@@ -202,7 +202,7 @@ The recorded reference uses the immutable `ws_<id>` namespace rather than the wo
 
 A node pulls a distributed image with the **platform credential**, which is accepted for every workspace namespace — that is what lets a runner push on any tenant's behalf. So the image reference itself is checked: an app may only reference the built-in registry under **its own workspace's namespace**, whether written as `registry.<domain>/<your-workspace>/…` or `registry.<domain>/ws_<your-id>/…`.
 
-Naming another workspace's namespace is rejected when the app is saved and again at deploy time. Images in other registries (Docker Hub, GHCR, a private registry) are unaffected — those are pulled with the workspace's own [registry credential](/docs/registry/overview).
+Naming another workspace's namespace is rejected when the app is saved and again at deploy time. Images in other registries (Docker Hub, GHCR, a private registry) are unaffected — those are pulled with the workspace's own [registry credential](/registry/overview).
 
 ## Configuration (environment)
 
@@ -222,9 +222,9 @@ Setting any of these **pins** the matching field: it becomes read-only in the co
 
 The quota and the tag-deletion switch have no environment variable — they are console-only, and apply without a restart.
 
-See [Configuration](/docs/getting-started/configuration) for the full environment reference.
+See [Configuration](/getting-started/configuration) for the full environment reference.
 
 ## Related
 
-- [Container registry overview](/docs/registry/overview) — pushing, pulling, and browsing images.
-- [Community vs Enterprise](/docs/editions/community-vs-enterprise) — local storage is free; S3/MinIO is Enterprise.
+- [Container registry overview](/registry/overview) — pushing, pulling, and browsing images.
+- [Community vs Enterprise](/editions/community-vs-enterprise) — local storage is free; S3/MinIO is Enterprise.

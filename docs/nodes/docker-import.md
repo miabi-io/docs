@@ -18,7 +18,7 @@ If you're moving an existing host into Miabi, you likely have workloads already 
 - Volumes holding real data you can't recreate.
 - User-defined networks wiring services together.
 
-Rather than recreating these from scratch, import lets Miabi **discover** them and take over their lifecycle — so they show up in the console, count toward [drift reconciliation](/docs/nodes/housekeeping), and can be managed like anything else.
+Rather than recreating these from scratch, import lets Miabi **discover** them and take over their lifecycle — so they show up in the console, count toward [drift reconciliation](/nodes/housekeeping), and can be managed like anything else.
 
 ## What you can import
 
@@ -32,7 +32,7 @@ Containers that belong to the Miabi platform itself — its database, gateway, a
 
 ## How import works
 
-1. Open the node in the console and choose **Import existing** (a platform-admin area — see [Platform Administration](/docs/administration/platform-admin)).
+1. Open the node in the console and choose **Import existing** (a platform-admin area — see [Platform Administration](/administration/platform-admin)).
 2. Miabi scans the node's Docker engine and lists resources it found that aren't yet managed. Containers are grouped by **Compose project**, and environment variables that look like secrets are flagged.
 3. Pick the **workspace** to import into and the **mode** (below).
 4. Select the containers, volumes, and networks you want to adopt. Each Compose project becomes a **stack** of the same name — rename it, or leave ungrouped containers out of any stack.
@@ -49,21 +49,21 @@ Containers that belong to the Miabi platform itself — its database, gateway, a
 **Adopt in place is non-destructive**: your containers keep running and your volume data is untouched. **Reconcile now** recreates each container, so expect a restart.
 :::
 
-Environment variables are imported as plain app variables. Move anything sensitive into [secrets](/docs/secrets/overview) after importing. Host ports the container already publishes are recorded as approved bindings.
+Environment variables are imported as plain app variables. Move anything sensitive into [secrets](/secrets/overview) after importing. Host ports the container already publishes are recorded as approved bindings.
 
 ## After importing
 
 Once adopted, imported resources behave like any Miabi workload:
 
-- They appear in the console and are subject to [drift reconciliation](/docs/nodes/housekeeping).
+- They appear in the console and are subject to [drift reconciliation](/nodes/housekeeping).
 - An adopted app keeps its original container until its first deploy through Miabi.
 - You can update, restart, or remove them through Miabi.
 
 :::tip
-Import early when onboarding an existing host, then open [Housekeeping](/docs/nodes/housekeeping). Any container still listed as **untracked** is a candidate for import or cleanup.
+Import early when onboarding an existing host, then open [Housekeeping](/nodes/housekeeping). Any container still listed as **untracked** is a candidate for import or cleanup.
 :::
 
 ## Related
 
-- [Housekeeping](/docs/nodes/housekeeping)
-- [Adding a node](/docs/nodes/adding-a-node)
+- [Housekeeping](/nodes/housekeeping)
+- [Adding a node](/nodes/adding-a-node)

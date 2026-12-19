@@ -8,14 +8,14 @@ description: Configure the workspace's S3-compatible backup target, its encrypte
 
 Every workspace has **one backup target**: an S3-compatible bucket, with credentials, shared by
 everything that backs up workspace data. You configure it once under **Workspace settings → Backup**,
-and every [backup](/docs/storage/backups) uses it. You don't pick a destination per backup or per
+and every [backup](/storage/backups) uses it. You don't pick a destination per backup or per
 schedule.
 
 | Uses the target | Without a target |
 |---|---|
 | Database backups (manual and scheduled) | Written to a per-workspace Docker volume, `mb-backups-<id>`, on the database's node |
-| [Recovery points](/docs/storage/backups#recovery-points) | Not available |
-| [Volume archives](/docs/storage/backups#volume-archives) | Not available |
+| [Recovery points](/storage/backups#recovery-points) | Not available |
+| [Volume archives](/storage/backups#volume-archives) | Not available |
 | Portable workspace bundles | Not available |
 
 :::caution Local backups share the host with your data
@@ -68,7 +68,7 @@ one bucket), so a leaked key can't reach the rest of your storage.
 
 The **secret key is encrypted at rest** and is **never returned** by the API or shown again in the
 console. Leave the field blank when saving to keep the stored one; enter a new value to replace it.
-This follows Miabi's platform-wide [encryption](/docs/security/encryption) approach for sensitive
+This follows Miabi's platform-wide [encryption](/security/encryption) approach for sensitive
 data.
 
 ## Encrypting database backups
@@ -87,7 +87,7 @@ is GPG-encrypted before it leaves the host, and restores decrypt it with the wor
   and still restore. Encryption applies from the moment you set the passphrase.
 - **It applies to manual and scheduled backups and to recovery points**, whether they go to S3 or
   the local backup volume. The safety dumps Miabi takes before a
-  [version upgrade](/docs/databases/version-upgrades) are the exception: they stay on the local volume
+  [version upgrade](/databases/version-upgrades) are the exception: they stay on the local volume
   unencrypted.
 - **A single-database backup is encrypted with the passphrase itself.** After you change it, those
   backups need the passphrase they were taken with, so keep the previous one until they have aged out.

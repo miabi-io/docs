@@ -12,7 +12,7 @@ workspace and attach it to as many routes as you like — editing it updates eve
 
 Middlewares are executed by [Goma Gateway](https://goma.jkaninda.dev), the reverse proxy in front of
 your apps. Miabi gives each curated type a form, validates it on save, and encrypts any field that
-holds a credential. See **[All middlewares](/docs/middlewares/reference)** for the full list and every
+holds a credential. See **[All middlewares](/middlewares/reference)** for the full list and every
 field of each.
 
 ## Creating and attaching one
@@ -53,7 +53,7 @@ it, but the same policies are presets under **New**.
 
 ### Or declare it
 
-Middlewares are a [declarative resource](/docs/cicd/manifest-reference#middleware), so the same
+Middlewares are a [declarative resource](/cicd/manifest-reference#middleware), so the same
 policy can live in Git and be applied with the rest of a stack:
 
 ```yaml
@@ -136,7 +136,7 @@ type the new value; to leave it alone, leave the box empty and save.
 
 Goma has more middleware types than Miabi puts a form in front of, and new ones arrive with each
 gateway release. An uncatalogued type still works: create it through the API or a
-[declarative manifest](/docs/cicd/manifest-reference#middleware), and Miabi passes the rule to the
+[declarative manifest](/cicd/manifest-reference#middleware), and Miabi passes the rule to the
 gateway as written. The console's type picker offers only curated types; opening an uncatalogued
 middleware there shows its rule as raw YAML, which you can edit.
 
@@ -156,8 +156,8 @@ gateway's version, so nothing stops you saving one — the route is what reports
 
 ## Related
 
-- **[All middlewares](/docs/middlewares/reference)** — the full reference, field by field.
-- **[Routing](/docs/networking/routing-and-middlewares)** — how routes reach your applications.
-- **[Manifest reference](/docs/cicd/manifest-reference#middleware)** — declaring middlewares and
+- **[All middlewares](/middlewares/reference)** — the full reference, field by field.
+- **[Routing](/networking/routing-and-middlewares)** — how routes reach your applications.
+- **[Manifest reference](/cicd/manifest-reference#middleware)** — declaring middlewares and
   attaching them to routes in Git.
 - **[Goma Gateway docs](https://goma.jkaninda.dev/middlewares/)** — the gateway's own reference.

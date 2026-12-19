@@ -34,15 +34,15 @@ Because every tool call is an ordinary API request carrying **your** token, the 
 identity exactly:
 
 - It can only reach **workspaces your token can reach**.
-- It is bound by your **[RBAC role](/docs/workspaces/roles-and-permissions)** — a Viewer's agent
+- It is bound by your **[RBAC role](/workspaces/roles-and-permissions)** — a Viewer's agent
   cannot deploy, because the API refuses, not because the agent was asked nicely.
-- Every mutation it makes lands in the **[audit log](/docs/operations/audit-log)** attributed to you.
+- Every mutation it makes lands in the **[audit log](/operations/audit-log)** attributed to you.
 
 There is no separate "agent account" to provision or revoke. Revoking the token revokes the agent.
 
 ## Prerequisites
 
-The **[CLI](/docs/cicd/cli)**, installed and authenticated:
+The **[CLI](/cicd/cli)**, installed and authenticated:
 
 ```bash
 brew install miabi-io/tap/miabi      # Windows: irm https://raw.githubusercontent.com/miabi-io/cli/main/install.ps1 | iex
@@ -237,7 +237,7 @@ each one stands alone.
 
 ## See also
 
-- **[CLI](/docs/cicd/cli)** — the same connection config, and everything MCP exposes plus a great deal more
-- **[API Tokens](/docs/security/api-tokens)** — creating and revoking the token the agent inherits
-- **[Audit Log](/docs/operations/audit-log)** — what the agent did, and when
+- **[CLI](/cicd/cli)** — the same connection config, and everything MCP exposes plus a great deal more
+- **[API Tokens](/security/api-tokens)** — creating and revoking the token the agent inherits
+- **[Audit Log](/operations/audit-log)** — what the agent did, and when
 - **[miabi-skills](https://github.com/miabi-io/miabi-skills)** — agent skills for operating and migrating to Miabi

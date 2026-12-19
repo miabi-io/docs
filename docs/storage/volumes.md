@@ -32,7 +32,7 @@ Use a volume whenever an app needs to keep data between deployments, for example
 3. Give it a clear, descriptive **Name** (for example `wordpress-uploads`) and pick its **Type** (see
    [below](#volume-types--shared-storage)).
 4. Optionally set a **Size limit (MB)**, which counts against the plan's storage quota.
-5. If the workspace can deploy to more than one [location](/docs/nodes/cluster-mode#locations), choose
+5. If the workspace can deploy to more than one [location](/nodes/cluster-mode#locations), choose
    the **Location**. Private networks don't span locations, so keep a volume with the apps that use it.
 6. Confirm. The volume is provisioned immediately and ready to mount.
 
@@ -56,7 +56,7 @@ A volume created without a size limit has no capacity to expand.
 ## Volume types & shared storage
 
 When you create a volume you pick its **type**, which decides where the data lives and whether a
-replicated [cluster](/docs/nodes/cluster-mode) app can share it across nodes:
+replicated [cluster](/nodes/cluster-mode) app can share it across nodes:
 
 | Type | Access | Backed by | Use for |
 |------|--------|-----------|---------|
@@ -78,14 +78,14 @@ replicated [cluster](/docs/nodes/cluster-mode) app can share it across nodes:
 
 :::tip
 For a replicated service, back it with a **shared (RWX)** volume, a volume on a
-[shared storage class](/docs/storage/storage-classes#shared-classes-and-failover), or a cluster-wide host path — a
+[shared storage class](/storage/storage-classes#shared-classes-and-failover), or a cluster-wide host path — a
 plain local volume can't follow a task that Swarm reschedules onto another node.
 :::
 
 ### Where a local volume's data lives
 
 By default, on the disk the Docker engine keeps its own data on. If your operator has registered
-[storage classes](/docs/storage/storage-classes) — one per disk on the server, say — the create form
+[storage classes](/storage/storage-classes) — one per disk on the server, say — the create form
 gains a **Storage** field listing the ones your plan allows, by name. You never supply a path: the
 class you pick decides the directory, and the platform derives the rest.
 
@@ -103,7 +103,7 @@ container where the volume's contents appear.
 4. Select **Attach**, then redeploy the application so the new mount takes effect.
 
 After redeploy, anything the app reads or writes under that path is backed by the persistent
-volume. See [Applications overview](/docs/applications/overview) for the full deploy lifecycle.
+volume. See [Applications overview](/applications/overview) for the full deploy lifecycle.
 
 :::caution
 Choose the correct mount path for the software you run. The first time an empty **local** volume
@@ -114,7 +114,7 @@ mounted as it is and hides the image's files at that path.
 
 :::tip Mounting a config file, not a volume
 To put an `nginx.conf` or a `prometheus.yml` into a container, use a
-[config](/docs/secrets/configs) instead. Configs are projected **per file**, so they can't shadow the
+[config](/secrets/configs) instead. Configs are projected **per file**, so they can't shadow the
 rest of the directory the way an empty volume does.
 :::
 
@@ -152,12 +152,12 @@ Docker would silently hand the next container a fresh, empty volume. Miabi check
   database over the one you lost.
 
 Miabi does not recreate the volume or restore it for you; restoring is your decision. Recover from a
-[backup](/docs/storage/backups#restoring). NFS, CIFS and host-path volumes are not checked, because
+[backup](/storage/backups#restoring). NFS, CIFS and host-path volumes are not checked, because
 their data lives on the storage backend rather than in the Docker volume. See
-[Reconciliation](/docs/operations/reconciliation) for how Miabi observes and reports drift.
+[Reconciliation](/operations/reconciliation) for how Miabi observes and reports drift.
 
 ## Backing up volume data
 
 Volume contents can be captured as **volume archives** in the workspace's S3
-[backup target](/docs/storage/backup-targets), from the volume's **Backups** tab. Archives run on
-demand only. See [Backups](/docs/storage/backups#volume-archives).
+[backup target](/storage/backup-targets), from the volume's **Backups** tab. Archives run on
+demand only. See [Backups](/storage/backups#volume-archives).

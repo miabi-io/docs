@@ -52,7 +52,7 @@ curl -X POST -H "Authorization: Bearer <SESSION>" \
 ```
 
 The plaintext key is in the response, **once**. Keys are **bound to the account's workspace**.
-Scopes, IP allowlists and expiry work as for [personal keys](/docs/security/api-tokens).
+Scopes, IP allowlists and expiry work as for [personal keys](/security/api-tokens).
 
 List keys with `GET …/service-accounts/{id}/keys` and revoke one with
 `DELETE …/service-accounts/{id}/keys/{keyID}`.
@@ -62,4 +62,4 @@ List keys with `GET …/service-accounts/{id}/keys` and revoke one with
 Deleting a service account revokes all of its keys and removes it from its workspace. The
 account itself is kept, disabled, so audit entries still say who acted.
 
-Every change is recorded in the [audit log](/docs/operations/audit-log) as `service_account.*`.
+Every change is recorded in the [audit log](/operations/audit-log) as `service_account.*`.

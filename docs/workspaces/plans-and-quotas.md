@@ -40,17 +40,17 @@ A quota is an upper bound on a countable resource. Typical quotas include:
 |-------|---------|
 | Applications | Apps deployed in the workspace. |
 | Database instances / Databases per instance | Provisioned database servers, and logical databases inside one. |
-| Database CPU & memory | The CPU and memory limits of all database instances added up, a budget separate from apps and jobs. See [plan limits](/docs/databases/provisioning#plan-limits). |
+| Database CPU & memory | The CPU and memory limits of all database instances added up, a budget separate from apps and jobs. See [plan limits](/databases/provisioning#plan-limits). |
 | DB instance size | The declared data-volume size of one instance. |
 | CPU & memory | CPU and memory across all apps. A replicated service app counts once per replica. |
 | Cron jobs | Scheduled jobs. |
 | Volumes / Total storage | Managed volumes, and total disk across volumes and database data volumes. |
 | Networks | Docker networks, the workspace's default network included. |
-| API keys | [API keys](/docs/security/api-tokens) bound to the workspace. Account-wide keys don't count. |
+| API keys | [API keys](/security/api-tokens) bound to the workspace. Account-wide keys don't count. |
 | Members | Workspace members, Owners included. |
 | Runners | Build and pipeline runners the workspace may register. |
 | GPUs | GPU units the workspace's running apps may hold. |
-| Registry storage | Images in the workspace's [built-in registry](/docs/registry/administration#quotas-from-plans). Blank uses the platform's per-workspace quota, `0` refuses pushes. Checked on push, not on create. |
+| Registry storage | Images in the workspace's [built-in registry](/registry/administration#quotas-from-plans). Blank uses the platform's per-workspace quota, `0` refuses pushes. Checked on push, not on create. |
 
 Quotas are checked **when a resource is created** — and, for CPU and memory, also when an app's limits or replica count change. If the change would exceed a quota, Miabi **rejects the request** with a clear error rather than silently degrading service.
 
@@ -99,7 +99,7 @@ vCPU.
 
 ## Capability gates
 
-Beyond raw counts, a plan can gate **features**. Examples include custom TLS certificates, privileged host mounts, shell access into containers, shared (NFS/CIFS) storage, connecting DNS providers, [custom container labels](/docs/applications/container-labels), [GPU access](/docs/applications/gpus) (with a separate **GPUs** quota counting the units a workspace's running apps may hold), and the [service runtime](/docs/applications/scaling-and-resources#replicas) (`allow_service_runtime`, on by default), which lets apps run as replicated Swarm services. Advanced security capabilities such as multiple SSO providers, SAML 2.0, and SCIM provisioning are gated to higher editions. See [Community vs Enterprise](/docs/editions/community-vs-enterprise) for the full breakdown.
+Beyond raw counts, a plan can gate **features**. Examples include custom TLS certificates, privileged host mounts, shell access into containers, shared (NFS/CIFS) storage, connecting DNS providers, [custom container labels](/applications/container-labels), [GPU access](/applications/gpus) (with a separate **GPUs** quota counting the units a workspace's running apps may hold), and the [service runtime](/applications/scaling-and-resources#replicas) (`allow_service_runtime`, on by default), which lets apps run as replicated Swarm services. Advanced security capabilities such as multiple SSO providers, SAML 2.0, and SCIM provisioning are gated to higher editions. See [Community vs Enterprise](/editions/community-vs-enterprise) for the full breakdown.
 
 When a feature is gated off, the corresponding controls are disabled in the console and the API returns a structured error explaining which capability is required.
 
@@ -109,12 +109,12 @@ A platform admin can override a plan's quotas and capabilities for a single work
 
 A plan can also decide **where** its workspaces run. On the plan's page, under **Placement**:
 
-- **Locations**: the [locations](/docs/nodes/cluster-mode#locations) its workspaces may use. The
+- **Locations**: the [locations](/nodes/cluster-mode#locations) its workspaces may use. The
   location picker shows only these, and creating, applying a manifest or installing from the
   marketplace anywhere else is refused. The first location is the plan's default, used when a
   workspace has not picked one of its own. With none checked, every location is allowed.
 - **Node pool**: its workspaces' apps, databases and volumes land only on nodes in this
-  [pool](/docs/nodes/cluster-mode#node-pools), and service apps get a Swarm constraint that keeps their
+  [pool](/nodes/cluster-mode#node-pools), and service apps get a Swarm constraint that keeps their
   replicas there. A plan without a pool runs only on nodes that are in no pool, so pooled hardware
   stays reserved for the plans that name it.
 
@@ -141,11 +141,11 @@ page, under **Database sizes**, check the sizes its workspaces pick from; the fi
   If the default is too small for the engine (MySQL needs 1 GB, for example), the smallest checked
   size that is big enough is used instead.
 - A database created with memory and CPU instead, through the API, a
-  [manifest](/docs/cicd/manifest-reference#database) or a marketplace template, gets the smallest
+  [manifest](/cicd/manifest-reference#database) or a marketplace template, gets the smallest
   checked size covering them. It is refused only when no checked size is big enough.
 - With none checked, sizes are optional: a workspace may pick any size, or set memory and CPU itself.
 
-A size's CPU and memory count against the plan's [database budget](/docs/databases/provisioning#plan-limits)
+A size's CPU and memory count against the plan's [database budget](/databases/provisioning#plan-limits)
 like any other limits. Editing a size changes it for databases given it from then on; databases
 already on it keep their limits. A size that a plan or a workspace override offers cannot be deleted.
 
@@ -159,7 +159,7 @@ enforced only while plan enforcement is on; without it, sizes are optional every
 ## Platform runners
 
 A plan's **platform runners** capability decides whether its workspaces may build on the
-[platform-shared runner pool](/docs/cicd/runners#managing-shared-runners) at all. With Enterprise,
+[platform-shared runner pool](/cicd/runners#managing-shared-runners) at all. With Enterprise,
 the plan's page also has a **Shared Runners** section naming *which* of those runners it offers —
 useful when one shared machine is bigger, GPU-equipped, or reserved for a particular tier.
 
@@ -181,7 +181,7 @@ enforced only while plan enforcement is on. The capability itself works in every
 Open the workspace's **Usage** tab (**Workspace → Settings → Usage**) to see live consumption and current usage against each quota. Usage bars highlight resources approaching their limit so you can act before a creation request is rejected.
 
 :::tip
-Plan your workspace layout early. Splitting workloads across [multiple workspaces](/docs/workspaces/overview) can keep each workspace comfortably within its quotas.
+Plan your workspace layout early. Splitting workloads across [multiple workspaces](/workspaces/overview) can keep each workspace comfortably within its quotas.
 :::
 
 ## When a limit is hit

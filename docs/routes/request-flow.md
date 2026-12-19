@@ -13,9 +13,9 @@ A route's **Flow** tab draws how a request travels through it, from the visitor 
 | Stage | What it shows |
 |---|---|
 | **Visitors** | The route's hosts, each with its domain's state (verified, not verified, suspended) and, for a stored certificate, whether that certificate covers the host. Auto-generated hosts are marked as such. |
-| **Gateway** | The gateway that serves the route (the platform's, a cluster's own, or a node's), the TLS mode, the path and its [rewrite](/docs/routes/overview#rewriting-the-path), the methods, exploit protection and maintenance. Other routes on the same hosts are listed here, because a longer path on the same host takes those requests. |
-| **Middlewares** | The [chain](/docs/networking/routing-and-middlewares#workspace-middlewares) in the order it runs, each with the status it can answer with before the app is reached: `force-https` 301, an auth middleware 401, a policy 403, a rate limit 429. A middleware the route names but the workspace no longer has is flagged *missing*. |
-| **Traffic split** | Only while a [canary](/docs/applications/canary-deployments) runs: its release, its rules, the weights, and what the rollout does next. |
+| **Gateway** | The gateway that serves the route (the platform's, a cluster's own, or a node's), the TLS mode, the path and its [rewrite](/routes/overview#rewriting-the-path), the methods, exploit protection and maintenance. Other routes on the same hosts are listed here, because a longer path on the same host takes those requests. |
+| **Middlewares** | The [chain](/networking/routing-and-middlewares#workspace-middlewares) in the order it runs, each with the status it can answer with before the app is reached: `force-https` 301, an auth middleware 401, a policy 403, a rate limit 429. A middleware the route names but the workspace no longer has is flagged *missing*. |
+| **Traffic split** | Only while a [canary](/applications/canary-deployments) runs: its release, its rules, the weights, and what the rollout does next. |
 | **Application** | The stable release and, with a canary, the canary release: version, running replicas and the internal address the gateway forwards to. |
 
 Select any box to see its details and a link to where it is changed: the domain, the certificate, the
@@ -36,7 +36,7 @@ What stops a request is drawn, not only described. A banner names the state and 
 | **Maintenance** | The gateway answers itself, in a *Maintenance response* box; the app is greyed out but still running. |
 | **Workspace suspended** | Like maintenance, with the suspension notice. |
 | **No running replica** | The app's box is red: the gateway answers 502 until the app is back. |
-| **Advanced YAML** | A note on the gateway: keys set in the route's [Advanced](/docs/routes/creating-routes#advanced-raw-goma-route-yaml) YAML are not drawn. |
+| **Advanced YAML** | A note on the gateway: keys set in the route's [Advanced](/routes/creating-routes#advanced-raw-goma-route-yaml) YAML are not drawn. |
 
 The tab follows the route as it changes: a canary step, a promote, maintenance turned on, all appear
 without reloading the page.
@@ -69,11 +69,11 @@ which country an IP is in: those are decided by the gateway at run time, so the 
 notes ("can answer 429 under load"), never as the result.
 
 Headers you enter may hold real credentials. They are never logged, stored or sent anywhere, and a
-read-only [API key](/docs/security/api-tokens) may run a trace.
+read-only [API key](/security/api-tokens) may run a trace.
 
 ## Live traffic
 
-With [Workspace Analytics](/docs/operations/analytics) on, a **Live traffic · last 15 min** switch
+With [Workspace Analytics](/operations/analytics) on, a **Live traffic · last 15 min** switch
 adds the route's recent traffic to the drawing, refreshed every 30 seconds while the tab is open:
 
 - the request rate on the links, and requests and visitors on the visitors box;

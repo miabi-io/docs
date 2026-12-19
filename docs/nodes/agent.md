@@ -15,15 +15,15 @@ The **node agent** is a small, standalone program (Go module `github.com/miabi-i
 The agent has one job — let the control plane drive Docker on the remote host. It:
 
 - Dials the control plane over an **outbound WebSocket tunnel**.
-- Authenticates with the node's [join token](/docs/nodes/adding-a-node#about-the-join-token) each time it connects.
+- Authenticates with the node's [join token](/nodes/adding-a-node#about-the-join-token) each time it connects.
 - Relays Docker API calls (pull, create, start, stop, inspect, prune…) to the **local Docker socket**.
 - Reports node status, container state, and resource usage back over the same tunnel.
 - **Says which node it is.** On connect it reads its own Docker `/info` — over the socket it already
-  has — and reports the host's name and, in [cluster mode](/docs/nodes/cluster-mode), its **swarm node
+  has — and reports the host's name and, in [cluster mode](/nodes/cluster-mode), its **swarm node
   id**. The control plane cannot work that out for itself, and without it a service's replica cannot
   be traced back to the node running it, so its logs and metrics become unreachable. The node is the
   authority on which node it is.
-- **Forwards gateway analytics.** On a node that runs its own [gateway](/docs/nodes/adding-a-node#connectivity), it drains the gateway's request events from the node-local Redis to the control plane, so those apps appear in [Workspace Analytics](/docs/operations/analytics).
+- **Forwards gateway analytics.** On a node that runs its own [gateway](/nodes/adding-a-node#connectivity), it drains the gateway's request events from the node-local Redis to the control plane, so those apps appear in [Workspace Analytics](/operations/analytics).
 
 It runs no scheduling logic of its own — all decisions live in the control plane. That keeps the agent tiny and easy to audit.
 
@@ -45,7 +45,7 @@ The install command mounts **only** the Docker socket, and that is deliberate. I
   runs on"** and leaves that node out of the fleet totals — otherwise several nodes on one box would
   each add that box's whole usage.
   :::
-- **[Storage class](/docs/storage/storage-classes) directories.** A bind's source path is resolved
+- **[Storage class](/storage/storage-classes) directories.** A bind's source path is resolved
   by the node's own Docker daemon, so `/mnt/ssd1` means the node's `/mnt/ssd1` — the agent never
   touches it.
 
@@ -86,7 +86,7 @@ curl -fsSL https://get.miabi.io/agent | sudo bash -s -- \
 ### Install script
 
 The install script installs **Docker Engine** when the host has none (the same way the
-[Miabi installer](/docs/getting-started/installation) does), starts the agent, and confirms it
+[Miabi installer](/getting-started/installation) does), starts the agent, and confirms it
 stayed up. It installs the agent's newest stable release, read from
 [versions.miabi.io](https://versions.miabi.io).
 
@@ -128,7 +128,7 @@ docker run -d --name miabi-agent --restart unless-stopped \
   miabi/agent:%AGENT_VERSION%
 ```
 
-The labels keep the agent out of the [Docker import](/docs/nodes/docker-import) list and stop Miabi
+The labels keep the agent out of the [Docker import](/nodes/docker-import) list and stop Miabi
 from offering to stop or remove it. With Docker Compose, put the same settings in a service and upgrade
 it with `docker compose pull && docker compose up -d`. To run the agent as a host process instead, use
 the [binary](#binary).
@@ -259,7 +259,7 @@ the same three choices — trust a CA file already on the nodes, paste a certifi
 verification — and Miabi can fetch the certificate your control plane currently serves so you do not
 have to find it. Whichever is in force stays visible on the cluster's page, so a workaround taken once to get a
 self-signed certificate working cannot quietly become permanent. See
-[Cluster mode](/docs/nodes/cluster-mode#manage-cluster-nodes).
+[Cluster mode](/nodes/cluster-mode#manage-cluster-nodes).
 
 ## Verifying the connection
 
@@ -281,7 +281,7 @@ The **Agent** column carries one of two badges:
 
 An agent below the minimum still connects, deploys and reports healthy — but it does not forward its
 node gateway's request events, so the node contributes nothing to
-[Workspace Analytics](/docs/operations/analytics) and its traffic is simply missing from the graphs.
+[Workspace Analytics](/operations/analytics) and its traffic is simply missing from the graphs.
 
 A node with no badge is either current or has never reported a version. Miabi deliberately shows
 nothing rather than guessing: an install that cannot reach versions.miabi.io must not have its whole fleet
@@ -309,6 +309,6 @@ If you run the agent with Docker Compose, upgrade it with `docker compose pull &
 
 ## Related
 
-- [Adding a node](/docs/nodes/adding-a-node)
-- [Nodes overview](/docs/nodes/overview)
-- [Upgrading Miabi](/docs/upgrades/upgrading)
+- [Adding a node](/nodes/adding-a-node)
+- [Nodes overview](/nodes/overview)
+- [Upgrading Miabi](/upgrades/upgrading)

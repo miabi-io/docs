@@ -24,12 +24,12 @@ must differ.
 |---|---|---|
 | **Team or product** | Each team owns its apps and should not touch another's | `web`, `mobile-api`, `data` |
 | **Environment** | Production must have fewer people with write access than staging | `guestbook-staging`, `guestbook-production` |
-| **Client** | You build and run apps for others; see [Hosting providers and agencies](/docs/use-cases/hosting-providers) | `client-jkantech` |
+| **Client** | You build and run apps for others; see [Hosting providers and agencies](/use-cases/hosting-providers) | `client-jkantech` |
 
-[Environments](/docs/applications/environments) add approval gates to releases: a release needs a
+[Environments](/applications/environments) add approval gates to releases: a release needs a
 set number of approvals before it is promoted. Promotion redeploys the same application, so a stage
 with its own variables, secrets, domain or database still needs its own application, and usually its
-own workspace. See [laying out workspaces](/docs/use-cases/single-node#laying-out-workspaces) for the
+own workspace. See [laying out workspaces](/use-cases/single-node#laying-out-workspaces) for the
 per-stage and per-project layouts.
 
 ## Which setup?
@@ -39,50 +39,50 @@ users are, does. Most companies start on one server and grow without reinstallin
 
 | Your situation | Setup |
 |---|---|
-| Internal tools and staging that can wait while a server reboots | [One server](/docs/use-cases/single-node) |
-| Customer-facing apps that must stay up through a node failure | [One cluster, several servers](/docs/use-cases/swarm-cluster) |
-| Those apps also keep uploads or files on disk | [Replicated storage](/docs/use-cases/replicated-storage) on that cluster |
-| Offices, factories or customers in several places, or production on separate hardware | [Several clusters as regions](/docs/use-cases/multi-region) |
+| Internal tools and staging that can wait while a server reboots | [One server](/use-cases/single-node) |
+| Customer-facing apps that must stay up through a node failure | [One cluster, several servers](/use-cases/swarm-cluster) |
+| Those apps also keep uploads or files on disk | [Replicated storage](/use-cases/replicated-storage) on that cluster |
+| Offices, factories or customers in several places, or production on separate hardware | [Several clusters as regions](/use-cases/multi-region) |
 
 ## Setting it up
 
-1. **Connect the company's identity provider** as an [OIDC SSO provider](/docs/security/sso), so
+1. **Connect the company's identity provider** as an [OIDC SSO provider](/security/sso), so
    people sign in with their work account and leave when HR offboards them. Mapping identity-provider
    groups to workspace roles is Enterprise.
-2. **Create the workspaces** and invite people with a [role](/docs/workspaces/roles-and-permissions):
+2. **Create the workspaces** and invite people with a [role](/workspaces/roles-and-permissions):
    Owner, Admin, Developer or Viewer. Give most people Developer; keep Owner for the few who manage
    members and settings.
-3. **Register [build runners](/docs/cicd/runners).** A workspace may register its own machines, which
+3. **Register [build runners](/cicd/runners).** A workspace may register its own machines, which
    it alone uses, or build on the platform's shared runners.
 4. **Put the configuration in Git.** Declare apps, databases, volumes and routes in
-   [manifests](/docs/cicd/manifest-reference) and let [GitOps](/docs/cicd/gitops) reconcile them, or run
+   [manifests](/cicd/manifest-reference) and let [GitOps](/cicd/gitops) reconcile them, or run
    `miabi apply` from CI. The console stays available for anything ad hoc.
 5. **Keep secrets in the vault.** Reference them as `${{ secrets.NAME }}` in manifests and pipelines;
-   values never appear in Git. See [Secrets](/docs/secrets/overview).
+   values never appear in Git. See [Secrets](/secrets/overview).
 
 ## Keeping production apart
 
 Production on separate hardware is a placement question, not a separate install:
 
-- Run production and staging in **different [locations](/docs/use-cases/multi-region)**, so a
+- Run production and staging in **different [locations](/use-cases/multi-region)**, so a
   load test in staging never competes with production for CPU.
 - Set each workspace's **default location**, so new apps land in the right place without anyone
   choosing.
 - Use a tighter **plan** for staging workspaces, so a runaway experiment hits a quota instead of the
-  production nodes. See [Plans & quotas](/docs/workspaces/plans-and-quotas).
+  production nodes. See [Plans & quotas](/workspaces/plans-and-quotas).
 
 ## Automating it
 
 Everything in the console is an API. Teams that manage infrastructure as code can drive Miabi from:
 
-- the [CLI](/docs/cicd/cli) and `miabi apply` in CI pipelines;
-- the [Terraform / OpenTofu provider](/docs/cicd/terraform);
-- [pipelines](/docs/cicd/pipelines) that build, test and deploy on push;
-- [`miabi mcp`](/docs/cicd/mcp), which exposes the platform to AI agents, read-only by default.
+- the [CLI](/cicd/cli) and `miabi apply` in CI pipelines;
+- the [Terraform / OpenTofu provider](/cicd/terraform);
+- [pipelines](/cicd/pipelines) that build, test and deploy on push;
+- [`miabi mcp`](/cicd/mcp), which exposes the platform to AI agents, read-only by default.
 
 ## Where to go next
 
-- [One cluster, several servers](/docs/use-cases/swarm-cluster) — replicas and failover for
+- [One cluster, several servers](/use-cases/swarm-cluster) — replicas and failover for
   production.
-- [Roles & permissions](/docs/workspaces/roles-and-permissions) — what each role may do.
-- [GitOps](/docs/cicd/gitops) — reconciling workspaces from Git.
+- [Roles & permissions](/workspaces/roles-and-permissions) — what each role may do.
+- [GitOps](/cicd/gitops) — reconciling workspaces from Git.

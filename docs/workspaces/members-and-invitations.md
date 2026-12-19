@@ -17,7 +17,7 @@ Workspaces are how teams collaborate in Miabi. Each member of a workspace holds 
 3. Choose a **role**: owner, admin, developer, or viewer. You can't invite someone above your own role — only an Owner can invite an Owner.
 4. Click **Send invite**.
 
-When an [SMTP server](/docs/getting-started/configuration) is configured, Miabi emails the invitee an **Accept invitation** link and the link is never shown to you. Without one, Miabi can't send anything, so the console shows the **Invitation link** once for you to share yourself. The invitation is listed under **Pending invitations** until it is accepted. An email can only have one pending invitation per workspace, and inviting is refused once the workspace reaches its plan's member limit.
+When an [SMTP server](/getting-started/configuration) is configured, Miabi emails the invitee an **Accept invitation** link and the link is never shown to you. Without one, Miabi can't send anything, so the console shows the **Invitation link** once for you to share yourself. The invitation is listed under **Pending invitations** until it is accepted. An email can only have one pending invitation per workspace, and inviting is refused once the workspace reaches its plan's member limit.
 
 ## Accepting an invitation
 
@@ -35,17 +35,17 @@ A signed-in user can also accept from the **Workspace invitations** card on thei
 
 ### Signing up from an invitation
 
-Someone invited by email can create their account straight from the invitation, **even while [self-service sign-up](/docs/security/authentication#registration) is closed**: the invitation is the authorization. They choose a name and a password; the email is the invited one and can't be changed.
+Someone invited by email can create their account straight from the invitation, **even while [self-service sign-up](/security/authentication#registration) is closed**: the invitation is the authorization. They choose a name and a password; the email is the invited one and can't be changed.
 
 The new account:
 
 - is created already verified, since the link only reached the invited mailbox;
-- belongs to the inviting workspace's [organization](/docs/workspaces/organizations);
-- is marked as signed up **via invitation**, which by default means it can't create workspaces of its own — see [Who can create workspaces](/docs/workspaces/organizations#who-can-create-workspaces).
+- belongs to the inviting workspace's [organization](/workspaces/organizations);
+- is marked as signed up **via invitation**, which by default means it can't create workspaces of its own — see [Who can create workspaces](/workspaces/organizations#who-can-create-workspaces).
 
 The account and the membership are created together: if joining fails (the workspace hit its member limit, or the invitation was used meanwhile), no account is left behind. The allowed signup domains list doesn't apply here, because the inviter chose the address.
 
-Platform admins can turn this off with **Let invitees create their account from the invitation** in [Platform Settings](/docs/operations/platform-settings) (or `MIABI_INVITATION_SIGNUP_ENABLED=false`). An invitee without an account then needs a platform admin, or their [SSO provider](/docs/security/sso), to create it first.
+Platform admins can turn this off with **Let invitees create their account from the invitation** in [Platform Settings](/operations/platform-settings) (or `MIABI_INVITATION_SIGNUP_ENABLED=false`). An invitee without an account then needs a platform admin, or their [SSO provider](/security/sso), to create it first.
 
 :::caution No email server
 On a platform without SMTP the inviter holds the link, so they could open it themselves and pick the invitee's password. Share it only with the invitee, or create the account as a platform admin instead.
@@ -53,15 +53,15 @@ On a platform without SMTP the inviter holds the link, so they could open it the
 
 ## Changing a member's role
 
-On **Workspace → Members**, pick the new role from the member's **Role** dropdown (on Enterprise, [custom roles](/docs/workspaces/roles-and-permissions#custom-roles) appear there too). The new role takes effect on their next request. Role changes are recorded in the [Audit Log](/docs/operations/audit-log).
+On **Workspace → Members**, pick the new role from the member's **Role** dropdown (on Enterprise, [custom roles](/workspaces/roles-and-permissions#custom-roles) appear there too). The new role takes effect on their next request. Role changes are recorded in the [Audit Log](/operations/audit-log).
 
 :::caution
-A workspace always keeps **at least one Owner**; the last Owner cannot be demoted or removed. To hand a workspace off, promote another member to Owner, then step down. See [Owners and the rank guard](/docs/workspaces/roles-and-permissions#owners-and-the-rank-guard).
+A workspace always keeps **at least one Owner**; the last Owner cannot be demoted or removed. To hand a workspace off, promote another member to Owner, then step down. See [Owners and the rank guard](/workspaces/roles-and-permissions#owners-and-the-rank-guard).
 :::
 
 ## Removing a member
 
-Click the **Remove** icon on the member's row and confirm. They immediately lose all access to the workspace and its resources. Their [API keys](/docs/security/api-tokens) aren't revoked, but every request is checked against current membership, so the keys can no longer reach this workspace. The console doesn't offer **Remove** for Owners; demote an Owner first.
+Click the **Remove** icon on the member's row and confirm. They immediately lose all access to the workspace and its resources. Their [API keys](/security/api-tokens) aren't revoked, but every request is checked against current membership, so the keys can no longer reach this workspace. The console doesn't offer **Remove** for Owners; demote an Owner first.
 
 ## Roles at a glance
 
@@ -72,4 +72,4 @@ Click the **Remove** icon on the member's row and confirm. They immediately lose
 | **Developer** | Create and deploy apps, databases, domains. |
 | **Viewer** | Read-only visibility. |
 
-See [Roles & Permissions](/docs/workspaces/roles-and-permissions) for the full cumulative permission matrix.
+See [Roles & Permissions](/workspaces/roles-and-permissions) for the full cumulative permission matrix.

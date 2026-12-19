@@ -16,9 +16,9 @@ Keycloak, accept **SCIM 2.0** provisioning from them, and **enforce SSO** by tur
 sign-in.
 
 None of these has a console page yet. You set them up through the admin API with a platform admin's
-[API key](/docs/security/api-tokens) that has the **Admin** scope. The full request and response
+[API key](/security/api-tokens) that has the **Admin** scope. The full request and response
 schemas are in the API reference at `/docs` on your instance. For OAuth 2.0 / OIDC providers, LDAP and
-group mapping, see [Single Sign-On](/docs/security/sso).
+group mapping, see [Single Sign-On](/security/sso).
 
 ## SAML 2.0
 
@@ -87,8 +87,8 @@ signatures are fully validated.
 
 After a successful assertion, Miabi signs in the account with that email address, creating it on
 first sign-in. A new account is recorded with SAML as its
-[auth source](/docs/security/sso#profiles-of-provisioned-accounts), has a verified email, and belongs
-to the default [organization](/docs/workspaces/organizations). It gets no workspace role: invite the
+[auth source](/security/sso#profiles-of-provisioned-accounts), has a verified email, and belongs
+to the default [organization](/workspaces/organizations). It gets no workspace role: invite the
 user, or provision access another way.
 
 :::caution
@@ -133,7 +133,7 @@ hash. List tokens (with their last use) with `GET /api/v1/admin/scim/tokens`, an
 | `GET /Groups` | Always returns an empty list: groups are not provisioned |
 
 Setting `active` to `false` disables the account, so it can no longer sign in. A provisioned account
-has SCIM as its [auth source](/docs/security/sso#profiles-of-provisioned-accounts), a verified email,
+has SCIM as its [auth source](/security/sso#profiles-of-provisioned-accounts), a verified email,
 a random password nobody knows, and no workspace membership until someone grants one. Service accounts are never listed or changed through
 SCIM.
 
@@ -149,10 +149,10 @@ curl -X PUT -H "Authorization: Bearer <ADMIN_KEY>" -H "Content-Type: application
 
 While it is on:
 
-- Password and [passkey](/docs/security/passkeys) sign-in are refused for every non-admin user, with
+- Password and [passkey](/security/passkeys) sign-in are refused for every non-admin user, with
   *password login is disabled for this organization; use single sign-on*.
 - Invited people can't create a password account from an invitation.
-- [LDAP / Active Directory](/docs/security/sso#ldap--active-directory) sign-in still works, since it is
+- [LDAP / Active Directory](/security/sso#ldap--active-directory) sign-in still works, since it is
   itself a directory sign-in.
 - **Platform admins are exempt**, so a misconfigured IdP can never lock everyone out of the instance.
 
@@ -161,6 +161,6 @@ The setting is stored on the default organization and applies to every non-admin
 
 ## Related
 
-- [Single Sign-On](/docs/security/sso): OAuth 2.0 / OIDC providers, group mapping, back-channel
+- [Single Sign-On](/security/sso): OAuth 2.0 / OIDC providers, group mapping, back-channel
   logout and LDAP.
-- [Community vs Enterprise](/docs/editions/community-vs-enterprise)
+- [Community vs Enterprise](/editions/community-vs-enterprise)

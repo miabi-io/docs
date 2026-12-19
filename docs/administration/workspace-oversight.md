@@ -6,7 +6,7 @@ description: Cross-workspace visibility, restricting or suspending a workspace, 
 
 # Workspace Oversight
 
-A [platform admin](/docs/administration/platform-admin) sees every workspace on the
+A [platform admin](/administration/platform-admin) sees every workspace on the
 instance, and owns the decisions a single workspace cannot be trusted to make for itself —
 who may claim a hostname, who may occupy a port on a shared host.
 
@@ -55,10 +55,10 @@ and backups are always kept.
   restricting it. Nothing is deleted.
 
 The platform's system workspace cannot be restricted. Every restriction you set or lift is written to
-the [audit log](/docs/operations/audit-log).
+the [audit log](/operations/audit-log).
 
 :::note Frozen workspaces
-A third state, **Frozen**, is set only by a [workspace migration](/docs/operations/migration): apps
+A third state, **Frozen**, is set only by a [workspace migration](/operations/migration): apps
 are stopped and changes refused while the workspace is copied, but databases keep running so they can
 be exported. Its owner unfreezes it from the workspace, or you can lift it from the Restriction card.
 No other restriction can be set on a frozen workspace until then.
@@ -88,7 +88,7 @@ reason `platform-admin-sync`.
 
 The workspace itself is protected: it can't be deleted, renamed or [restricted](#restricting-a-workspace). It is
 [privileged](#privileged-workspaces), and pinned to the **Unlimited** system plan, which gives it every capability
-and no quota (see [Plans & Quotas](/docs/workspaces/plans-and-quotas)).
+and no quota (see [Plans & Quotas](/workspaces/plans-and-quotas)).
 
 ## Privileged workspaces
 
@@ -111,7 +111,7 @@ workspace and the machine everything else runs on.
 A privileged workspace's domains show as **serving · unverified** rather than *pending*,
 so the console reflects what the gateway is actually doing. Privilege is a serving
 exemption only — it does not verify a domain, and it does not stop another workspace from
-verifying the same name. See [Domains](/docs/networking/domains).
+verifying the same name. See [Domains](/networking/domains).
 :::
 
 ## Moderating domains
@@ -151,7 +151,7 @@ is asking to occupy that port on a machine other tenants share — so the reques
 rather than granted, and every platform admin gets an inbox notification linking to it.
 
 **Platform admin → Security Center → Host ports** is where those requests are decided, below the
-[host-port policy](/docs/security/security-center#host-ports) that can approve or refuse them
+[host-port policy](/security/security-center#host-ports) that can approve or refuse them
 automatically. The top of the page is the
 **Awaiting review** queue, with the range you may approve in; below it, each node's full
 host-port map:
@@ -183,7 +183,7 @@ A [privileged workspace](#privileged-workspaces) is the exception: it may bind a
 
 :::tip
 Most host-port requests are really "I did not know about external access." Before
-approving, check whether [one-click external access](/docs/applications/exposing-your-app)
+approving, check whether [one-click external access](/applications/exposing-your-app)
 solves it — the tenant gets HTTPS and you keep the host clean.
 :::
 
@@ -193,17 +193,17 @@ solves it — the tenant gets HTTPS and you keep the host clean.
 or host device, with its workspace. A grant is otherwise only visible inside the app that holds
 it. Grants marked **elevated** are close enough to full host access that only the system
 workspace may hold them. An empty list is the state to expect. See
-[Capabilities & devices](/docs/applications/capabilities-and-devices).
+[Capabilities & devices](/applications/capabilities-and-devices).
 
 ## Workspace encryption keys
 
 Each workspace holds its own encryption key for secrets and credentials. Rotating it is a
 workspace action: its owners and admins rotate it under **Workspace settings → Encryption**, at
 most once every 6 months. The admin console doesn't offer it. For a platform-wide schedule, turn on
-`MIABI_KEY_AUTO_ROTATE`. See [Encryption](/docs/security/encryption).
+`MIABI_KEY_AUTO_ROTATE`. See [Encryption](/security/encryption).
 
 ## Where to go next
 
-- [Users & Accounts](/docs/administration/users-and-accounts) — the account layer beneath workspace membership.
-- [Plans & Quotas](/docs/workspaces/plans-and-quotas) — capping what a workspace may consume.
-- [Exposing an Application](/docs/applications/exposing-your-app) — what tenants are trying to do when they ask you for a port.
+- [Users & Accounts](/administration/users-and-accounts) — the account layer beneath workspace membership.
+- [Plans & Quotas](/workspaces/plans-and-quotas) — capping what a workspace may consume.
+- [Exposing an Application](/applications/exposing-your-app) — what tenants are trying to do when they ask you for a port.

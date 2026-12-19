@@ -17,7 +17,7 @@ when*.
 Entries are recorded in every edition, but **viewing** the audit log needs an Enterprise license with the
 `audit_log` entitlement; without it the audit endpoints return **HTTP 402**.
 **Exporting** it needs the separate `audit_export` entitlement. See
-[Community vs Enterprise](/docs/editions/community-vs-enterprise).
+[Community vs Enterprise](/editions/community-vs-enterprise).
 :::
 
 ## What's recorded
@@ -60,7 +60,7 @@ export of any size stays cheap:
   (workspace Admin).
 
 `from` and `to` accept a date (`2026-09-01`) or an RFC 3339 timestamp. To ship events continuously
-instead, use [SIEM streaming](/docs/security/siem).
+instead, use [SIEM streaming](/security/siem).
 
 ## Why it matters
 
@@ -71,10 +71,10 @@ An append-only audit trail is a cornerstone of operational and compliance practi
   you can correlate a failure with the action that caused it.
 - **Compliance** — many frameworks (SOC 2, ISO 27001, and similar) expect a record of
   administrative actions. The append-only log is that record; to make it tamper-evident, stream it
-  to an immutable store with [SIEM streaming](/docs/security/siem).
+  to an immutable store with [SIEM streaming](/security/siem).
 
 :::tip
-Pair the audit log with [monitoring](/docs/operations/monitoring) when investigating an incident:
+Pair the audit log with [monitoring](/operations/monitoring) when investigating an incident:
 the audit log tells you *what changed*, and the metrics history tells you *how the system
 responded*.
 :::
@@ -87,5 +87,5 @@ Set it to `0` to keep them indefinitely, and export anything you need beyond the
 
 :::caution
 The audit log is a source of truth for *what happened*, but it is not a substitute for
-[backups](/docs/storage/backups). It records that an action happened; it does not restore data.
+[backups](/storage/backups). It records that an action happened; it does not restore data.
 :::

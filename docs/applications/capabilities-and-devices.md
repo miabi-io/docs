@@ -72,7 +72,7 @@ is refused.
 memory, which is the thing this feature exists to avoid handing over.
 
 GPUs are not requested here. They have their own scheduling and inventory — see
-[GPUs](/docs/applications/gpus).
+[GPUs](/applications/gpus).
 
 ## Interaction with the restricted security profile
 
@@ -122,7 +122,7 @@ spec:
 ```
 
 Hardening layers on top of the workspace's
-[security profile](/docs/security/container-security-profile) and can only take more
+[security profile](/security/container-security-profile) and can only take more
 away. It applies to containers and replicated services alike, and needs a redeploy.
 
 ## What an operator sees

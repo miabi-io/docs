@@ -40,9 +40,9 @@ on the next deploy.
 
 :::tip
 If your app reads a `PORT` environment variable, set it in
-[Environment variables](/docs/applications/environment-variables) and declare the same
+[Environment variables](/applications/environment-variables) and declare the same
 number here. The two must agree. Miabi also passes the primary port to the container as
-[`MIABI_PORT`](/docs/applications/environment-variables#variables-miabi-sets).
+[`MIABI_PORT`](/applications/environment-variables#variables-miabi-sets).
 :::
 
 ## Choosing how to expose it
@@ -50,10 +50,10 @@ number here. The two must agree. Miabi also passes the primary port to the conta
 | Method | Public URL | Needs | Best for |
 |---|---|---|---|
 | **External access** | `<label>.<base-domain>` (generated) | An admin has set an external domain on the app's cluster | Getting a working HTTPS URL in one click — previews, internal tools, demos |
-| **Custom domain** | Whatever you own | A [verified domain](/docs/networking/domains) | Anything you want people to type or bookmark |
+| **Custom domain** | Whatever you own | A [verified domain](/networking/domains) | Anything you want people to type or bookmark |
 | **Host port** | `node-ip:port` | Platform-admin approval | Non-HTTP protocols, or a service that cannot sit behind the gateway |
 
-The first two go through [Goma Gateway](/docs/networking/routing-and-middlewares), which
+The first two go through [Goma Gateway](/networking/routing-and-middlewares), which
 means automatic TLS, middlewares, and no ports open on the host. **Prefer them.** The third
 publishes a port on the node itself and bypasses all of that.
 
@@ -82,9 +82,9 @@ rename the app.
 ### Reading the URL from inside the app
 
 An app that needs its own public URL, for OAuth callbacks or links in emails, finds it in
-[`MIABI_PUBLIC_URL`](/docs/applications/environment-variables#variables-miabi-sets), set at each
+[`MIABI_PUBLIC_URL`](/applications/environment-variables#variables-miabi-sets), set at each
 deploy. To pass it under a name of your choice, or to give one app another's URL, use
-[`${{ applications.<name>.public_url }}`](/docs/applications/environment-variables#an-applications-public-address).
+[`${{ applications.<name>.public_url }}`](/applications/environment-variables#an-applications-public-address).
 Turning external access on or off marks the apps that use such a reference **redeploy required**.
 The app's own `MIABI_PUBLIC_URL` does not: routing changes apply live, and the variable picks up
 the new address at the next deploy.
@@ -94,7 +94,7 @@ the new address at the next deploy.
 External access needs an **external domain** on the app's cluster. Each cluster has its
 own, set by a platform admin under **Clusters → Edit**. In a location without one the card
 explains that and offers nothing to tick. See
-[Cluster mode](/docs/nodes/cluster-mode#external-access).
+[Cluster mode](/nodes/cluster-mode#external-access).
 
 ### Turning it off
 
@@ -119,8 +119,8 @@ route at your app.
 
 Add the domain under **Networking → Domains** and prove ownership by publishing the
 challenge `TXT` record, or by connecting a
-[DNS provider](/docs/networking/dns-providers) so Miabi publishes it for you. Full detail
-in [Domains](/docs/networking/domains).
+[DNS provider](/networking/dns-providers) so Miabi publishes it for you. Full detail
+in [Domains](/networking/domains).
 
 A domain must be **verified** before a route on it will serve traffic — an unverified
 domain leaves its routes offline with a plain reason on the route.
@@ -142,9 +142,9 @@ Open the app → **Routes → Add route**.
 | **Hosts** | The hostnames this route answers, e.g. `app.example.com`. Each must resolve under a verified domain. |
 | **Path** | Optional prefix. Leave blank for the whole host; use `/api` to route one path to this app and another elsewhere. |
 | **Target port** | Which of the app's declared container ports receives the traffic. |
-| **TLS mode** | `acme` for an automatic Let's Encrypt certificate (the usual choice), `custom` to use a [certificate](/docs/networking/tls-certificates) you uploaded, or `none` for plain HTTP. |
+| **TLS mode** | `acme` for an automatic Let's Encrypt certificate (the usual choice), `custom` to use a [certificate](/networking/tls-certificates) you uploaded, or `none` for plain HTTP. |
 | **Methods** | Optionally restrict to specific HTTP methods. |
-| **Middlewares** | [Auth, rate limits, headers, geo rules](/docs/networking/routing-and-middlewares) — attached here and applied in order. |
+| **Middlewares** | [Auth, rate limits, headers, geo rules](/networking/routing-and-middlewares) — attached here and applied in order. |
 
 Save, and the gateway picks the route up within seconds. The route list shows its sync
 status; **live** means the gateway is serving it.
@@ -172,9 +172,9 @@ the host port you want (**Suggest** picks one that is currently free).
 Host ports are a **node-wide shared resource** — two apps cannot both own `:8080` on the
 same machine. So a request enters a review queue and a **platform admin approves it**
 before anything is published, unless the platform's
-[host-port policy](/docs/security/security-center#host-ports) approves ports in a range
+[host-port policy](/security/security-center#host-ports) approves ports in a range
 automatically or turns host ports off. Admins review these under **Platform admin → Platform →
-Security → Host ports** — see [Moderating host ports](/docs/administration/workspace-oversight#moderating-host-ports).
+Security → Host ports** — see [Moderating host ports](/administration/workspace-oversight#moderating-host-ports).
 
 Requests are bounded by `MIABI_HOST_PORT_MIN` / `MIABI_HOST_PORT_MAX` (default `1024`
 and above), so an ordinary workspace cannot ask for a privileged port.
@@ -205,17 +205,17 @@ If the URL does not answer, work down this list — it is roughly the order thin
 |---|---|
 | Route shows **offline** | The domain is not verified, or is banned. The route's status reason says which. |
 | Route is **live**, browser times out | DNS does not point at the gateway node, or a firewall blocks 80/443. |
-| **502 / bad gateway** | The container is not listening on the declared port, or crashed. Check [Logs](/docs/applications/logs-and-timeline). |
+| **502 / bad gateway** | The container is not listening on the declared port, or crashed. Check [Logs](/applications/logs-and-timeline). |
 | **404 from the gateway** | The `Host` header does not match any route host, or the path prefix does not match. |
-| Certificate warning | ACME has not completed. It needs port 80 reachable for the HTTP-01 challenge — see [TLS certificates](/docs/networking/tls-certificates). |
+| Certificate warning | ACME has not completed. It needs port 80 reachable for the HTTP-01 challenge — see [TLS certificates](/networking/tls-certificates). |
 | Everything looks right, nothing responds | No container port declared. Start at the top of this page. |
 
-The app's [timeline](/docs/applications/logs-and-timeline) records route and deploy events,
+The app's [timeline](/applications/logs-and-timeline) records route and deploy events,
 which is usually the quickest way to see what changed.
 
 ## Where to go next
 
-- [Routing & Middlewares](/docs/networking/routing-and-middlewares) — what the gateway does with a route once it exists, and how to shape requests.
-- [Domains](/docs/networking/domains) — ownership verification in depth.
-- [TLS certificates](/docs/networking/tls-certificates) — ACME, wildcard, and uploaded certificates.
-- [Canary deployments](/docs/applications/canary-deployments) — shifting traffic between releases on a route you have already exposed.
+- [Routing & Middlewares](/networking/routing-and-middlewares) — what the gateway does with a route once it exists, and how to shape requests.
+- [Domains](/networking/domains) — ownership verification in depth.
+- [TLS certificates](/networking/tls-certificates) — ACME, wildcard, and uploaded certificates.
+- [Canary deployments](/applications/canary-deployments) — shifting traffic between releases on a route you have already exposed.

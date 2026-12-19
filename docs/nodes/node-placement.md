@@ -6,7 +6,7 @@ description: Pin volumes, apps, databases and scheduled jobs to one node of a lo
 
 # Node Placement
 
-A [location](/docs/nodes/cluster-mode#locations) decides which cluster a resource runs in. Inside a
+A [location](/nodes/cluster-mode#locations) decides which cluster a resource runs in. Inside a
 location with several nodes, Miabi picks the node, unless you pin one. Pinning matters most for
 **node-local storage**: a local volume or a database's data lives on one node's disk, and everything
 that reads it has to run there.
@@ -61,7 +61,7 @@ spec:
 ```
 
 Shared storage is the exception. A volume or database on a
-[shared storage class](/docs/storage/storage-classes) is reachable from every node, so `node` is
+[shared storage class](/storage/storage-classes) is reachable from every node, so `node` is
 refused there: a pin would only undo its failover.
 
 ## Node names
@@ -131,6 +131,6 @@ Cordoned and offline nodes are listed but not selectable.
 
 ## Related
 
-- [Cluster mode](/docs/nodes/cluster-mode): locations, node pools and runtimes.
-- [Manifest reference](/docs/cicd/manifest-reference#pinning-to-a-node): `placement.node` per kind.
-- [Storage classes](/docs/storage/storage-classes): which classes are shared.
+- [Cluster mode](/nodes/cluster-mode): locations, node pools and runtimes.
+- [Manifest reference](/cicd/manifest-reference#pinning-to-a-node): `placement.node` per kind.
+- [Storage classes](/storage/storage-classes): which classes are shared.
