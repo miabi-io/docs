@@ -443,7 +443,7 @@ installs and operates a Miabi host — see
 | `miabi system status` | What is running, its health, and any drift from the manifest. |
 | `miabi system maintenance status` | The active and scheduled [maintenance](/docs/operations/maintenance) windows, through the control-plane container, so it needs no API key. |
 | `miabi system maintenance start [--level full\|read_only] [--pause-work] [--ends-in 30m] [-m <message>]` | Put the platform in maintenance now. |
-| `miabi system maintenance schedule --at <time> [--notice 24h] [same flags as start]` | Schedule maintenance; `--at` takes an RFC 3339 time or a delay such as `2h`. |
+| `miabi system maintenance schedule --at <time> [--notice 24h] [same flags as start]` | Schedule maintenance (Enterprise); `--at` takes an RFC 3339 time or a delay such as `2h`. |
 | `miabi system maintenance end` / `cancel <id>` | End the active window, or cancel a scheduled one. |
 | `miabi system apply [--yes]` | Bring the running stack in line with the manifest: lists the components whose spec changed, then recreates only those. Nothing changed means nothing restarts. |
 | `miabi system restart [component] [--yes]` | Restart in place so containers re-read their on-disk config. A restart does not apply manifest changes — use `system apply`. |

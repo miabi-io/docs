@@ -58,6 +58,11 @@ push the expected end back. **End maintenance** gives the platform back to users
 
 ## Scheduling
 
+:::info Enterprise
+Scheduling requires the `maintenance_scheduling` entitlement (Business and Enterprise). Every
+edition can start maintenance now, set when it ends and pause work.
+:::
+
 Choose **Schedule** to plan maintenance ahead. On top of the fields above, set the **start time**
 and the **advance notice**:
 
@@ -67,6 +72,9 @@ and the **advance notice**:
   to everyone at the same time and is withdrawn when maintenance ends.
 
 The scheduled window starts and ends on its own. You can edit or cancel it until it starts.
+
+If the licence lapses, windows that are already scheduled still start and end on time and can
+be cancelled, but new ones cannot be scheduled and existing ones cannot be edited.
 
 Only one window can cover a given time: a window that overlaps an active or scheduled one is
 refused.
@@ -145,7 +153,8 @@ sudo miabi system maintenance cancel 12
 sudo miabi system maintenance end
 ```
 
-`--at` takes an RFC 3339 time or a delay such as `2h`. `cancel` takes the id `status` shows for a
+`--at` takes an RFC 3339 time or a delay such as `2h`; `schedule` needs the Enterprise
+entitlement described in [Scheduling](#scheduling). `cancel` takes the id `status` shows for a
 scheduled window.
 
 ## Pinning from the environment
