@@ -104,19 +104,14 @@ hands back a credential:
 A key created with **no scope** is read-only.
 
 :::note Enforcement
-Scopes are checked according to `MIABI_API_KEY_SCOPE_ENFORCEMENT`:
+Scopes are always enforced. A request whose key lacks the scope its route needs is refused with
+`403`, and the `X-Miabi-Scope-Required` response header names the scope it needed. Each refusal is
+recorded as an `api_key.scope_violation` [audit event](/docs/operations/audit-log) naming the key,
+the user, the route and the missing scope. If a script starts failing after an upgrade, create a key
+with the scope it needs.
 
-| Value | Behaviour |
-|---|---|
-| `enforce` *(default)* | the request is refused with `403` and an `X-Miabi-Scope-Required` response header naming the scope it needed |
-| `warn` | the request succeeds, and the violation is recorded as an `api_key.scope_violation` [audit event](/docs/operations/audit-log) with the same response header |
-| `off` | no check |
-
-Every install enforces scopes unless you set the variable. Before 1.10.31, an install upgraded with
-API keys already issued stayed on `warn`; upgrading turns enforcement on there too. If a key or
-script still relies on a scope it lacks, set `MIABI_API_KEY_SCOPE_ENFORCEMENT=warn` while you
-re-issue it: the `api_key.scope_violation` audit events name the key, the user, the route and the
-scope it needed. A non-default value logs a warning at startup.
+Earlier versions read `MIABI_API_KEY_SCOPE_ENFORCEMENT` to log violations without refusing them.
+That variable is no longer read.
 
 The token `miabi login` stores never carries `admin`. Revealing secrets and configs, reading database
 credentials and other `admin` actions need an API key with the `admin` scope, created in the web
