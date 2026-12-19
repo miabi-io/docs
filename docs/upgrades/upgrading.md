@@ -152,6 +152,27 @@ Running the original install command again (without `--upgrade`) still works: it
 control plane fails to come up healthy, so prefer `--upgrade`.
 :::
 
+### Upgrading in maintenance
+
+Add `--maintenance` to keep users out while the control plane is replaced:
+
+```bash
+sudo miabi system upgrade --maintenance
+sudo miabi system upgrade --maintenance --maintenance-level read_only
+```
+
+It opens a [maintenance window](/docs/operations/maintenance) with work paused just before the
+rollout, so no deploy, pipeline or backup starts against a schema that is about to change, and
+ends it once the new control plane is healthy. Users see the maintenance screen (or, with
+`read_only`, a read-only console) instead of errors. Applications keep running either way.
+
+If the rollout fails, maintenance stays on so you can check the platform first; end it from
+**Admin → Maintenance** or with `sudo miabi system maintenance end`. A control plane older than the
+maintenance feature cannot open the window: the upgrade warns and goes ahead without it.
+
+To announce an upgrade in advance instead, [schedule the maintenance](/docs/operations/maintenance#scheduling)
+first and run the upgrade inside its window.
+
 ### If the new version does not come up
 
 The rollout is not a blind cutover:

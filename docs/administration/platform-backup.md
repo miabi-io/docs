@@ -97,6 +97,10 @@ already states is refused there: change the manifest and re-run `sudo miabi syst
 | The control-plane database is damaged, but the host and `/etc/miabi/miabi.yaml` survived | **Admin → Platform Backup** → restore from **History**. The encryption key is already on the host. |
 | The host is gone | [`miabi restore`](#rebuilding-on-a-fresh-host) on a clean host. |
 
+A restore from **Admin → Platform Backup** overwrites live data, so it runs only during **full**
+[maintenance](/docs/operations/maintenance#restoring-in-maintenance) with work paused. When none is
+active, the restore dialog offers to start one; end it once you have checked the result.
+
 ## Rebuilding on a fresh host
 
 You need the bucket and credentials that reach it, the backup passphrase, and a clean host with

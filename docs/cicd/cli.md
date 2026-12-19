@@ -439,8 +439,12 @@ installs and operates a Miabi host — see
 | Command | What it does |
 |---|---|
 | `miabi system setup [-d, --domain <host>] [--version <x.y.z>] [--image <ref>] [--yes]` | Install the stack on this host, or converge an existing install. Idempotent. A fresh install defaults to the latest published release. `--env KEY=VALUE`, `--env-file PATH`, `--gateway-env KEY=VALUE`, `--allow-env NAME` and `--license-file PATH` set the control plane's configuration in the same step; unknown names are refused with a suggestion. |
-| `miabi system upgrade [component] [--version <x.y.z>] [--image <ref>] [--yes]` | Roll the stack forward, rolling back automatically if the new image never becomes healthy. `--version` swaps only the tag (keeping a private registry); `--image` replaces the whole reference. Also available as `miabi upgrade`. A whole-stack upgrade takes the same `--env`, `--env-file`, `--gateway-env`, `--allow-env` and `--license-file` flags as `setup`. |
+| `miabi system upgrade [component] [--version <x.y.z>] [--image <ref>] [--yes]` | Roll the stack forward, rolling back automatically if the new image never becomes healthy. `--version` swaps only the tag (keeping a private registry); `--image` replaces the whole reference. Also available as `miabi upgrade`. A whole-stack upgrade takes the same `--env`, `--env-file`, `--gateway-env`, `--allow-env` and `--license-file` flags as `setup`. `--maintenance` holds the platform in maintenance during the rollout ([details](/docs/upgrades/upgrading#upgrading-in-maintenance)). |
 | `miabi system status` | What is running, its health, and any drift from the manifest. |
+| `miabi system maintenance status` | The active and scheduled [maintenance](/docs/operations/maintenance) windows, through the control-plane container, so it needs no API key. |
+| `miabi system maintenance start [--level full\|read_only] [--pause-work] [--ends-in 30m] [-m <message>]` | Put the platform in maintenance now. |
+| `miabi system maintenance schedule --at <time> [--notice 24h] [same flags as start]` | Schedule maintenance; `--at` takes an RFC 3339 time or a delay such as `2h`. |
+| `miabi system maintenance end` / `cancel <id>` | End the active window, or cancel a scheduled one. |
 | `miabi system apply [--yes]` | Bring the running stack in line with the manifest: lists the components whose spec changed, then recreates only those. Nothing changed means nothing restarts. |
 | `miabi system restart [component] [--yes]` | Restart in place so containers re-read their on-disk config. A restart does not apply manifest changes — use `system apply`. |
 | `miabi system backup [--dir <path>]` | Dump the platform database to a local file, by default under `backups/` beside the manifest. |

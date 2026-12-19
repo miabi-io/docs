@@ -82,6 +82,11 @@ itself. A job slower than its interval never overlaps itself: a tick that arrive
 previous run is still going is skipped. A job failing consistently is worth investigating,
 because most of them exist to stop something else drifting silently.
 
+During [maintenance that pauses work](/docs/operations/maintenance#pausing-work), the jobs that
+change workloads or data (backups, GitOps syncs, registry cleanup, scheduled pipelines and
+CronJobs, the control manager) are marked **Paused** and skip their runs; each card shows when it
+last skipped one. They resume at their next tick after maintenance ends.
+
 When something looks stale — a certificate that should have renewed, a GitOps project that
 has not picked up a commit, a domain still showing an old verification state — check the
 job's last run and error here first. See [Configuration](/docs/getting-started/configuration)
