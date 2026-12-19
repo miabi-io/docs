@@ -15,7 +15,7 @@ The app keeps its identity. Its settings, environment, routes, domains, secrets 
 the same.
 
 :::info Enterprise
-Location migration requires the `live_migration` entitlement (Business and Enterprise). Only workspace
+Location migration requires an Enterprise license with the `live_migration` entitlement. Only workspace
 **owners and admins** can plan, start or control a move.
 :::
 

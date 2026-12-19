@@ -11,7 +11,7 @@ breaking upgrade, a policy change. It arrives in the same notification bell and 
 [alerts](/docs/operations/alerts), and can also be pinned as a banner across the console.
 
 :::info Enterprise
-Announcements need an Enterprise licence with announcements (Business and up). On a lapsed licence
+Announcements need an Enterprise licence with announcements. On a lapsed licence
 you can no longer send or edit one, but **Retract** stays available, so a mistake never gets stuck in
 every inbox.
 :::

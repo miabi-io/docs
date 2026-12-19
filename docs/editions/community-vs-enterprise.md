@@ -61,6 +61,8 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 | [Recovery points](/docs/storage/backups#recovery-points) — a whole database instance, or a [volume](/docs/storage/backups#volume-recovery-points), as one set | restore, verify and delete existing ones; a manual volume backup is a plain archive | ✓ take, adopt and schedule |
 | Volume backup schedules | — | ✓ |
 | Platform announcements to user inboxes | — | ✓ |
+| [Platform maintenance](/docs/operations/maintenance): read-only or full, pause work, upgrade and restore in maintenance | ✓ | ✓ |
+| Scheduled maintenance windows | — | ✓ |
 | Platform (control-plane) backup & restore | — | ✓ |
 | Workspace analytics (all dashboards, read API, configurable retention) | ✓ | ✓ |
 | Analytics CSV export | — | ✓ |

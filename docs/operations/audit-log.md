@@ -15,7 +15,7 @@ when*.
 
 :::info Enterprise feature
 Entries are recorded in every edition, but **viewing** the audit log needs an Enterprise license with the
-`audit_log` entitlement (Professional tier and up); without it the audit endpoints return **HTTP 402**.
+`audit_log` entitlement; without it the audit endpoints return **HTTP 402**.
 **Exporting** it needs the separate `audit_export` entitlement. See
 [Community vs Enterprise](/docs/editions/community-vs-enterprise).
 :::
