@@ -372,6 +372,35 @@ miabi cronjobs ls                                   # schedule (UTC), app, enabl
 
 Create and change them with a [manifest](/docs/cicd/manifest-reference) or in the console.
 
+### Sorting and pins
+
+The list commands take `--sort <field>`. Prefix the field with `-` to sort in descending order. An
+unknown field is refused, and the error lists the valid ones. Without `--sort`, lists keep their
+usual order: newest first, and by name for secrets and domains.
+
+| Command | `--sort` fields |
+|---|---|
+| `miabi apps ls` | `name`, `status`, `node`, `last_deployed_at`, `created_at` |
+| `miabi db ls` | `name`, `engine`, `status`, `size`, `created_at` |
+| `miabi volumes ls` | `name`, `size`, `node`, `created_at` |
+| `miabi stacks ls` | `name`, `apps`, `status`, `created_at` |
+| `miabi jobs runs` | `name`, `status`, `started_at`, `finished_at`, `created_at` |
+| `miabi secrets ls` | `name`, `created_at`, `updated_at` |
+| `miabi domains ls` | `name`, `verified`, `created_at` |
+
+`status` puts trouble first: failing, then busy (deploying, starting), then stopped, then running.
+
+```bash
+miabi apps ls --sort status                         # failing apps at the top
+miabi apps ls --sort -last_deployed_at              # most recently deployed first
+miabi pin app web                                   # pin: app, database, volume or stack
+miabi unpin app web
+miabi pin ls                                        # your pins in this workspace
+```
+
+Pins are per user and per workspace, up to 10 in a workspace. In the console, pinned resources lead their list and show on
+the dashboard.
+
 ### Container registry
 
 The workspace's [built-in registry](/docs/registry/overview). Repositories may contain a slash

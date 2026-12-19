@@ -61,6 +61,28 @@ Once created, each application has a set of tabs in the console:
 - **Access** — Enterprise [per-resource policies](/docs/workspaces/roles-and-permissions#per-resource-policies) for this app.
 - **Settings** — source, configuration, deployment strategy, [resources](/docs/applications/scaling-and-resources), container labels, healthcheck, GitOps manifest, and the danger zone.
 
+## Finding your way in long lists
+
+The Applications, Databases, Volumes, Stacks, Jobs, Secrets and Domains lists sort by name, A→Z, by
+default. Click a column header to sort by it, and click it again to reverse the order; date columns
+start with the newest. Miabi remembers your choice for each list in this browser, and puts it in
+the page URL, so a link opens the same view for a teammate.
+
+On the Applications list:
+
+- **Status** sorts trouble first: failing apps, then apps deploying or starting, then stopped apps,
+  then running ones.
+- **Last deployed** shows when each app last deployed successfully. An app that has never deployed
+  goes to the end.
+- **Group by** splits the list by **Stack** or by **Status**. Click a group header to collapse it.
+
+**Pin** an application, database, volume or stack with the pin icon next to its name (it appears
+when you hover over the row). Pinned resources always lead their list, whatever the sort, and show
+in a **Pinned** strip on the dashboard. You can pin up to 10 resources in a workspace. Your pins are your own: other members don't see them, and
+they are removed when you leave the workspace or the resource is deleted.
+
+From the [CLI](/docs/cicd/cli#sorting-and-pins), use `--sort` on the list commands and `miabi pin`.
+
 ## If the app disappears
 
 Miabi watches for an application whose container — or swarm service — has gone missing from under
