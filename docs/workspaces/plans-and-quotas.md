@@ -126,7 +126,7 @@ A platform admin can override placement for a single workspace from **Admin → 
 other quota.
 
 :::note Enterprise
-Placement needs an Enterprise licence with plan placement (Business and up), and plan enforcement on.
+Placement needs an Enterprise licence with plan placement, and plan enforcement on.
 Without them, every workspace may use any location and any node. In Community, an admin can still hide
 a cluster from workspaces by restricting it to platform admins.
 :::
@@ -152,7 +152,7 @@ already on it keep their limits. A size that a plan or a workspace override offe
 A platform admin can override the sizes offered to a single workspace from **Admin → Workspaces**.
 
 :::note Enterprise
-Database sizes need an Enterprise licence with database sizes (Business and up). A plan's list is
+Database sizes need an Enterprise licence with database sizes. A plan's list is
 enforced only while plan enforcement is on; without it, sizes are optional everywhere.
 :::
 
@@ -172,7 +172,7 @@ useful when one shared machine is bigger, GPU-equipped, or reserved for a partic
 A platform admin can override the runners offered to a single workspace from **Admin → Workspaces**.
 
 :::note Enterprise
-Naming specific runners needs an Enterprise licence with platform runners (Business and up), and is
+Naming specific runners needs an Enterprise licence with platform runners, and is
 enforced only while plan enforcement is on. The capability itself works in every edition.
 :::
 

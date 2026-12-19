@@ -58,30 +58,27 @@ features, and the License screen names the binding that failed.
 |---|---|
 | **Valid** | Within its term. Everything it grants works. |
 | **Grace** | Past its expiry date, within the grace days the license carries. Everything still works, and admins see a warning. |
-| **Degraded** | Past the grace period. Enterprise features **keep running** but become read-only: existing configuration is served, and nothing licensed can be created or changed. |
+| **Degraded** | Past the grace period, or more than 30 days over the [node allowance](#limits). Enterprise features **keep running** but become read-only: existing configuration is served, and nothing licensed can be created or changed. |
 | **None** | No license, or one that fails verification. The instance runs as Community. |
 
 Removing the license from **Admin → License** returns the instance to Community.
 
 ## Limits
 
-Nodes, storage classes and platform-shared runners are unlimited in every edition, so no license
-caps them. Besides feature flags, a license can carry one cap:
+Nodes, storage classes and platform-shared runners are unlimited in Community. Besides feature flags,
+a license can carry two limits:
 
 | Limit | Effect | Community |
 |---|---|---|
 | **Plans** | Creating a plan beyond the cap is refused. | 3 |
+| **Nodes** | A soft allowance. Going over never blocks a node or a workload: admins see a warning, and after 30 days over, Enterprise features become read-only until the install is back within it. | Unlimited |
 
-Where a license sets no plan cap, Enterprise is uncapped. The commercial tiers set it as follows:
+Where a license sets no limit, it is uncapped. The License screen shows current usage against both.
 
-| Tier | Plans |
-|---|---|
-| Professional | 5 |
-| Business | 15 |
-| Enterprise | Unlimited |
-
-The License screen shows current usage against it. A node cap carried by an older license is
-ignored.
+The nodes that count are those able to take work: online, not cordoned, and active in their swarm.
+The control-plane host never counts, and neither do build runners. Draining or removing nodes, or
+installing a license with more nodes, restores full access within a minute. A node cap carried by an
+older license is ignored.
 
 ## Where to go next
 

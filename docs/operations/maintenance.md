@@ -59,8 +59,8 @@ push the expected end back. **End maintenance** gives the platform back to users
 ## Scheduling
 
 :::info Enterprise
-Scheduling requires the `maintenance_scheduling` entitlement (Business and Enterprise). Every
-edition can start maintenance now, set when it ends and pause work.
+Scheduling needs an Enterprise license. Every edition can start maintenance now, set when it ends
+and pause work.
 :::
 
 Choose **Schedule** to plan maintenance ahead. On top of the fields above, set the **start time**
