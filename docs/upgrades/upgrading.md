@@ -296,6 +296,28 @@ An install where the gateway itself terminates TLS — the default Compose and `
 topologies — needs no change. The connection really is HTTPS, so no forwarded header is consulted.
 :::
 
+### Container registry — deleting needs its own level
+
+API keys now get registry access as one of three levels, each including the ones before it:
+**Pull** (`registry_read`), **Pull and push** (`registry_write`) and the new **Pull, push and delete**
+(`registry_delete`). See [Registry-only keys](/docs/security/api-tokens#registry-only-keys).
+
+**Who is affected:** scripts or CI jobs that delete images with a **Registry: Push** (`registry_write`) or
+**Deploy** key, through the registry's own API (`DELETE /v2/<name>/manifests/<digest>`). Those keys used to
+be allowed to delete, and now get `403 Forbidden`.
+
+**The fix:** create a key with **Pull, push and delete**, or with **Write**. Scopes can't be changed on an
+existing key.
+
+Also in this release:
+
+- A **Registry: Push** key can push without also carrying **Registry: Pull**. Before, `docker push` failed
+  with `403`, because docker checks which layers the registry already has before it uploads.
+- Registry-only keys can call the workspace's registry routes of the API (`…/registry/…`), not just
+  `docker login`.
+- Deleting is no longer refused when the workspace is over its registry quota, since deleting is how it gets
+  back under it.
+
 ## Where to go next
 
 - [Overview](/docs/upgrades/overview) — update notifications and the migration model.
