@@ -303,7 +303,7 @@ A swarm node with no Miabi agent runs tasks perfectly well — Swarm ships them 
 | **Logs** | ✅ (the manager aggregates them) | ✅ |
 | **Uptime, status, placement** | ✅ | ✅ |
 | **Metrics, CPU/memory stats** | ❌ | ✅ |
-| **Shell (exec), processes** | ❌ | ✅ |
+| **[Shell (exec), processes](/applications/shell-and-processes)** | ❌ | ✅ |
 | **Housekeeping, disk usage** | ❌ | ✅ |
 
 Metrics and exec have no manager-side equivalent in Docker — there is no `docker service stats`, and you cannot exec into a task from the manager. So an app scheduled on an unmanaged node shows no resource usage and offers no shell, and the node's disk fills with nobody watching.

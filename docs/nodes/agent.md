@@ -57,7 +57,7 @@ over TCP), because both go through the Docker API rather than through the agent'
 The agent is designed to be safe to run on hosts behind NAT or a firewall:
 
 - **Outbound only.** The agent initiates the connection; the node needs **no inbound ports** open. The control plane never connects *to* the node.
-- **Local socket only.** The agent exposes the host's Docker socket to the tunnel and nothing more — no shell, no arbitrary file access, no extra listeners.
+- **Local socket only.** The agent exposes the host's Docker socket to the tunnel and nothing more — no shell, no arbitrary file access, no extra listeners. The in-console [shell into an app](/applications/shell-and-processes) is a Docker exec through that socket, not a shell on the host.
 - **Token-authenticated.** The node's join token authorizes the agent on every connection. Miabi keeps only its hash; **Regenerate token** on the node page invalidates the old one.
 - **Encrypted transport.** With an `https://` control URL, the WebSocket tunnel runs over TLS to the control plane.
 
