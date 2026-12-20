@@ -188,6 +188,46 @@ MIABI_RESULT {"status":"installed","url":"https://miabi.example.com","version":"
 
 Pass `--yes` so the script never waits for an answer.
 
+#### Example: cloud-init
+
+Pass this as the server's user data to have Miabi installed on first boot. cloud-init runs it as
+root, so there is no `sudo`:
+
+```yaml
+#cloud-config
+write_files:
+  - path: /root/miabi-admin-password
+    permissions: "0600"
+    content: |
+      change-me-to-a-long-password
+  - path: /root/miabi.env
+    permissions: "0600"
+    content: |
+      MIABI_PLAN_ENFORCEMENT=true
+      MIABI_QUOTA_CPU_OVERCOMMIT=2
+
+runcmd:
+  - >-
+    curl -fsSL https://get.miabi.io |
+    MIABI_ADMIN_PASSWORD_FILE=/root/miabi-admin-password
+    bash -s -- --domain miabi.example.com --admin-email you@example.com
+    --env-file /root/miabi.env --yes
+  - rm -f /root/miabi-admin-password /root/miabi.env
+```
+
+The script's output, including the `MIABI_RESULT` line, ends up in
+`/var/log/cloud-init-output.log`. Removing the files afterwards is safe: the password only seeds the
+first admin, and the variables are already in the manifest.
+
+:::caution
+User data is readable from the instance metadata service and, on most providers, from the cloud
+console. Change the admin password after the first sign-in, or generate a per-server password in
+your provisioning tool instead of keeping one in a shared template.
+:::
+
+To add more servers as nodes the same way, put the agent's join command in their user data; see
+[Adding a node](/nodes/adding-a-node).
+
 :::caution An existing Compose install
 The installer **refuses** to run on a host that already runs Miabi under Compose, because the two do
 not share volumes (`miabi_pgdata` vs `mb-platform-pgdata`) — installing the stack there would create

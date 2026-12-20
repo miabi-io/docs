@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Community vs Enterprise
-description: Miabi's open-core model, the AGPL-3.0 license, and the full feature comparison between Community and Enterprise.
+description: Miabi's open-core model, the AGPL-3.0 license, and what Community and Enterprise include.
 ---
 
 # Community vs Enterprise
@@ -27,63 +27,41 @@ If you want a build with **zero enterprise code** (the deny-all stub), build it 
 
 ## Feature comparison
 
-| Capability | Community | Enterprise |
-|---|---|---|
-| Core platform (apps, domains, TLS, DBs, backups, monitoring, marketplace) | ✓ | ✓ |
-| Multi-node & cluster (Docker Swarm) | ✓ unlimited | ✓ unlimited |
-| Plan catalog | 3 plans | ✓ unlimited unless the license sets a cap |
-| Built-in container registry (local storage) | ✓ | ✓ |
-| Registry S3/MinIO storage | — | ✓ |
-| Volumes on the built-in `default` storage class | ✓ | ✓ |
-| [Storage classes](/storage/storage-classes) — volumes on the disks you mount (bare metal, dedicated hosts) | ✓ unlimited | ✓ unlimited |
-| [Organizations](/workspaces/organizations) — tenant realms owning workspaces, users, their own SSO and their own locations | the built-in `default` one | ✓ create more |
-| [Passkey](/security/passkeys) (WebAuthn) sign-in | ✓ | ✓ |
-| OAuth/OIDC SSO providers | one | multiple |
-| Hide an SSO provider from the login page | — | ✓ |
-| Workspace roles from OIDC group claims | — | ✓ |
-| [SAML 2.0 + enforced SSO · SCIM 2.0 provisioning](/security/saml-and-scim) | — | ✓ |
-| LDAP / Active Directory sign-in | — | ✓ |
-| Custom RBAC roles | — | ✓ |
-| Per-resource permission policies | — | ✓ |
-| Audit events recorded, with retention pruning | ✓ | ✓ |
-| Viewing the audit log (platform and workspace) | — | ✓ |
-| Audit export (JSON/CSV) | — | ✓ |
-| SIEM streaming | — | ✓ |
-| Admin console unlock with TOTP (`MIABI_ADMIN_UNLOCK`) | ✓ | ✓ |
-| Security Center policies: host ports, admin access policy, audit mode, decision log | — | ✓ |
-| Per-workspace quota overrides | — | ✓ |
-| Per-user workspace and membership limit overrides | — | ✓ |
-| Multi-cluster (clusters as locations, a gateway per cluster) | ✓ | ✓ |
-| Advanced multi-cluster: plan placement across clusters, locations and node pools | — | ✓ |
-| [Live location migration](/applications/moving-between-locations): move an app with its volumes and databases | — | ✓ |
-| Database sizes (named CPU and memory sizes, offered per plan) | — | ✓ |
-| Per-database backups and schedules | ✓ | ✓ |
-| [Recovery points](/storage/backups#recovery-points) — a whole database instance, or a [volume](/storage/backups#volume-recovery-points), as one set | restore, verify and delete existing ones; a manual volume backup is a plain archive | ✓ take, adopt and schedule |
-| Volume backup schedules | — | ✓ |
-| Platform announcements to user inboxes | — | ✓ |
-| [Platform maintenance](/operations/maintenance): read-only or full, pause work, upgrade and restore in maintenance | ✓ | ✓ |
-| Scheduled maintenance windows | — | ✓ |
-| Platform (control-plane) backup & restore | — | ✓ |
-| Workspace analytics (all dashboards, read API, configurable retention) | ✓ | ✓ |
-| Analytics CSV export | — | ✓ |
-| Private template registry (custom marketplace URL) | — | ✓ |
-| Platform image registry mirror | — | ✓ |
-| CLI + MCP server for AI agents (`miabi mcp`) | ✓ | ✓ |
-| Workspace-owned build runners | ✓ unlimited | ✓ unlimited |
-| Platform-shared runner pool | ✓ unlimited | ✓ unlimited |
-| Offer only some shared runners to a plan | — | ✓ |
-| GPU workloads (NVIDIA passthrough) | ✓ | ✓ |
-| White-label [branding](/administration/branding) (accent policy, logos, favicon, sign-in notice) | — | ✓ |
-| Restricted (force non-root) security profile | — | ✓ |
-| Canary deployments (automatic ramp, or manual control with routing by header/cookie/query/IP) | ✓ | ✓ |
-| Support | Community (GitHub issues) | [Enterprise support](https://miabi.io/support) — commercial support and SLAs |
+If it helps you **ship and run your applications**, it's in Community. If it helps an organization **govern many users, tenants or compliance requirements**, it's Enterprise.
 
-:::tip
-The Community edition includes the entire core platform — deploying apps, custom domains, automatic TLS, managed databases, per-database backups, monitoring, the marketplace, and the built-in container registry (local storage) — plus **unlimited nodes, storage classes and build runners** (workspace-owned and platform-shared). The only caps are three plans and one SSO provider. Audit events are recorded and pruned on schedule in every edition. Most individual developers, startups, and homelabs never need anything beyond it.
-:::
+### Community
 
-:::note
-Enterprise is about identity, governance and multi-tenancy, never about how much infrastructure you run: [organizations](/workspaces/organizations) that turn one instance into several tenants, multiple and hidden SSO providers with group mapping, SAML, LDAP and SCIM, custom roles and per-resource policies, the audit log viewer with export and SIEM streaming, quota and per-user limit overrides, advanced multi-cluster placement and database sizes, announcements, platform backup, S3/MinIO storage for the container registry, a private template registry and image mirror, shared runners offered per plan, white-label branding, a restricted security profile, and analytics CSV export. It also adds [recovery points](/storage/backups#recovery-points) that back up a whole database instance or a volume as one set. A commercial license also comes with [Enterprise support](https://miabi.io/support) — commercial support and SLAs, direct to the maintainers. A license can also set an explicit plan cap; see [Licensing](/editions/licensing#limits).
+Free forever, AGPL-3.0. For developers, startups, homelabs and self-hosters.
+
+- Application deployments, releases, rollbacks and canary releases (automatic or manual)
+- Docker Compose import
+- GitOps and pipelines, with unlimited build runners
+- Databases, persistent volumes and database backups
+- Domains, routing and automatic TLS
+- Monitoring, logs, alerts and analytics
+- Unlimited nodes, clusters and workspaces, plus GPU workloads
+- Single sign-on (one OAuth/OIDC provider), built-in roles and an audit trail
+- CLI, API, MCP server and Terraform provider
+
+The only caps are three plans and one SSO provider.
+
+### Enterprise
+
+Commercial license, everything in Community, plus:
+
+| Area | What you get |
+|---|---|
+| Identity | SAML 2.0, SCIM 2.0, LDAP / Active Directory, multiple SSO providers and enforced SSO |
+| Access | Custom RBAC roles and per-resource permission policies |
+| Governance | Audit log viewer and export, SIEM streaming, Security Center policies and analytics CSV export |
+| Multi-tenancy | [Organizations](/workspaces/organizations), per-workspace quota overrides and platform announcements |
+| Platform operators | White-label [branding](/administration/branding), private template registry and S3 registry storage |
+| Recovery | Platform backup and restore, and [recovery points](/storage/backups#recovery-points) |
+| Scale | Plan placement across locations, node pools and [live migration](/applications/moving-between-locations) |
+| Support | Commercial support and SLAs, direct to the maintainers |
+
+:::info Need more detail?
+For a feature-by-feature breakdown, licensing questions or a quote, contact [sales@miabi.io](mailto:sales@miabi.io).
 :::
 
 ## Where to go next
