@@ -68,6 +68,7 @@ const sidebars: SidebarsConfig = {
         'applications/environments',
         'applications/container-labels',
         'applications/logs-and-timeline',
+        'applications/shell-and-processes',
         'applications/moving-between-locations',
       ],
     },
