@@ -33,7 +33,11 @@ has these top-level sections, all optional except `metadata`:
   as a stack; declaring `stack` makes a single-app template one too.
 - **`applications`** — the app(s) to deploy, with their image, tag, command, env, secretEnv, ports,
   mounts, resources, healthcheck, `restartPolicy` (`no`, `always`, `unless-stopped` or
-  `on-failure`), and `when` to make the app [optional](#optional-applications).
+  `on-failure`), `strategy`, and `when` to make the app [optional](#optional-applications).
+  `strategy: recreate` stops the running container before starting the new one, for an app that
+  can't share its data volume with a second copy (Git forges, single-node databases); the default,
+  `rolling`, starts the new one first. Canary is set per install in the console. Requires Miabi
+  1.10.37.
 - **`routes`** — public routes created at install, each pointing an app's port at a hostname the
   installer typed in (see [below](#routes)).
 
