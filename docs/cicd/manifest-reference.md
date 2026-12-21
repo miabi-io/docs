@@ -63,6 +63,7 @@ deploys to staging and production unchanged.
 | [`CronJob`](#cronjob) | A command run in an app on a schedule | 4th |
 | [`Job`](#job) | A command run in an app once, on a spec change, or on every release | 4th |
 | [`Domain`](#domain) | An owned hostname and its default TLS policy | 1st |
+| [`Certificate`](#certificate) | A TLS certificate Miabi issues, or one you bring with its key in the vault | 2nd |
 | [`Project`](#project) | Bundles the resources above into one unit | — |
 
 Ordering is automatic: dependencies are created before their dependants and torn down after them, so
@@ -1071,7 +1072,7 @@ The `tls` block decides what the route serves; the fields that are set pick the 
 |---|---|
 | omitted, or `{}` | A certificate the gateway issues and renews itself (ACME). |
 | `provider: <name>` | An ACME certificate from that certManager provider, for an install running more than one — a public ACME issuer and an internal CA, say. Omit it for the gateway's default. |
-| `certificate: <name>` | A certificate you imported. The name is a stored Certificate in the workspace. |
+| `certificate: <name>` | A stored certificate: a [`Certificate`](#certificate) declared in the bundle, or one already in the workspace. |
 | `enabled: false` | No TLS. The route answers plain HTTP only. |
 
 ```yaml
@@ -1079,14 +1080,16 @@ spec:
   hosts: [secure.example.com]
   app: web
   tls:
-    certificate: example-wildcard   # imported out of band; see below
+    certificate: example-wildcard   # a Certificate in this bundle or the workspace
 ```
 
-Certificates are **not a declarable kind**, and deliberately so: one carries a private key, which
-does not belong in a Git repository. Import it through the console or the certificate API, then name
-it here — the same rule [`registry`](#application) follows for a pull credential. A name that matches
-nothing in the workspace fails the apply rather than creating a route that claims a hostname and
-serves no TLS on it.
+The name can be a [`Certificate`](#certificate) declared in the same bundle, which is applied first,
+or one created in the console. A name that matches neither fails the apply rather than creating a
+route that claims a hostname and serves no TLS on it.
+
+A route that leaves `tls` out, or sets only `enabled: true`, serves its
+[domain's certificate](#domain) when the domain has one that covers every host of the route. Setting
+`provider` or `certificate` on the route, or turning TLS off, takes precedence over the domain.
 
 Contradictory fields are refused when the manifest is parsed: `provider` together with
 `certificate`, and either one with `enabled: false`.
@@ -1314,15 +1317,94 @@ metadata:
 spec:
   tls:
     mode: acme       # acme | custom (default acme)
+    certificate: example-wildcard   # served by every route under the domain; implies mode custom
   wildcard: true     # reserve every subdomain: no other workspace can verify one
 ```
 
 `wildcard` reserves every subdomain for this workspace, so no other workspace can verify one. It
 does not issue a wildcard certificate. The old string form `tls: acme` is still accepted.
 
+`tls.certificate` names a [`Certificate`](#certificate) in the bundle or the workspace. Every route
+under the domain serves it unless the route sets TLS of its own. Setting it implies `mode: custom`,
+so `mode: acme` together with a certificate is refused. The certificate must be for this domain or a
+name under it. A route serves the gateway's ACME certificate instead, and the console says why, when:
+
+- the certificate has not been issued yet;
+- it does not cover one of the route's hosts (`*.example.com` covers `api.example.com`, not
+  `example.com` or `v1.api.example.com`);
+- the route's hosts are under domains with different certificates, or some of them under a domain
+  with none.
+
+The plan warns about the last two when the routes and domains are in the bundle. A Domain in a
+manifest owns its certificate link: leaving `tls.certificate` out detaches one attached in the
+console.
+
 DNS-ownership verification is a runtime action, not a declarable field: a freshly applied domain
 starts unverified, and you verify it after apply. Domains carry no ownership label, so a
 [prune](#prune) never deletes one.
+
+---
+
+## Certificate
+
+A TLS certificate stored in the workspace, which [routes](#tls) and [domains](#domain) serve by name.
+Set exactly one of `acme` and `import`. The private key never goes in the manifest.
+
+```yaml
+apiVersion: miabi.io/v1
+kind: Certificate
+metadata:
+  name: example-wildcard
+spec:
+  acme:                      # issued and renewed by Miabi over DNS-01
+    domain: example.com
+    wildcard: true           # also *.example.com
+    autoRenew: true          # the default
+---
+apiVersion: miabi.io/v1
+kind: Certificate
+metadata:
+  name: partner
+spec:
+  import:                    # a certificate you bring
+    keySecretRef: partner-key   # a Secret or SealedSecret holding the PEM private key
+    certificate: |
+      -----BEGIN CERTIFICATE-----
+      MIIBkDCCATagAwIBAgIURvYyli7IQthH4XR2R4W+LDfIHNIwCgYIKoZIzj0EAwIw
+      …
+      -----END CERTIFICATE-----
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `acme.domain` | required | The verified [domain](/networking/domains) to issue for. It is lowercased. |
+| `acme.wildcard` | `false` | Also issue for `*.<domain>`. Unrelated to a Domain's `wildcard`, which reserves subdomains. |
+| `acme.autoRenew` | `true` | Renew before expiry. Changing it does not reissue. |
+| `import.certificate` | required | The public chain in PEM, leaf first. Only `CERTIFICATE` blocks are accepted, so a pasted private key is refused. |
+| `import.keySecretRef` | required | The [`Secret`](#secret) or [`SealedSecret`](#sealedsecret) holding the private key. |
+
+An **`acme`** certificate is issued the way the console's
+[managed certificates](/networking/tls-certificates#2-managed-wildcard--dns-01-certificates) are,
+through the domain's [DNS provider](/networking/dns-providers), so the workspace's plan must allow DNS
+providers. Applying it never waits for the certificate authority. While the domain is unverified or
+has no DNS provider, the certificate is marked failed with the reason and checked again every 15
+minutes, without counting as a failed attempt. It is issued as soon as the domain is verified or
+gets a provider. Changing `domain` or `wildcard` reissues it, and the current certificate keeps
+serving until the new one arrives.
+
+An **`import`** certificate is checked against its key on every write. Like an upload in the console,
+it needs a plan that allows custom TLS and a verified domain covering its names. The plan compares a fingerprint of the
+certificate (`sha256:` and 16 hex digits), so a rotation shows as one update and no PEM lands in a
+plan. The key is read from the vault when the certificate is written. Apply never rewrites a plain
+`Secret`'s value, so to rotate the key keep it in a `SealedSecret`, or update it in the
+[vault](/secrets/overview) before applying the new certificate.
+
+A certificate cannot change between `acme` and `import`: delete it and apply again. A certificate
+created in the console is adopted by a manifest with its name and the same source. Names are lowercase
+slugs, like every other resource.
+
+When [prune](#prune) deletes a certificate, it first detaches it from the routes and domains in the
+same apply that no longer name it. The delete is refused while anything else still serves it.
 
 ---
 
@@ -1506,6 +1588,10 @@ Beyond the per-field rules above, a bundle is refused when it is parsed if:
 - a `GitSource` sets both or neither of `repo` and `repository`, a `syncPolicy` other than `manual` or
   `auto`, a `deletePolicy` other than `orphan` or `cascade`, or a `path` that is absolute or contains `..`;
 - a `SealedSecret` has no `value`, or one that is not `sealed:v1:<version>:<data>`;
+- a `Certificate` sets both or neither of `acme` and `import`, an `acme.domain` that is not a hostname,
+  no `import.keySecretRef`, or an `import.certificate` holding anything other than valid PEM
+  `CERTIFICATE` blocks;
+- a `Domain` sets `tls.certificate` with `tls.mode: acme`;
 - a name is declared both as a `Secret` and as a `SealedSecret`;
 - a mount `path` is not absolute, or two mounts target the same path;
 - a file `mode`, on a `Config` or a mount, is not 3 or 4 octal digits, or sets the setuid, setgid or
@@ -1546,7 +1632,8 @@ with `reloadPolicy: none` carries no fingerprint, which is how that policy is ho
 registry password is compared through a fingerprint, so a rotation converges without the plan
 carrying anything derived from the token. A `Middleware`'s `rule` works the same way: its
 fingerprint covers the rendered rule, secrets included, and the plan reports only
-`rule (current) → (changed)`. A `SealedSecret` is compared by the fingerprint of its sealed value.
+`rule (current) → (changed)`. A `SealedSecret` is compared by the fingerprint of its sealed value,
+and an imported `Certificate` by the fingerprint of its chain.
 
 **Diffed, but never echoed** — a `Config`'s files. The plan compares the content digest and reports
 each changed key as `(absent)` → `(present)`, so you can see *which* file changed without its content
@@ -1598,7 +1685,8 @@ manifest. Under GitOps it is scoped further, to the project that owns the resour
 by the same repository don't see each other's apps as orphans.
 
 An adopted [`DatabaseInstance`](#adopting-an-existing-instance) is released, not deleted, when it is
-pruned.
+pruned. A pruned [`Certificate`](#certificate) is detached from what the bundle no longer points at it,
+and kept with an error while anything else still serves it.
 
 `Secret`, `Config`, `Middleware` and `Domain` resources carry no ownership label, so neither prune nor
 deleting a Git source with cascade ever removes them. Delete them explicitly — `miabi delete` or the
