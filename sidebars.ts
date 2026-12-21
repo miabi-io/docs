@@ -261,6 +261,7 @@ const sidebars: SidebarsConfig = {
         'administration/scheduled-jobs',
         'administration/branding',
         'administration/announcements',
+        'administration/marketplace',
         'administration/install-manifest',
         'administration/air-gapped',
         'administration/platform-backup',

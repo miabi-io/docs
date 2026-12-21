@@ -16,7 +16,7 @@ lists each one and the setting that turns it off.
 |---|---|---|
 | `https://versions.miabi.io` | Daily [update check](/upgrades/overview#update-notifications) for Miabi, the node agent, the runner and the gateway | `MIABI_UPDATE_CHECK=false` |
 | `https://miabi.io` | Anonymous [installation statistics](/operations/telemetry) | `MIABI_TELEMETRY=false` or `DO_NOT_TRACK=1` |
-| `https://marketplace.miabi.io` | [Marketplace](/marketplace/overview) template catalog sync | `MIABI_MARKETPLACE_URL=` (set, but empty) |
+| `https://marketplace.miabi.io` | [Marketplace](/marketplace/overview) template catalog sync | `MIABI_MARKETPLACE_ENABLED=false` (or `MIABI_MARKETPLACE_URL=` set, but empty) |
 | Docker Hub and other registries | Pulling platform, database and application images | A [registry mirror](/administration/scheduled-jobs#image-defaults), or images pre-loaded on each host |
 | Let's Encrypt | Automatic [TLS certificates](/networking/tls-certificates) | An internal ACME issuer in the gateway config, or uploaded certificates |
 | Public DNS | [Domain verification](/administration/workspace-oversight#moderating-domains) | **Force verify** the domain as a platform admin |

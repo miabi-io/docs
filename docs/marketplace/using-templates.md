@@ -21,7 +21,10 @@ template, configuring it for your environment, keeping it up to date, and removi
    - **Name** — the display name for the installed app(s). Everything the install creates (apps,
      stack, volumes, configs) is named after it.
    - The template's **inputs**. Password inputs marked as generated can be left blank to get a
-     random value.
+     random value. An input that asks for a **secret** lets you pick one of the workspace's
+     [secrets](/secrets/overview) or create one: the install keeps a reference to it, never its value.
+   - Some inputs switch optional parts on or off, such as a dedicated worker. The **Provisions** list
+     greys out whatever your answers leave out.
    - **Location** — shown when the workspace can deploy to more than one
      [location](/nodes/cluster-mode#locations). The install's databases stay in the same
      location, since private networks don't span locations.
@@ -74,9 +77,11 @@ time. When the newest version can't be reached from yours in one step, the plan 
 furthest version you can reach and says so. Upgrade again afterwards to continue.
 
 An upgrade moves each app to the new image, adds new environment variables, creates new volumes and
-configs and mounts them, then redeploys. It does **not** overwrite environment values you already
+configs and mounts them, then redeploys. A config file the new version changed is updated too, as long
+as you haven't edited it since install; otherwise it is reported for you to apply. It does **not** overwrite environment values you already
 have, and changes it can't apply safely are reported as warnings instead: changed or removed
-variables, new databases (add those manually), and structural changes to an app.
+variables, new databases (add those manually), and structural changes to an app. Optional parts keep
+the answers you gave at install: an app you left out stays out, and one you installed stays installed.
 
 An app installed from a template shows that it is managed by the template. Changing its image by hand
 means it no longer matches, and a later upgrade may overwrite your change, so prefer **Upgrade via

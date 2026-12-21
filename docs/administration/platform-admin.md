@@ -72,6 +72,7 @@ dashboard. The sidebar is grouped as below, and this table is the map.
 | **Plans & Quotas** | Define what a workspace may consume and which capabilities it unlocks. See [Plans & Quotas](/workspaces/plans-and-quotas). |
 | **Database sizes** | Named CPU and memory sizes plans offer (Enterprise). See [Database sizes](/workspaces/plans-and-quotas#database-sizes). |
 | **Announcements** | Broadcast a notice to user inboxes — to everyone or selected workspaces, scheduled or immediate, with an optional expiry and a pinned banner (Enterprise). See [Announcements](/administration/announcements). |
+| **Marketplace** | How templates are used across every workspace: installs, uninstalls, active and outdated installations, failures (Business and Enterprise); and the catalog Miabi syncs from. See [Marketplace](/administration/marketplace). |
 
 ### Infrastructure
 

@@ -220,6 +220,7 @@ argument**, or use the app bound with `miabi use`.
 | `miabi db …` | Manage database instances + logical databases (see below). |
 | `miabi secrets …` | Manage the workspace secret vault (see below). |
 | `miabi configs …` | Manage the workspace's configuration files (see below). |
+| `miabi certificates …` | Issue, import and attach TLS certificates (see below). |
 | `miabi apply -f <file\|dir\|url> [--prune] [--dry-run] [--force]` | Converge to [declarative manifests](/cicd/gitops). A directory reads every `.yaml` and `.yml` file under it, the same files a Git source pointed at it reads. An `http(s)://` URL is fetched without your Miabi credentials. `--force` also changes resources a GitOps project owns, until its next sync reverts them. |
 | `miabi delete -f <file> [--dry-run]` | Delete exactly the resources a manifest bundle names. |
 | `miabi completion <shell>` | Shell completion (tab-completes app slugs). |
@@ -364,13 +365,34 @@ same fields to scripts and editors.
 
 ```bash
 miabi routes ls                                     # hosts, path, app, TLS mode, status
-miabi domains ls                                    # verification state, TLS mode, wildcard
+miabi domains ls                                    # verification state, TLS mode, certificate, wildcard
 miabi jobs ls                                       # declared jobs (kind: Job)
 miabi jobs runs [--app web]                         # recent runs, newest first (at most 200)
 miabi cronjobs ls                                   # schedule (UTC), app, enabled, last run
 ```
 
 Create and change them with a [manifest](/cicd/manifest-reference) or in the console.
+
+### Certificates
+
+Issue certificates through a domain's DNS provider, import your own, and attach one to a domain so
+every route under it serves it. Certificates are addressed by name or id. Keys are read from a file
+or stdin and never shown again.
+
+```bash
+miabi certificates ls                                       # source, status, names, expiry
+miabi certificates get example-com                          # details, last error, what serves it
+miabi certificates issue example.com --wildcard [--name N]  # DNS-01; needs a verified domain with a DNS provider
+miabi certificates import partner --cert partner.crt --key partner.key
+miabi certificates replace partner --cert new.crt --key new.key   # every route and domain picks it up
+miabi certificates reissue example-com                      # retry a failed one, or renew now
+miabi certificates attach example-com --domain example.com  # routes under the domain serve it
+miabi certificates detach --domain example.com
+miabi certificates rm partner [--yes]                       # refused while a route or domain serves it
+```
+
+To keep certificates in Git, declare `kind: Certificate` and use `miabi apply`; `miabi delete -f`
+removes them the same way.
 
 ### Container registry
 

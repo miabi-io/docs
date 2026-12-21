@@ -391,7 +391,8 @@ for the full list.
 |----------|---------|-------------|
 | `MIABI_DEV_MODE` | `false` | Relax production guards. Never enable on a public instance |
 | `MIABI_OPENAPI_DOCS` | `true` | Serve the interactive API reference at `/docs` |
-| `MIABI_MARKETPLACE_URL` | `https://marketplace.miabi.io` | Where templates are synced from. A server base URL fetches `/v1/export`; a `.json` URL (e.g. a release asset) is fetched as-is. Set to an explicit empty value to disable syncing (offline kill switch). Pointing it at **your own** catalog requires an Enterprise license — see [private template registry](/marketplace/overview#running-your-own-catalog) |
+| `MIABI_MARKETPLACE_ENABLED` | `true` | Set to `false` to turn the marketplace sync off: workspaces see only the templates embedded in Miabi (offline / air-gapped). |
+| `MIABI_MARKETPLACE_URL` | *(unset)* | Where templates are synced from. Unset leaves it to **Admin → Marketplace → Settings**, which defaults to `https://marketplace.miabi.io`; set, it **pins** that field. A server base URL is read through `/v1/catalog` (falling back to `/v1/export` on older servers); a `.json` URL is fetched as-is. Set to an explicit empty value for the same effect as `MIABI_MARKETPLACE_ENABLED=false`. Your **own** catalog requires an Enterprise license — see [running your own catalog](/marketplace/overview#running-your-own-catalog) |
 | `MIABI_DELETION_GRACE_DAYS` | `7` | Days an admin-scheduled account deletion waits before the data is purged |
 | `MIABI_RESTORE_MAX_MB` | `1024` | Max size of an uploaded database dump for restore |
 | `MIABI_STORAGE_USAGE_ENABLED` | `true` | Periodically measure each volume's real on-disk usage (`docker system df`) and cache it, so the UI shows declared-vs-used. Off ⇒ no filesystem walks; the UI shows declared sizes only |
