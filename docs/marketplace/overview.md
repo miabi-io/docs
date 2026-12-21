@@ -23,36 +23,51 @@ Miabi **embeds 7 official templates**, available offline with no catalog sync:
 | Databases | PostgreSQL, MySQL, Redis, MongoDB, libSQL |
 | Storage | MinIO |
 
-More templates (WordPress, Ghost, n8n, and others) come from the synced remote catalog — see
-`MIABI_MARKETPLACE_URL`. The embedded set is the offline floor used when syncing is disabled.
+More templates (WordPress, Ghost, n8n, and others) come from the remote catalog, which Miabi syncs
+every 15 minutes. The embedded set is the offline floor used when syncing is off.
 
 The catalog is maintained by the Miabi project and grows over time. Templates are **extensible**,
 so the set can expand without changing how you install them. Anyone can author and contribute one —
 see [Creating a template](/marketplace/creating-a-template).
 
+## Install counts and verified publishers
+
+Each template card shows how many times it has been installed across Miabi servers, and the
+template page adds how many of those installations still exist. The numbers come from the
+[anonymous telemetry](/operations/telemetry#template-usage) servers send to the marketplace, are
+refreshed every 15 minutes, and appear only once at least three installations report a template.
+
+A **Verified** badge means the template is published by the upstream project itself: its
+maintainers submitted it from the account or organisation that owns the project's repository. It
+says who published the template, independently of whether it is official or community. See
+[Contributing to the catalog](/marketplace/creating-a-template#contributing-to-the-catalog).
+
+## Turning the sync off
+
+`MIABI_MARKETPLACE_ENABLED=false` stops the sync: workspaces see only the embedded templates, which
+suits offline and [air-gapped](/administration/air-gapped) installs. Setting
+`MIABI_MARKETPLACE_URL` to an explicit empty value does the same.
+
 ## Running your own catalog
 
-`MIABI_MARKETPLACE_URL` points Miabi at the catalog it syncs from. Three values are meaningful:
-
-| Value | Effect |
-|---|---|
-| `https://marketplace.miabi.io` (default) | Miabi's official hosted catalog. |
-| *empty* | Syncing off — the embedded templates are the whole catalog (offline / air-gapped). |
-| Any other URL | **Your own catalog**: a self-hosted marketplace service, or a static `export.json` on a CDN or git release. |
+Miabi syncs from `https://marketplace.miabi.io` unless told otherwise. A platform admin can point it
+at another catalog under **Platform admin → [Marketplace](/administration/marketplace) → Settings**:
+a self-hosted marketplace service, or a static `export.json` on a CDN or git release. Clearing the
+field returns to the official catalog. Setting `MIABI_MARKETPLACE_URL` pins the value, and the field
+becomes read-only.
 
 A private catalog is how you ship templates that are yours — internal services, a golden stack, a
 customer-specific bundle — through the same install flow as the official ones.
 
 :::info Enterprise feature
-Pointing `MIABI_MARKETPLACE_URL` at your own catalog is part of the **Enterprise** edition (the
-`private_registry` entitlement). The official catalog and the empty kill switch are never gated —
-neither is a paid configuration.
+Syncing from your own catalog needs an Enterprise license with the `private_registry` entitlement.
+The official catalog and turning the sync off are never gated.
 
-Without a license the setting is not an error and Miabi does not refuse to start: it logs a warning
-naming the entitlement and **syncs from the official catalog instead**, so the marketplace keeps
-working. The check runs at each sync rather than only at boot, so installing a license takes effect
-on the next sync without a restart — and a lapsed one returns the install to the official catalog
-the same way.
+Without a license, `MIABI_MARKETPLACE_URL` pointing elsewhere is not an error and Miabi does not
+refuse to start: it logs a warning naming the entitlement and **syncs from the official catalog
+instead**, so the marketplace keeps working. The check runs at each sync rather than only at boot,
+so installing a license takes effect on the next sync without a restart — and a lapsed one returns
+the install to the official catalog the same way.
 
 See [Community vs Enterprise](/editions/community-vs-enterprise) and
 [Licensing](/editions/licensing).

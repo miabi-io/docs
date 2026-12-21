@@ -21,8 +21,8 @@ Compose create them, or let Miabi create them itself — see [the two modes](#ho
 - Ports **80** and **443** open — Goma terminates TLS and serves ACME challenges.
 
 :::tip
-A small VPS (1 vCPU / 1 GB RAM) is enough to get started. Databases and apps you deploy will
-consume additional resources on top of the control plane.
+Miabi itself runs on 1 vCPU and 1 GB of RAM; a small VPS with 2 vCPUs and 2 GB of RAM is
+recommended to leave room for your first applications and databases. Size up as you add more.
 :::
 
 :::note No fresh server required

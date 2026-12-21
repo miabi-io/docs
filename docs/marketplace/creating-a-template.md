@@ -20,7 +20,8 @@ has these top-level sections, all optional except `metadata`:
   `displayName`, `version`, description, category, icon, homepage, author, tags, minMiabi. Unknown
   fields are rejected — there is no `slug` key.
 - **`inputs`** — the fields the installer prompts for (with validation, defaults, and secret
-  generation). Types are `string`, `password`, `bool`, `select` (with `options`), and `number`.
+  generation). Types are `string`, `password`, `bool`, `select` (with `options`), `number`, and
+  `secret` (see [Workspace secrets](#workspace-secrets)).
 - **`databases`** — managed databases provisioned alongside the app (see
   [below](#databases)).
 - **`volumes`** — managed volumes created before the applications start, each just a `name`. An app
@@ -30,9 +31,16 @@ has these top-level sections, all optional except `metadata`:
 - **`stack`** — shared `env`, `secretEnv`, `description` and `annotations` for a
   [stack](/applications/stacks). A template with more than one application is always installed
   as a stack; declaring `stack` makes a single-app template one too.
-- **`applications`** — the app(s) to deploy, with their image, tag, command, env, secretEnv, ports,
-  mounts, resources, healthcheck, and `restartPolicy` (`no`, `always`, `unless-stopped` or
-  `on-failure`).
+- **`applications`** — the app(s) to deploy, with their image, tag, `command`, `entrypoint`, env,
+  secretEnv, ports, mounts, resources, healthcheck, `restartPolicy` (`no`, `always`,
+  `unless-stopped` or `on-failure`), `strategy`, and `when` to make the app
+  [optional](#optional-applications).
+  `command` replaces the image's `CMD`; `entrypoint` replaces its `ENTRYPOINT`, and `[""]` clears it
+  (requires Miabi 1.10.36). Both are lists, as in Compose.
+  `strategy: recreate` stops the running container before starting the new one, for an app that
+  can't share its data volume with a second copy (Git forges, single-node databases); the default,
+  `rolling`, starts the new one first. Canary is set per install in the console. Requires Miabi
+  1.10.37.
 - **`routes`** — public routes created at install, each pointing an app's port at a hostname the
   installer typed in (see [below](#routes)).
 
@@ -74,14 +82,105 @@ Templates can interpolate three sources into application `env` (and other string
 |---|---|
 | `{{ .inputs.<key> }}` | A value the user entered (or a generated secret) |
 | `{{ .databases.<name>.host \| port \| user \| password \| name \| uri }}` | A provisioned database's live connection details (`url` is an alias of `uri`) |
-| `{{ .applications.<name>.alias }}` | A sibling application's network alias |
-
-There is **no `.secrets` namespace** in a marketplace template — referencing one is a hard render
-error. Template secrets come from `inputs` with `type: password` and `generate: true`. (`.secrets.*`
-exists only in raw [GitOps manifests](/cicd/gitops).)
+| `{{ .applications.<name>.alias }}` | A sibling application's network alias (empty when the app is [left out](#optional-applications)) |
+| `{{ .applications.<name>.enabled }}` | `"true"`, or `"false"` when the app is left out |
 
 An input with `generate: true` is **auto-generated** if the user leaves it blank (use `length` to
 size it) — ideal for JWT secrets and encryption keys.
+
+### References resolved at deploy
+
+`{{ … }}` is rendered once, at install. A **reference** is not: `${{ secrets.NAME }}` and
+`${{ env.NAME }}` are kept exactly as written and resolved each time the app deploys, the same way
+as in [GitOps manifests](/cicd/gitops).
+
+| Reference | Where | Resolves to |
+|---|---|---|
+| `${{ secrets.NAME }}` | `env`, `stack.env`, config files | The workspace [secret](/secrets/overview) `NAME` |
+| `${{ env.NAME }}` | Config files | The app's own variable `NAME`, including its secret env |
+
+Use `${{ env.NAME }}` to keep credentials out of config files: put the value in `secretEnv`, where it
+is stored encrypted, and reference it from the file. The file then holds no secret, and a later
+version of the template can update it on upgrade:
+
+```yaml
+stack:
+  env:
+    JWT_SECRET: "{{ .inputs.jwt_secret }}"
+  secretEnv: [JWT_SECRET]
+configs:
+  - name: app
+    files:
+      config.yaml: |
+        jwt_secret: ${{ env.JWT_SECRET }}
+```
+
+Every app that mounts the file must define the variable, in its own `env` or the stack's; the
+validator rejects a template where one doesn't. `${{ env.NAME }}` is not allowed in `env` itself —
+reference the value directly there.
+
+### Workspace secrets
+
+An input with `type: secret` asks the user for one of the workspace's secrets, or to create one. It
+renders as a reference, `${{ secrets.<chosen name> }}`, so the value never passes through the template,
+and rotating the secret reaches the app on its next deploy:
+
+```yaml
+inputs:
+  - key: smtp_password
+    label: SMTP password
+    type: secret
+    required: true
+    default: SMTP_PASSWORD   # suggested name: preselected when it exists, offered for a new one
+applications:
+  - name: app
+    env:
+      SMTP_PASSWORD: "{{ .inputs.smtp_password }}"
+```
+
+A secret input takes no `generate`, `pattern` or `options`, and can't be used in a route host. The
+install checks that every secret it references exists before it creates anything. Prefer a secret
+input over writing `${{ secrets.NAME }}` into a catalog template: each workspace names its secrets
+differently, and the catalog linter warns about a fixed name.
+
+## Optional applications
+
+`when` installs an application only for some answers, so users can leave out a part they don't need:
+
+```yaml
+inputs:
+  - key: worker_mode
+    label: Background worker
+    type: select
+    options: [dedicated, embedded]
+    default: dedicated
+applications:
+  - name: server
+    env:
+      EMBEDDED_WORKER: '{{ if eq .inputs.worker_mode "embedded" }}true{{ else }}false{{ end }}'
+  - name: worker
+    when: { input: worker_mode, equals: dedicated }
+```
+
+| Form | Installs the app when |
+|---|---|
+| `when: { input: x }` | The `bool` input `x` is checked |
+| `when: { input: x, equals: v }` | `x` is `v` (for a `select`, one of its `options`) |
+| `when: { input: x, in: [a, b] }` | `x` is one of the values |
+
+When an app is left out, so are the volumes, configs and databases that only it uses, and the routes
+that point at it. The primary application is always installed, and the input can't be a `password` or
+`secret`. To reference an optional sibling, guard it:
+`{{ if eq .applications.worker.enabled "true" }}{{ .applications.worker.alias }}{{ end }}`.
+
+The answer is stored with the install, so an upgrade keeps the same choice. A new version that makes
+an existing app optional leaves it running on installs that have it.
+
+:::note Requires Miabi 1.10.37
+Older servers skip a template version that uses `when` or `type: secret`, and keep offering the
+previous version. A `${{ … }}` reference doesn't change the schema, so an older server lists the
+version but fails to install it. Set `minMiabi: "1.10.37"` on a version that uses any of them.
+:::
 
 ## Full example
 
@@ -252,13 +351,16 @@ configs:
             type: postgres
             url: << .databases.db.host >>:<< .databases.db.port >>
             user: << .databases.db.user >>
-            secureJsonData: { password: "<< .databases.db.password >>" }
+            secureJsonData: { password: "${{ env.DB_PASSWORD }}" }
 
 applications:
   - name: grafana
     primary: true
     image: grafana/grafana
     tag: "11.5.0"
+    env:
+      DB_PASSWORD: "{{ .databases.db.password }}"   # env always uses {{ }}
+    secretEnv: [DB_PASSWORD]
     mounts:
       - config: provisioning                     # the whole set under a directory
         path: /etc/grafana/provisioning
@@ -275,8 +377,9 @@ applications:
 | `mode` / `sensitive` / `delimiters` | As in a [`Config` resource](/cicd/manifest-reference#config). `delimiters` takes exactly two distinct, non-empty markers. |
 
 File contents are interpolated with the **same context as `env`** — `{{ .inputs.* }}`,
-`{{ .databases.* }}`, `{{ .applications.*.alias }}` — so a config can carry a rendered database
-password without a bootstrap script. (Templates address a sibling by its container alias; the richer
+`{{ .databases.* }}`, `{{ .applications.*.alias }}` — and keep
+[`${{ env.NAME }}` and `${{ secrets.NAME }}` references](#references-resolved-at-deploy) for deploy
+time, so a config can carry a database password without a bootstrap script or storing it in the file. (Templates address a sibling by its container alias; the richer
 `.host` / `.port` / `.url` form is
 [manifest-only](/cicd/manifest-reference#addressing-another-application), because a template's
 apps are named by the install rather than by the author.) Configs are created and mounted **before** the applications are
@@ -308,40 +411,59 @@ Official and community templates live in the marketplace repository on GitHub:
 If your project's README points people at its template, a [Deploy on Miabi badge](/development/badges)
 makes the link easy to spot.
 
-The quickest way is from Miabi itself: in **Marketplace → Import**, or on a custom template's page,
-select **Submit to marketplace**. It opens a prefilled submission form on GitHub with your manifest;
-a maintainer turns accepted submissions into a pull request.
+Templates are submitted through an issue, not a pull request: there is no repository to clone and
+no index to regenerate.
 
-To open the pull request yourself:
+1. Test the template in Miabi: open **Marketplace → Import**, paste your `template.yaml` and install
+   it into a workspace ([previous section](#testing-your-template)).
+2. Open a [**Submit a template**](https://github.com/miabi-io/marketplace/issues/new?template=submit-template.yml)
+   issue. In Miabi, **Submit to marketplace** on a custom template's page opens it prefilled. Paste
+   the manifest, describe the application and link its upstream repository.
+3. A bot validates the manifest, checks that every image resolves, pins the image digests and opens
+   a pull request, then posts the result on the issue. If something fails, edit the issue and the
+   bot runs again.
+4. A maintainer reviews and merges it. Merging closes the issue.
 
-1. Fork the repository and create `community/<name>/`:
+Pull requests from forks that change templates directly fail CI and point to the issue form.
 
-   ```
-   community/<name>/
-     metadata.yaml            # optional storefront enrichment (featured, screenshots, sourceRepo)
-     README.md                # optional long description, shown on the detail page
-     <version>/template.yaml  # the install manifest (apiVersion: miabi.io/v1)
-     <version>/release.yaml   # optional release notes, upgrade rules and image digests
-   ```
+### Official or community
 
-   `<name>` is the template handle. It must equal the manifest's `metadata.name` and be unique across
-   `official/` and `community/`; CI enforces both. One `template.yaml` per version directory, and a
-   version is immutable once merged. Point your editor's YAML language server at
-   `schema/template.schema.json` for inline validation.
+| Tier | When |
+|---|---|
+| **Official** | An adopted upstream project: 500+ GitHub stars, first release more than a year ago, a release in the last 12 months, not archived. |
+| **Community** | Anything else, including upstreams that are not on GitHub. |
 
-2. Validate locally:
+The bot reads these signals from GitHub and explains its choice on the issue; a maintainer can
+override it. A new version of an existing template keeps its tier.
 
-   ```bash
-   go run ./cmd/marketplace lint            # parse + validate every template, verify digests
-   go run ./cmd/marketplace generate-index  # regenerate registry/index.json
-   git diff --exit-code registry/index.json # must be clean (CI runs this)
-   ```
+### Verified publisher
 
-   Then install it for real through **Marketplace → Import** ([previous section](#testing-your-template)).
+If you maintain the upstream project, submit from the GitHub account that owns its repository, or
+from one that is a **public** member of the owning organisation. The template is then marked
+**Verified**, a badge in the storefront and in Miabi that says the template comes from the project
+itself. Verified is about who published it; it is independent of the tier.
 
-3. Open a **pull request**. CI re-runs the validator and the index drift check, checks that every
-   image still resolves in its registry, and installs the changed template on a test Miabi before a
-   maintainer reviews and merges.
+### Updating image tags
+
+When the upstream project releases, open an
+[**Update a template**](https://github.com/miabi-io/marketplace/issues/new?template=update-template.yml)
+issue: name the template, list the new tags as `app=tag` (or leave them empty for the newest tag
+within each image's major version), and describe what changed. A bot creates the new version, pins
+the image digests and opens a pull request. A template keeps its newest 5 versions; installs on an
+older one still upgrade. Tick **Breaking change** when installs need manual steps.
+
+A template that fails to install or run can be reported with
+[**Report a broken template**](https://github.com/miabi-io/marketplace/issues/new?template=report-template-bug.yml).
+
+### Publishing a new version
+
+For any change other than image tags, submit the full manifest again with a higher
+`metadata.version`. Versions are immutable, so a version
+that is already published, or older than the latest, is rejected. The issue's **Release notes**
+field becomes the version's release notes.
+
+The schema is in the repository's `schema/template.schema.json`; point your editor's YAML language
+server at it for inline validation.
 
 ### Release notes and upgrade rules
 
@@ -362,9 +484,8 @@ It lives outside `template.yaml` so that older Miabi versions, which reject unkn
 keep syncing the catalog.
 
 Merging to `main` redeploys the hosted catalog, so the template is live immediately and Miabi
-instances pick it up on their next sync, under the **Community** tab. Changes under `official/`
-require core-maintainer review; promoting a community template to official is a maintainer-reviewed
-folder move. The validator rejects host binds, privileged flags, unknown fields and malformed values,
+instances pick it up on their next sync, within 15 minutes, under the **Official** or **Community**
+tab. The validator rejects host binds, privileged flags, unknown fields and malformed values,
 so keep templates minimal and pin image tags. See the repository's `CONTRIBUTING.md` for details.
 
 :::note
