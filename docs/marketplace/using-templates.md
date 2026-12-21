@@ -80,7 +80,9 @@ An upgrade moves each app to the new image, adds new environment variables, crea
 configs and mounts them, then redeploys. A config file the new version changed is updated too, as long
 as you haven't edited it since install; otherwise it is reported for you to apply. It does **not** overwrite environment values you already
 have, and changes it can't apply safely are reported as warnings instead: changed or removed
-variables, new databases (add those manually), and structural changes to an app. Optional parts keep
+variables, new databases (add those manually), and structural changes to an app. A new `command`
+or `entrypoint` is applied unless you changed the app's own since install; then yours is kept and
+the plan warns you. Optional parts keep
 the answers you gave at install: an app you left out stays out, and one you installed stays installed.
 
 An app installed from a template shows that it is managed by the template. Changing its image by hand

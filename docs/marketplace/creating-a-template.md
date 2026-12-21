@@ -31,9 +31,12 @@ has these top-level sections, all optional except `metadata`:
 - **`stack`** — shared `env`, `secretEnv`, `description` and `annotations` for a
   [stack](/applications/stacks). A template with more than one application is always installed
   as a stack; declaring `stack` makes a single-app template one too.
-- **`applications`** — the app(s) to deploy, with their image, tag, command, env, secretEnv, ports,
-  mounts, resources, healthcheck, `restartPolicy` (`no`, `always`, `unless-stopped` or
-  `on-failure`), `strategy`, and `when` to make the app [optional](#optional-applications).
+- **`applications`** — the app(s) to deploy, with their image, tag, `command`, `entrypoint`, env,
+  secretEnv, ports, mounts, resources, healthcheck, `restartPolicy` (`no`, `always`,
+  `unless-stopped` or `on-failure`), `strategy`, and `when` to make the app
+  [optional](#optional-applications).
+  `command` replaces the image's `CMD`; `entrypoint` replaces its `ENTRYPOINT`, and `[""]` clears it
+  (requires Miabi 1.10.36). Both are lists, as in Compose.
   `strategy: recreate` stops the running container before starting the new one, for an app that
   can't share its data volume with a second copy (Git forges, single-node databases); the default,
   `rolling`, starts the new one first. Canary is set per install in the console. Requires Miabi
