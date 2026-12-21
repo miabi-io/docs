@@ -52,6 +52,25 @@ to the rest of your workspace.
 3. **Operate** — monitor, back up, and upgrade over time.
 4. **Decommission** — delete when no longer needed (take a backup first).
 
+## The database page
+
+Open a database from **Databases** to manage the instance. Its tabs:
+
+- **Overview** — details, live resource usage, and any external forwards that are open.
+- **Databases** — the logical databases on the instance, their users and the apps linked to them,
+  with each one's connection details. See [Access & Credentials](/databases/access-and-credentials).
+- **Backups** — manual backups and backup schedules, per logical database. See
+  [Backups](/storage/backups).
+- **Recovery points** — instance-wide recovery points to restore from.
+- **Events** — the instance's timeline of lifecycle events, such as upgrades.
+- **Logs** — the database container's logs, live.
+- **Network** — the networks it is on, and its in-network address for apps.
+- **Settings** — engine [version upgrade](/databases/version-upgrades), [resources](/databases/provisioning#changing-resources),
+  networks, placement, redeploy the container, and the danger zone.
+
+A **Redis** instance has no logical databases and no backups yet, so it shows no **Databases**,
+**Backups** or **Recovery points** tab.
+
 ## Where related features live
 
 - **Access from your machine** — databases aren't exposed to the host by default; use

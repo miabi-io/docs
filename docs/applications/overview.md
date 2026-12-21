@@ -43,6 +43,28 @@ page instead.
 You can create an app with minimal configuration and refine it later. Most settings can be changed and applied on the next deploy.
 :::
 
+## The Applications list
+
+**Applications** lists every app in the workspace, with its **Source**, **Node**, **Status**, **Last
+deployed** and **Created** time.
+
+- **Search** matches an app's name, image, repository or node.
+- **Sort** by clicking a column header: Application, Node, Status, Last deployed or Created. Click it
+  again to reverse the order. Sorting by status puts the apps that need attention first.
+- **Group by** Stack or Status. Each group folds open or closed, and shows how many apps it holds.
+
+The sort is kept in the address, so a sorted list can be bookmarked or shared, and the console
+remembers your last sort and grouping in this browser.
+
+### Pinning
+
+Click the pin next to an app to keep it at the top of the list, whatever the sort. Pinned
+resources also appear in a **Pinned** strip on the workspace dashboard, one click from their page.
+The **Databases**, **Volumes** and **Stacks** lists have the same pin.
+
+Pins are yours: other members of the workspace don't see them. You can pin up to 10 resources in a
+workspace; unpin one to make room.
+
 ## Application tabs
 
 Once created, each application has a set of tabs in the console:
@@ -60,6 +82,28 @@ Once created, each application has a set of tabs in the console:
 - **Releases** — every release, with **Activate** to [roll back](/applications/releases-and-rollbacks).
 - **Access** — Enterprise [per-resource policies](/workspaces/roles-and-permissions#per-resource-policies) for this app.
 - **Settings** — source, configuration, deployment strategy, [resources](/applications/scaling-and-resources), container labels, healthcheck, GitOps manifest, and the danger zone.
+
+## Finding your way in long lists
+
+The Applications, Databases, Volumes, Stacks, Jobs, Secrets and Domains lists sort by name, A→Z, by
+default. Click a column header to sort by it, and click it again to reverse the order; date columns
+start with the newest. Miabi remembers your choice for each list in this browser, and puts it in
+the page URL, so a link opens the same view for a teammate.
+
+On the Applications list:
+
+- **Status** sorts trouble first: failing apps, then apps deploying or starting, then stopped apps,
+  then running ones.
+- **Last deployed** shows when each app last deployed successfully. An app that has never deployed
+  goes to the end.
+- **Group by** splits the list by **Stack** or by **Status**. Click a group header to collapse it.
+
+**Pin** an application, database, volume or stack with the pin icon next to its name (it appears
+when you hover over the row). Pinned resources always lead their list, whatever the sort, and show
+in a **Pinned** strip on the dashboard. You can pin up to 10 resources in a workspace. Your pins are your own: other members don't see them, and
+they are removed when you leave the workspace or the resource is deleted.
+
+From the [CLI](/docs/cicd/cli#sorting-and-pins), use `--sort` on the list commands and `miabi pin`.
 
 ## If the app disappears
 

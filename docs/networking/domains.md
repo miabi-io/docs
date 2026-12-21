@@ -17,9 +17,22 @@ it — so no one can claim a name they don't own.
 From the **Networking → Domains** view, choose **Add domain** and enter the
 hostname you want to use. The domain is created in a **pending** state and belongs
 to your current workspace. You can add apex domains (`example.com`) or subdomains
-(`app.example.com`). Tick **Wildcard** to also cover every host under it (`*.example.com`);
-serving those over HTTPS needs a wildcard certificate, which requires a
-[DNS provider](/networking/dns-providers) or an uploaded certificate.
+(`app.example.com`). Once a domain is verified, your routes can serve it and any host under it
+(`api.example.com`, `www.example.com`), each with its own automatic certificate.
+
+### Reserving subdomains
+
+Tick **Reserve all subdomains** to stop other workspaces from verifying any subdomain of this
+domain. Without it, another workspace can verify a subdomain you have not routed yet, such as
+`api.example.com`, and serve it. The info icon next to the option sums this up.
+
+- The option does not issue a wildcard certificate. To serve `*.example.com` from one
+  certificate, issue a [managed certificate](/networking/tls-certificates) with the `*.` option,
+  which requires a [DNS provider](/networking/dns-providers), or upload one, then attach it to the
+  domain (see [Serving one certificate](#serving-one-certificate-for-the-domain)).
+- Turning it on for a verified domain is refused when another workspace has already verified a
+  subdomain of it. Ask that workspace to remove it, or ask your platform administrator.
+- Manifests set it with `wildcard: true` on a [Domain](/cicd/manifest-reference#domain).
 
 ## Verifying ownership
 
@@ -80,7 +93,8 @@ hostname in a single place:
 - **Routes** — every route serving a host under this domain, with its live status.
   This is what verification is gating: if a route is offline because the domain is
   unverified, you can see it and fix it without leaving the page.
-- **Settings** — default TLS mode, wildcard coverage, and timestamps.
+- **Certificate** — the certificate every route under the domain serves, if one is attached.
+- **Settings** — default TLS mode, whether subdomains are reserved, and timestamps.
 
 Verify (or **Re-check**, once verified), edit and delete all act from the header.
 
@@ -109,8 +123,22 @@ container on the internal network. Every route serving a host under the domain i
 the domain's detail page.
 
 A route on a verified domain also gets **automatic TLS**: Goma requests an
-HTTP-01 certificate from Let's Encrypt, or serves a managed wildcard / uploaded
-certificate if one applies. See [TLS certificates](/networking/tls-certificates).
+HTTP-01 certificate from Let's Encrypt, or serves the domain's certificate if one is attached. See
+[TLS certificates](/networking/tls-certificates).
+
+## Serving one certificate for the domain
+
+The **Certificate** card on the domain's page attaches one of the workspace's certificates to the
+domain, usually a managed wildcard issued for it. Every route under the domain then serves it,
+including routes added later, unless the route sets TLS of its own. A route with a host the
+certificate does not cover keeps getting an ACME certificate from the gateway, and the card shows
+**Not issued yet** while a managed certificate is still being issued.
+
+Attaching a certificate sets the domain's TLS mode to custom; switching back to ACME detaches it.
+Developers and above can attach and detach. In a manifest, set
+[`tls.certificate`](/cicd/manifest-reference#domain) on the Domain. The precedence between a route's
+own TLS and its domain's certificate is in
+[TLS certificates](/networking/tls-certificates#domain-certificates).
 
 ## Domain status
 

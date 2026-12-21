@@ -30,7 +30,7 @@ See [Workspaces](/workspaces/overview) for personal spaces, organizations, and m
 | **Application** | Workspace | The deployable unit. Has a source (Git / image / template), env vars, limits, and releases. |
 | **Deployment / Release** | Application | An immutable record of a build/pull + container creation; the unit of rollback. |
 | **Domain** | Workspace | DNS-verified hostname routed to an app. |
-| **Certificate** | Workspace | Managed (DNS-01 wildcard) or uploaded custom cert, encrypted at rest. |
+| **Certificate** | Workspace | Managed (DNS-01 wildcard) or uploaded custom cert, encrypted at rest; served by routes directly or through their domain. |
 | **Database** | Workspace | A managed PostgreSQL/MySQL/MariaDB/Redis/MongoDB/libSQL instance with credentials. |
 | **Volume** | Workspace | A persistent Docker volume. |
 | **Backup** | Workspace | A database dump or volume archive, local or in object storage. |
