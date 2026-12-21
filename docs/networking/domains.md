@@ -17,9 +17,21 @@ it — so no one can claim a name they don't own.
 From the **Networking → Domains** view, choose **Add domain** and enter the
 hostname you want to use. The domain is created in a **pending** state and belongs
 to your current workspace. You can add apex domains (`example.com`) or subdomains
-(`app.example.com`). Tick **Wildcard** to also cover every host under it (`*.example.com`);
-serving those over HTTPS needs a wildcard certificate, which requires a
-[DNS provider](/networking/dns-providers) or an uploaded certificate.
+(`app.example.com`). Once a domain is verified, your routes can serve it and any host under it
+(`api.example.com`, `www.example.com`), each with its own automatic certificate.
+
+### Reserving subdomains
+
+Tick **Reserve all subdomains** to stop other workspaces from verifying any subdomain of this
+domain. Without it, another workspace can verify a subdomain you have not routed yet, such as
+`api.example.com`, and serve it. The info icon next to the option sums this up.
+
+- The option does not issue a wildcard certificate. To serve `*.example.com` from one
+  certificate, issue a [managed certificate](/networking/tls-certificates) with the `*.` option,
+  which requires a [DNS provider](/networking/dns-providers), or upload one.
+- Turning it on for a verified domain is refused when another workspace has already verified a
+  subdomain of it. Ask that workspace to remove it, or ask your platform administrator.
+- Manifests set it with `wildcard: true` on a [Domain](/cicd/manifest-reference#domain).
 
 ## Verifying ownership
 
@@ -80,7 +92,7 @@ hostname in a single place:
 - **Routes** — every route serving a host under this domain, with its live status.
   This is what verification is gating: if a route is offline because the domain is
   unverified, you can see it and fix it without leaving the page.
-- **Settings** — default TLS mode, wildcard coverage, and timestamps.
+- **Settings** — default TLS mode, whether subdomains are reserved, and timestamps.
 
 Verify (or **Re-check**, once verified), edit and delete all act from the header.
 

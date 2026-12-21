@@ -43,6 +43,28 @@ page instead.
 You can create an app with minimal configuration and refine it later. Most settings can be changed and applied on the next deploy.
 :::
 
+## The Applications list
+
+**Applications** lists every app in the workspace, with its **Source**, **Node**, **Status**, **Last
+deployed** and **Created** time.
+
+- **Search** matches an app's name, image, repository or node.
+- **Sort** by clicking a column header: Application, Node, Status, Last deployed or Created. Click it
+  again to reverse the order. Sorting by status puts the apps that need attention first.
+- **Group by** Stack or Status. Each group folds open or closed, and shows how many apps it holds.
+
+The sort is kept in the address, so a sorted list can be bookmarked or shared, and the console
+remembers your last sort and grouping in this browser.
+
+### Pinning
+
+Click the pin next to an app to keep it at the top of the list, whatever the sort. Pinned
+resources also appear in a **Pinned** strip on the workspace dashboard, one click from their page.
+The **Databases**, **Volumes** and **Stacks** lists have the same pin.
+
+Pins are yours: other members of the workspace don't see them. You can pin up to 10 resources in a
+workspace; unpin one to make room.
+
 ## Application tabs
 
 Once created, each application has a set of tabs in the console:

@@ -1314,7 +1314,7 @@ metadata:
 spec:
   tls:
     mode: acme       # acme | custom (default acme)
-  wildcard: true     # also claim *.example.com
+  wildcard: true     # reserve every subdomain: no other workspace can verify one
 ```
 
 `wildcard` reserves every subdomain for this workspace, so no other workspace can verify one. It
