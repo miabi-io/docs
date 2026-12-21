@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: TLS Certificates
-description: Automatic HTTP-01, managed wildcard DNS-01, and uploaded custom certificates.
+description: Automatic HTTP-01, managed wildcard DNS-01, uploaded custom certificates, and certificates served from a domain.
 ---
 
 # TLS Certificates
@@ -70,11 +70,68 @@ the provider the domain has now. Developers and above can use them, or call
 `POST /api/v1/workspaces/{workspace}/certificates/{id}/reissue`. An attempt interrupted by a Miabi
 restart can be retried after 20 minutes.
 
+A managed certificate for a domain that is not verified yet, or has no DNS provider, waits instead
+of failing against the certificate authority. Miabi checks it again every 15 minutes, without
+counting a failed attempt, and issues it as soon as the domain is verified or gets a provider.
+
 ### 3. Uploaded custom certificates
 
 If you already have a certificate (for example, from a corporate CA), upload the
-certificate and private key directly. Miabi stores it as a workspace Certificate and
-serves it for the matching domain.
+certificate and private key directly. Miabi stores it as a workspace Certificate. A route serves it
+when you choose it in the route's TLS settings, or through its [domain](#domain-certificates).
+
+## Domain certificates
+
+Attach a certificate to a [domain](/networking/domains) to serve it on every route under that
+domain. A managed `*.example.com` certificate attached to `example.com` covers `api.example.com`,
+`www.example.com` and every new route you add, with no per-route setting. Attach one from the
+**Certificate** card on the domain's page; the list offers the workspace's certificates for that
+domain or a name under it.
+
+A route picks its certificate in this order:
+
+1. TLS turned off on the route: none.
+2. A certificate chosen on the route.
+3. A certificate provider chosen on the route: an ACME certificate from that provider.
+4. The domain's certificate, when one issued certificate covers every host of the route.
+5. Otherwise, an ACME certificate from the gateway.
+
+A route falls through to the gateway's ACME certificate when the domain's certificate has not been
+issued yet, does not cover one of its hosts, or when its hosts span domains with different
+certificates. The route's TLS settings, its Flow tab and the API (`effective_certificate_name`,
+`certificate_note`) say which certificate it serves and why. A wildcard covers one label only:
+`*.example.com` covers `api.example.com`, not `example.com` or `v1.api.example.com`, so issue a
+managed certificate with the `*.` option to cover both the domain and its subdomains.
+
+Switching the domain's TLS mode to ACME detaches its certificate. A certificate a domain uses cannot
+be deleted; its page lists the domains under **Used by**. Over the API, set or clear it with
+`PUT /api/v1/workspaces/{workspace}/domains/{id}/certificate` (`{"certificate_id": 12}` or
+`null`), and list a certificate's domains with
+`GET /api/v1/workspaces/{workspace}/certificates/{id}/usage/domains`.
+
+## Declaring certificates
+
+Certificates are a manifest kind too. A [`Certificate`](/cicd/manifest-reference#certificate) either
+asks Miabi to issue one (`acme`) or brings yours (`import`), with the private key in a
+[sealed secret](/secrets/sealed-secrets) rather than in the manifest. A
+[`Domain`](/cicd/manifest-reference#domain) names it with `tls.certificate`:
+
+```yaml
+apiVersion: miabi.io/v1
+kind: Certificate
+metadata: { name: example-wildcard }
+spec:
+  acme:
+    domain: example.com
+    wildcard: true
+---
+apiVersion: miabi.io/v1
+kind: Domain
+metadata: { name: example.com }
+spec:
+  tls:
+    certificate: example-wildcard
+```
 
 ## Auto-renewal
 
@@ -82,7 +139,10 @@ serves it for the matching domain.
 - **Managed DNS-01** certs are renewed by Miabi ahead of expiry, as long as the DNS
   provider stays connected.
 - **Uploaded** certs are **not** renewed automatically — you must upload a new one
-  before it expires. Miabi warns you as the expiry approaches.
+  before it expires. Miabi warns you as the expiry approaches. A declared imported certificate is
+  replaced by applying the new chain.
+
+Routes serving a certificate through their domain pick up a renewed or replaced one on their own.
 
 ## Encryption at rest
 
