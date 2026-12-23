@@ -338,6 +338,25 @@ that network with the new subnet and restarts the stack's containers on it; no d
 `10.62.0.0/16` is already used on your host or LAN, change the `ipam` subnet in the file and set
 `MIABI_TRUSTED_PROXIES` to the same range.
 
+### Each install gets its own IPv6 prefix
+
+`miabi system setup` now generates a random IPv6 `/48` for the install and keeps it in
+`spec.networking.pool.ipv6UlaPrefix`. Every network's IPv6 `/64` is derived from it, so the
+addressing no longer depends on Docker's choice. See
+[The install's IPv6 prefix](/networking/networks-and-subnets#the-installs-ipv6-prefix).
+
+**Who is affected:** installs upgraded with `miabi system setup` or `miabi system upgrade`. The prefix
+is generated on the next run, even with IPv6 off, and never changes afterwards.
+
+**What changes on upgrade:** nothing on networks that already exist; Docker keeps their IPv6 subnets.
+Workspace networks created afterwards get derived `/64`s. If the private network has IPv6 on and
+`MIABI_TRUSTED_PROXIES` still holds the old default (`10.62.0.0/16,fc00::/7`), it is narrowed to that
+network's own `/64`; a value you set yourself is left alone.
+
+**What to check:** with IPv6 on, the server now refuses to start if two networks would derive the
+same `/64`, most often because `MIABI_NETWORK_SUBNET_PREFIX` is above `/24`. To move the platform
+networks onto their derived `/64`s, run `miabi system setup --renumber-ipv6` at a quiet moment.
+
 ### Container registry — deleting needs its own level
 
 API keys now get registry access as one of three levels, each including the ones before it:
