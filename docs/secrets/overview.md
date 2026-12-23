@@ -28,7 +28,8 @@ ${{ secrets.NAME }}
 
 The reference is resolved into the container's environment **at deploy/job time** — the plaintext
 never lives in the stored config, the API, or the logs. A deploy fails loudly if it references a
-secret that doesn't exist, rather than injecting a blank. See
+secret that doesn't exist, rather than injecting a blank. The env lists of an app and of a stack
+mark such a reference with a **Missing secret** badge before you deploy. See
 [Environment Variables & Secrets](/applications/environment-variables) for the env-var side.
 
 Because the vault is shared across the workspace, you define a secret once and reference it from every
@@ -40,7 +41,9 @@ deploy.
 Custom secrets are the ones **you** create and own.
 
 - **Create** — give it a name (letters, digits, `_` or `-`), a value, and an optional description.
-  Store whatever you like here; it doesn't have to be tied to a specific app.
+  Store whatever you like here; it doesn't have to be tied to a specific app. Once it's saved, Miabi
+  shows the secret's `${{ secrets.NAME }}` reference with a **Copy reference** button, ready to paste
+  into an env var or manifest. Secrets saved from the vault's generator get the same dialog.
 - **Edit / rotate** — set a new value to rotate it. The version increments, and **every app that
   references the secret is redeployed** so it picks up the new value — rotate in one place, not
   workload by workload. (Editing only the description doesn't trigger a redeploy.)

@@ -298,7 +298,7 @@ registry** route, so `docker push` and `docker pull` are usually the first thing
 proxy:
   enabled: true
   trustedProxies:
-    - "10.0.0.0/8"        # your terminator's address or range
+    - "192.0.2.10"        # your terminator's own address
     # For Cloudflare, use its published ranges: https://www.cloudflare.com/ips/
   ipHeaders:
     - "CF-Connecting-IP"  # keep first when behind Cloudflare
@@ -306,7 +306,8 @@ proxy:
 ```
 
 `trustedProxies` must not be empty — an empty list with `enabled: true` is rejected at load, since
-nothing would separate a proxy from a client that simply sends the header itself.
+nothing would separate a proxy from a client that simply sends the header itself. Don't list a broad
+private range such as `10.0.0.0/8`: app containers live in it, and any of them could forge its address.
 
 If you cannot configure that, `MIABI_REGISTRY_HTTPS_REDIRECT=false` drops the redirect from the
 registry route as an escape hatch. It is the lesser fix: it stops the loop without giving the gateway
@@ -316,6 +317,45 @@ the real client IP, which request logging, rate limiting and IP allowlists all d
 An install where the gateway itself terminates TLS — the default Compose and `miabi system setup`
 topologies — needs no change. The connection really is HTTPS, so no forwarded header is consulted.
 :::
+
+### Trusted proxies default to Miabi's private network
+
+`MIABI_TRUSTED_PROXIES` used to mean "trust forwarded client IPs from anyone" when left empty, so a
+client reaching the control plane directly could claim any address and slip past rate limits, IP
+allowlists and API-key IP restrictions. Unset, Miabi now trusts only its private network (where the
+gateway connects from) and loopback, found at startup.
+
+**Who is affected:** Compose installs that left the variable empty. Installs made with the install
+command already set it and see no change.
+
+**What to check:** after upgrading, the startup log names the networks it trusts. If a reverse proxy on
+the host talks to Miabi directly instead of through the gateway, set the variable explicitly — see
+[Trusted proxies](/getting-started/configuration#trusted-proxies).
+
+**Compose files:** the bundled `compose.yaml` and `compose.traefik.yaml` now pin `miabi-internal` to
+`10.62.0.0/16`, as an installed stack does. When you adopt the new file, `docker compose up` recreates
+that network with the new subnet and restarts the stack's containers on it; no data is touched. If
+`10.62.0.0/16` is already used on your host or LAN, change the `ipam` subnet in the file and set
+`MIABI_TRUSTED_PROXIES` to the same range.
+
+### Each install gets its own IPv6 prefix
+
+`miabi system setup` now generates a random IPv6 `/48` for the install and keeps it in
+`spec.networking.pool.ipv6UlaPrefix`. Every network's IPv6 `/64` is derived from it, so the
+addressing no longer depends on Docker's choice. See
+[The install's IPv6 prefix](/networking/networks-and-subnets#the-installs-ipv6-prefix).
+
+**Who is affected:** installs upgraded with `miabi system setup` or `miabi system upgrade`. The prefix
+is generated on the next run, even with IPv6 off, and never changes afterwards.
+
+**What changes on upgrade:** nothing on networks that already exist; Docker keeps their IPv6 subnets.
+Workspace networks created afterwards get derived `/64`s. If the private network has IPv6 on and
+`MIABI_TRUSTED_PROXIES` still holds the old default (`10.62.0.0/16,fc00::/7`), it is narrowed to that
+network's own `/64`; a value you set yourself is left alone.
+
+**What to check:** with IPv6 on, the server now refuses to start if two networks would derive the
+same `/64`, most often because `MIABI_NETWORK_SUBNET_PREFIX` is above `/24`. To move the platform
+networks onto their derived `/64`s, run `miabi system setup --renumber-ipv6` at a quiet moment.
 
 ### Container registry — deleting needs its own level
 

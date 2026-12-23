@@ -54,8 +54,9 @@ count against the plan's [Networks quota](/workspaces/plans-and-quotas).
 
 Attach resources to it:
 
-- **Applications:** in the create form, or under the app's **Settings**. The app's **Network** tab lists
-  the networks it is on and the hostname it answers to.
+- **Applications:** under the app's **Settings**. A new app starts on the default network only; the
+  create form doesn't ask. The app's **Network** tab lists the networks it is on and the hostname it
+  answers to.
 - **Databases:** from the database's **Network** tab.
 
 A custom network gives the resources on it a second, separate name space. It does **not** isolate them
