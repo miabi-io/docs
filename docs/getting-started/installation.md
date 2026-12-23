@@ -277,7 +277,7 @@ are environment variables for the script, or flags of `miabi system setup` when 
 | `MIABI_ADMIN_EMAIL` | `--admin-email` | First admin's login. |
 | `MIABI_ADMIN_PASSWORD` | — | First admin's password, 12 characters to 72 bytes (default: generated). Read from the environment by `miabi system setup`, never a flag. |
 | `MIABI_ADMIN_PASSWORD_FILE` | — | Installer only: read `MIABI_ADMIN_PASSWORD` from this file. |
-| `MIABI_NETWORK_IPV6` | `--ipv6` | Dual-stack IPv6 for the shared app network and every workspace network. Docker 26 or later allocates the IPv6 subnets. On an existing install, `miabi system setup --ipv6` recreates the app network; see [Turning IPv6 on for an existing install](/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install). |
+| `MIABI_NETWORK_IPV6` | `--ipv6` | Dual-stack IPv6 for the shared app network and every workspace network. Each network's IPv6 `/64` is derived from [the install's IPv6 prefix](/networking/networks-and-subnets#the-installs-ipv6-prefix), which setup generates. On an existing install, `miabi system setup --ipv6` recreates the app network; see [Turning IPv6 on for an existing install](/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install). |
 | `MIABI_NON_ROOT` | — | Installer only: same as `--non-root`. |
 | `GOMA_VERSION` | `--gateway-image` | Goma Gateway version (default: tested with the Miabi release). |
 | `RUNNER_VERSION` | `--runner-image` | Runner version shown in the CI runner enrollment command (default: tested with the Miabi release). |
