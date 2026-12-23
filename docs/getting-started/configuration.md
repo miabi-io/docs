@@ -55,7 +55,7 @@ attempts to override them from `env:` — see [The manifest](/getting-started/in
 | `MIABI_ENCRYPTION_KEY` | — | **Required in production.** AES key for secrets at rest (env vars, DB passwords, custom certs). Miabi refuses to start outside dev without it; in dev, those values are then only base64-encoded |
 | `MIABI_WEB_URL` | — | Public URL of your instance (used for links, OAuth callbacks, invitations). Also the CORS allowlist, so it must be a concrete origin |
 | `MIABI_CORS_ORIGINS` | `MIABI_WEB_URL`, else `*` | Comma-separated allowed origins; a `*` wildcard is rejected in production |
-| `MIABI_TRUSTED_PROXIES` | *(empty)* | Comma-separated CIDRs or IPs allowed to set `X-Forwarded-For` / `X-Real-IP`. Empty trusts those headers from any client — see [Trusted proxies](#trusted-proxies) |
+| `MIABI_TRUSTED_PROXIES` | Miabi's private network | Comma-separated CIDRs or IPs allowed to set `X-Forwarded-For` / `X-Real-IP`. Unset, Miabi trusts only its private network (where the gateway connects from) and loopback — see [Trusted proxies](#trusted-proxies) |
 | `MIABI_LOGIN_TOKEN_TTL_HOURS` | `24` | Lifetime of the API key minted by `miabi login` and **Copy login command** — see [Signing in from the CLI](/security/authentication) |
 | `MIABI_LOGIN_TOKEN_MAX_TTL_HOURS` | `168` | Longest lifetime a caller may request for that key |
 | `MIABI_PASSKEYS_ENABLED` | `true` | Passkey (WebAuthn) sign-in. Needs `MIABI_WEB_URL`, which passkeys are bound to |
@@ -236,21 +236,41 @@ for its trade-offs (label-based routing; rolling/canary and the built-in registr
 ### Trusted proxies
 
 Miabi takes the client IP from `X-Forwarded-For` / `X-Real-IP`, and uses it for rate limits, the
-admin IP allowlist, API-key IP restrictions and the audit log. By default it trusts those headers from
-any client, so anyone who reaches the control plane directly can claim any address.
+admin IP allowlist, API-key IP restrictions and the audit log. It believes those headers only on
+requests that come from a trusted proxy; every other request is attributed to its connection address,
+so a client that reaches the control plane directly cannot claim another address.
 
-Set `MIABI_TRUSTED_PROXIES` to the networks your proxies connect from, and the headers count only on
-requests coming from them; every other request is attributed to its connection address. On a default
-install the gateway reaches the control plane over the private network:
+The gateway is the proxy in front of Miabi, and it connects over Miabi's private network. You
+normally don't need to set anything:
+
+- **Installed with the install command:** `MIABI_TRUSTED_PROXIES` is written for you, set to the
+  private network's subnet (`10.62.0.0/16` by default, plus the IPv6 range when IPv6 is on).
+- **Compose stack, or the variable left unset:** at startup Miabi looks up its private network (the
+  one named by `MIABI_INTERNAL_NETWORK`, or labelled `io.miabi.role=platform-internal`) and trusts its
+  subnets, plus loopback. The Compose files pin that network to `10.62.0.0/16`, the same as an
+  installed stack. If the network cannot be found, Miabi trusts `10.62.0.0/16` and loopback and logs
+  a warning. The startup log shows what it chose either way.
+
+Set it yourself only when something else talks to Miabi directly and forwards client IPs, such as a
+reverse proxy on the host that bypasses the gateway. List the gateway's network as well, or requests
+through the gateway lose their client IP:
 
 ```bash
-sudo miabi system env set MIABI_TRUSTED_PROXIES=10.62.0.0/16
+sudo miabi system env set MIABI_TRUSTED_PROXIES=10.62.0.0/16,192.0.2.7
 sudo miabi system apply
 ```
 
 On a Compose stack, set it in `.env`. Entries are CIDRs (`10.62.0.0/16`) or single addresses
-(`192.0.2.7`). If any entry is invalid, Miabi logs an error and trusts **no** proxy until it is
-fixed, so a typo cannot widen what is trusted.
+(`192.0.2.7`). Never list a range that holds app containers — the shared gateway network
+(`10.63.0.0/16`), or a broad range such as `10.0.0.0/8` or `fc00::/7`: any app there could then forge
+its address. If any entry is invalid, Miabi logs an error
+and trusts **no** proxy until it is fixed, so a typo cannot widen what is trusted.
+
+:::note Two separate settings
+`MIABI_TRUSTED_PROXIES` decides which forwarded IPs Miabi believes from the gateway. A CDN or load
+balancer *in front of the gateway* is configured on the gateway instead, with `proxy.trustedProxies`
+in `goma.yml` — see [The gateway config](/getting-started/installation#the-gateway-config).
+:::
 
 ## Outbound email (SMTP)
 

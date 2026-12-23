@@ -95,7 +95,9 @@ Miabi's own components do **not** sit on the shared gateway network. They get a 
 bridge — `miabi-internal` — and only the gateway is on both. This is true of every install path: a
 managed one (`install.sh`, `miabi system setup`) creates it with an explicit `10.62.0.0/16`, and the
 [Compose files](https://github.com/miabi-io/miabi/tree/main/examples/compose) declare it alongside
-`miabi-proxy`.
+`miabi-proxy`, pinned to the same `10.62.0.0/16`. Miabi trusts forwarded client IPs only from this
+network (see [Trusted proxies](/getting-started/configuration#trusted-proxies)), so if you change its
+subnet, change `MIABI_TRUSTED_PROXIES` with it.
 
 | Container | `miabi-proxy` (shared) | `miabi-internal` (private) |
 |---|---|---|

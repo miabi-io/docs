@@ -29,6 +29,27 @@ All secret values are **encrypted at rest** and are never logged. They are retur
 only to a workspace **Admin** or **Owner** who explicitly reveals one — every other role sees a
 masked value. See [Encryption](/security/encryption) for how Miabi protects them.
 
+### Referencing a vault secret
+
+In **Add variable**, leave **Secret** unticked and use **Insert secret reference** to search the vault.
+Picking a secret inserts its `${{ secrets.NAME }}` reference at the cursor, so it can sit inside a
+longer value:
+
+```
+DATABASE_URL=postgres://app:${{ secrets.db_password }}@db:5432/app
+```
+
+The reference isn't sensitive itself, so it belongs in a plain variable; the value is filled in at
+deploy time.
+
+On the **Environment** tab:
+
+- A variable whose reference names a secret that isn't in the vault gets a **Missing secret** badge,
+  and the toolbar counts them. Its next deploy fails until you create the secret or fix the name.
+- A workspace **Admin** sees an extra key button on variables that contain a reference. It copies the
+  value with every reference replaced by the secret's current value, such as the full connection
+  string above. The plain copy button still copies the text as written.
+
 :::caution
 Once a value is stored as a secret, the console masks it. For anyone below Admin a secret is
 write-only — to change it, set a new value rather than expecting to read the old one back.

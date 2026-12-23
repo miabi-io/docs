@@ -24,7 +24,7 @@ must differ.
 |---|---|---|
 | **Team or product** | Each team owns its apps and should not touch another's | `web`, `mobile-api`, `data` |
 | **Environment** | Production must have fewer people with write access than staging | `guestbook-staging`, `guestbook-production` |
-| **Client** | You build and run apps for others; see [Hosting providers and agencies](/use-cases/hosting-providers) | `client-jkantech` |
+| **Client** | You build and run apps for others; see [Hosting providers and agencies](/use-cases/hosting-providers) | `client-acme` |
 
 [Environments](/applications/environments) add approval gates to releases: a release needs a
 set number of approvals before it is promoted. Promotion redeploys the same application, so a stage
