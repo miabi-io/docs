@@ -503,6 +503,9 @@ Docker host. `-f, --file` points at a manifest other than `/etc/miabi/miabi.yaml
 `--registry-host`, `--subnet`, `--internal-subnet`, `--gateway-image`, `--runner-image`,
 `--goma-config`, `--no-host-proc`, and `--ipv6`. Each one overwrites the matching manifest field when given
 and leaves it alone otherwise — see [Install options](/getting-started/installation#install-options).
+`--renumber-ipv6` changes no field: it recreates the platform networks on the IPv6 `/64`s derived from
+the install's prefix — see
+[Moving the platform networks onto the derived `/64`s](/networking/networks-and-subnets#moving-the-platform-networks-onto-the-derived-64s).
 
 A **fresh** `setup`, and `upgrade` with no component, install the latest published Miabi release,
 resolved from versions.miabi.io when the command runs (GitHub is the fallback) — the CLI does not
