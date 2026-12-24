@@ -79,14 +79,17 @@ with the same text as the [manifest reference](/cicd/manifest-reference). The sc
 generated from Miabi's own parser types, so they always match what the server accepts.
 
 There is one snippet per kind, listed by name (**Miabi Application**, **Miabi Route**, **Miabi Secret**
-and so on), plus **Miabi mount a config** and **Miabi mount a volume**.
+and so on), plus **Miabi Certificate import**, **Miabi Domain with a certificate**, **Miabi mount a
+config** and **Miabi mount a volume**.
 
 ### Names from your workspace
 
-After `app:`, `volume:`, `config:`, `secretRef:`, `registry:`, `repository:` or `${{ secrets.`,
-completion offers the names declared in this folder's manifests and the ones that exist in the current
-workspace. A reference to an app, secret, volume or config that exists in neither is underlined before
-you apply. **Go to definition** jumps from a reference to the manifest that declares it.
+After `app:`, `volume:`, `config:`, `secretRef:`, `keySecretRef:`, `registry:`, `repository:`,
+`tls.certificate:`, a [Certificate](/cicd/manifest-reference#certificate)'s `acme.domain:` or
+`${{ secrets.`, completion offers the names declared in this folder's manifests and the ones that exist
+in the current workspace. A reference to an app, secret, volume, config, certificate or domain that
+exists in neither is underlined before you apply. **Go to definition** jumps from a reference to the
+manifest that declares it.
 
 ![Completion offering live app names, and a warning on a secret that does not exist](/img/vscode/references.png)
 
@@ -157,8 +160,9 @@ read from the project's repository at its tracked ref.
 ## The Miabi sidebar
 
 - **Workspace**: applications (deployments, releases, environment variable names, routes), databases,
-  volumes and their backups, routes, domains, jobs and their recent runs, cronjobs, configs, secrets,
-  stacks, GitOps projects, pipelines and registry repositories. Each group loads when you expand it.
+  volumes and their backups, routes, domains, certificates with their status and expiry, jobs and their
+  recent runs, cronjobs, configs, secrets, stacks, GitOps projects, pipelines and registry
+  repositories. Each group loads when you expand it.
 - **Contexts**: every server the CLI knows. Click one to switch.
 - **Manifests**: every manifest and pipeline file in the folder, with plan, apply and delete.
 
@@ -205,8 +209,9 @@ machine, so the CLI-based features work there when the CLI is installed.
 | `miabi.manifestGlobs` | `**/*.miabi.yaml`, `**/*.miabi.yml` | Paths that get the schema before they declare an `apiVersion`. |
 
 Some features need a recent CLI: the resource graph's live status needs `miabi topology`, live
-manifests need `miabi apps manifest`, and the routes, domains, jobs and cronjobs groups need their `ls`
-commands. With an older CLI, those parts show an update hint.
+manifests need `miabi apps manifest`, and the routes, domains, certificates, jobs and cronjobs groups need
+their `ls` commands (`miabi certificates` came with CLI 0.28.1). With an older CLI, those parts show
+an update hint.
 
 ## Related
 
