@@ -259,7 +259,7 @@ With [`MIABI_METRICS_ENABLED=true`](/operations/monitoring#prometheus-integratio
 | Metric | Meaning |
 |---|---|
 | `miabi_control_manager_sweep_duration_seconds` | Sweep duration (histogram) |
-| `miabi_control_manager_drift_items{class,kind}` | Confirmed findings from the last sweep: `missing` container/service/volume/gateway, `replaced` volume, `stopped` container |
+| `miabi_control_manager_drift_items{class,kind}` | Confirmed findings from the last sweep: `missing` container/service/volume/gateway, `replaced` volume, `stopped` container, `start_failed` container (an app's or a database's) |
 | `miabi_control_manager_blocked_apps` | Apps blocked by lost data |
 | `miabi_control_manager_unobserved{scope}` | Nodes and clusters the last sweep could not check |
 | `miabi_control_manager_actions_total{action,result,trigger}` | Enforcement actions (`redeploy`, `start`, `gateway_ensure`, `breaker`) by result (`started`, `deferred`, `blocked`, `failed`, `open`) and by what found the drift (`sweep`, `event`) |
