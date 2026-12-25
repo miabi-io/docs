@@ -21,7 +21,8 @@ Each sweep builds the list of what should exist and checks it against the engine
 
 | Item | Checked on | Missing when |
 |---|---|---|
-| **Container app** | The app's node | The active release's container no longer exists, or it was stopped outside Miabi (**stopped**) |
+| **Container app** | The app's node | The active release's container no longer exists, or it was stopped outside Miabi (**stopped**), or it went down and could not rejoin its network (**start_failed**) |
+| **Database container** | The instance's node | Never reported missing: only that it went down and could not rejoin its network (**start_failed**) |
 | **Service app** | Its cluster's swarm manager | The swarm service is not found |
 | **Data volume** (app volumes and database instance volumes) | The volume's node | The volume is gone, or was deleted and recreated outside Miabi (**replaced**) |
 | **Node gateway** (edge-gateway nodes) | The node | The gateway container is gone or not running |
@@ -41,6 +42,10 @@ A few rules keep it from crying wolf:
   itself, so one that stays exited was stopped on purpose outside Miabi, with `docker stop` or the node's
   Docker page. That is reported as **stopped**, never redeployed; see
   [Containers stopped outside Miabi](#containers-stopped-outside-miabi).
+- The exception is a container Docker tried to restart and could not reconnect to its network. Docker keeps
+  that error on the container, and a `docker stop` leaves none, so the two are never confused. It is
+  reported as **start_failed**; see
+  [Containers that lost their network](#containers-that-lost-their-network).
 - A node that is offline, or whose agent connected less than a minute ago, and a cluster whose manager
   can't be reached, are listed as **Not checked**. Their items are unknown, never missing.
 - Host-path volumes are binds to operator-managed paths and are not watched.
@@ -66,6 +71,7 @@ The sweep stays the safety net. It catches whatever the event stream cannot see 
 | Container app on the local node or an agent-connected node | ✅ | — |
 | Container app on a direct `socket` or `api` node | ❌ | sweep: those nodes stream no events |
 | Swarm service app | ❌ | sweep: Swarm replaces task containers by itself |
+| Database container that lost its network | ❌ | sweep |
 | Node gateway, data volumes | ❌ | sweep |
 | Anything during a control-plane restart or a dropped agent tunnel | ❌ | sweep |
 
@@ -103,7 +109,7 @@ stayed up for a while.
 |---|---|
 | `off` | Nothing is watched or reported. |
 | `observe` | Findings become timeline events, alerts, metrics and the admin report. Nothing is acted on. |
-| `enforce` | **Default on new installs.** As observe, plus missing apps are redeployed in place and missing Miabi-deployed node gateways are recreated. |
+| `enforce` | **Default on new installs.** As observe, plus missing apps are redeployed in place, containers that [lost their network](#containers-that-lost-their-network) are started again, and missing Miabi-deployed node gateways are recreated. |
 
 An install created before 1.10.30 keeps the mode it had, `observe` unless someone changed it.
 
@@ -146,7 +152,32 @@ again. Nothing is redeployed, so its image, config and data stay exactly as they
 the same checks, budgets, backoff and circuit breaker as a redeploy. A container that exits again within 30
 seconds of the start counts as a failed attempt. Each start is a `reconcile.started` event and an
 `application.reconcile.start` audit entry. Crashes are unaffected: under `always` or `unless-stopped`,
-Docker restarts those itself.
+Docker restarts those itself, unless it [cannot reach the network](#containers-that-lost-their-network).
+
+### Containers that lost their network
+
+In a [Swarm location](/architecture/multi-node), a container needs a swarm manager to join its workspace
+network. If an app or database container crashes while no manager can be reached, Docker tries to restart it
+once, fails, and does not try again, even under `always` or `unless-stopped` and even after the manager is
+back.
+
+The control manager notices this and, in `enforce`, starts **the same container** again. Its image, config
+and data stay as they were, and no opt-in is needed: nobody stopped it.
+
+- **Apps** follow their own [override](#per-app-override); **databases** have none, so they follow the
+  platform mode. In `observe` the container is only reported, and an admin can start it from
+  **Admin → Reconciliation**.
+- The first attempt comes after two sweeps have seen it. While the manager stays unreachable, Miabi retries
+  every few minutes. Those attempts never trip the circuit breaker, so a long outage does not end with Miabi
+  giving up.
+- If the network itself was deleted, attempts count as failures and the breaker opens as usual.
+- A database is not started while its data volume is missing or replaced: the engine would create a new,
+  empty database.
+- A workload on a cordoned node, or in a suspended workspace, is not started.
+
+It raises a critical **Down, network unreachable** alert that closes once the container runs again. Each
+start is a `reconcile.started` event and an `application.reconcile.start` or `database.reconcile.start`
+audit entry.
 
 :::tip
 Set **Report only** or **Leave this app alone** on an app you are debugging by hand, so an automatic
@@ -209,17 +240,17 @@ here**. The same report is available from `GET /api/v1/admin/control-manager`.
 
 | Event | When |
 |---|---|
-| `drift.detected` | A workload or data volume was confirmed missing (label: *Workload missing*) |
+| `drift.detected` | A workload or data volume was confirmed missing, or a container confirmed down (label: *Workload missing*) |
 | `drift.resolved` | It exists again (*Workload back*) |
 | `reconcile.redeploy` | Enforcement started a redeploy (*Redeployed automatically*) |
-| `reconcile.started` | Enforcement started a container stopped outside Miabi again (*Started again automatically*) |
+| `reconcile.started` | Enforcement started a container again after it was stopped outside Miabi or lost its network (*Started again automatically*) |
 | `reconcile.blocked` | Enforcement refused to redeploy an app, with the reason |
 | `reconcile.breaker_open` | Enforcement gave up after repeated failures (*Automatic redeploy gave up*) |
 
 Events appear on the app or database timeline. You can subscribe [webhooks and notification
 channels](/cicd/webhooks-and-notifications) to all of these except `reconcile.blocked`. They also drive the
-**Workload missing**, **Stopped outside Miabi**, **Data volume lost** and **Cannot be brought back**
-[alerts](/operations/alerts).
+**Workload missing**, **Stopped outside Miabi**, **Down, network unreachable**, **Data volume lost** and
+**Cannot be brought back** [alerts](/operations/alerts).
 Gateway findings have no workspace timeline and show only on the admin page, in metrics and in the audit
 log.
 
