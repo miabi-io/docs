@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
@@ -12,6 +13,7 @@ import styles from './index.module.css';
 
 const GITHUB_URL = 'https://github.com/miabi-io/miabi';
 const DEMO_URL = 'https://demo.miabi.io';
+const VIDEO_URL = 'https://www.youtube.com/watch?v=RGCoAboHBWo';
 
 const INSTALL_EXAMPLE = `curl -fsSL https://get.miabi.io | sudo bash -s -- \\
   --domain miabi.example.com --admin-email you@example.com`;
@@ -124,6 +126,23 @@ function HomepageHeader() {
         <p className={styles.heroDemo}>
           Or <a href={DEMO_URL}>try the live demo</a> first.
         </p>
+
+        <a
+          className={styles.heroVideo}
+          href={VIDEO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Watch the Miabi introduction video on YouTube">
+          <img
+            src={useBaseUrl('/img/screenshots/dashboard.png')}
+            alt=""
+            width={1635}
+            height={1157}
+          />
+          <span className={styles.heroVideoLabel}>
+            <span aria-hidden="true">▶</span> Watch the introduction video
+          </span>
+        </a>
 
         <ul className={styles.stats}>
           {[
