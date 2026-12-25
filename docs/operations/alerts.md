@@ -41,7 +41,8 @@ one line. Each links to the resource and, where possible, an action.
 | App unhealthy | warning | the health check fails | it reports healthy |
 | Workload missing | warning | an app's container or swarm service disappeared from its node or cluster | it exists again |
 | Stopped outside Miabi | warning | an app's container was stopped with `docker stop` or the node's Docker page | it runs again |
-| Cannot be brought back | critical | the control manager gave up redeploying a missing app | the workload exists again |
+| Down, network unreachable | critical | an app's or database's container went down and Docker could not reconnect it to its network | it runs again |
+| Cannot be brought back | critical | the control manager gave up bringing back an app or a database container | the workload is running again |
 | Data volume lost | critical | the volume holding an app's or database's data is gone, or was recreated outside Miabi | the volume exists again |
 | Volume near full | warning → critical | usage ≥ 85% / ≥ 95% | usage drops back |
 | Database crash-looping | critical | repeated database container exits in a window | it reports healthy / it starts |
@@ -60,8 +61,8 @@ one line. Each links to the resource and, where possible, an action.
 Deleting an application closes every alert still open about it. Its inbox items read **Closed** and are
 not marked unread again, since the delete was yours.
 
-The workload-missing, cannot-be-brought-back and data-volume-lost alerts come from
-[Reconciliation](/operations/reconciliation); they fire unless the control manager is off (or the
+The workload-missing, stopped-outside-Miabi, network-unreachable, cannot-be-brought-back and
+data-volume-lost alerts come from [Reconciliation](/operations/reconciliation); they fire unless the control manager is off (or the
 app is set to **Leave this app alone**).
 
 :::tip Dedup and auto-resolve are the feature
