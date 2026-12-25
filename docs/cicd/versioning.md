@@ -191,8 +191,9 @@ When a run has a version, its steps also get:
 | `MIABI_VERSION_PRERELEASE` | `feat-login.2` (prereleases only) |
 
 The same names, braced (`${MIABI_VERSION}`), are expanded in a `uses: build` step's `build-args`, so a
-Dockerfile `ARG VERSION` receives the run's version. Other `${…}` references in build args are passed
-on as written.
+Dockerfile `ARG VERSION` receives the run's version. `${MIABI_COMMIT}` and `${MIABI_BUILD_DATE}` work there
+too, [with or without a version policy](/cicd/pipelines#uses-build). Other `${…}` references in build
+args are passed on as written.
 
 The version tag is written to the registry once the run succeeds. Within the run, refer to the image
 as `$MIABI_IMAGE_DIGEST`.
