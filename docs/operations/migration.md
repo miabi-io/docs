@@ -102,6 +102,14 @@ routes, domains, cron schedules, pipelines, GitOps sources and members (matched 
 It does not carry deployment history, users and their sessions or tokens, Miabi-issued certificates,
 webhook secrets, or DNS ownership. The report names each of these.
 
+A database that is stopped on the source is started for its dump, then stopped again. It runs on the
+target. If it can't be started, its data doesn't move: the target gets an empty database, and the
+report says why.
+
+Volumes are created on the target's default storage class. A database keeps its storage class when the
+target has one with the same name that the workspace can use there; otherwise its data goes on the
+target's default class, and the report says so.
+
 Values that hold a database's connection are rewritten to the target's database. Secrets and database
 credentials referenced as `${{ secrets.NAME }}` stay references.
 

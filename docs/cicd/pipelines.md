@@ -185,6 +185,20 @@ with a digit — or the pipeline is refused when saved. Never pass a credential 
 who can pull the image can read it back. See
 [Getting a credential into a Dockerfile build](#environment--step-outputs) instead.
 
+To record what an image was built from, use these variables in a build arg's value. Write them with
+braces; Miabi fills them in before the build:
+
+```yaml
+    build-args:
+      VERSION: ${MIABI_VERSION}        # needs a version policy
+      COMMIT: ${MIABI_COMMIT}
+      BUILD_DATE: ${MIABI_BUILD_DATE}
+```
+
+`${MIABI_COMMIT}` and `${MIABI_BUILD_DATE}` need Miabi 1.10.38 or later. The version variables are filled in
+only when the pipeline has a [version policy](/cicd/versioning#environment-variables); without one,
+`${MIABI_VERSION}` reaches the Dockerfile as written. Any other `${…}` is passed on unchanged.
+
 :::info Runner version
 `context` and `build-args` need runner **v0.0.8 or newer**. An older runner would ignore them and
 build the wrong image, so a run that uses either waits for a runner new enough, and its status says
@@ -325,6 +339,7 @@ different set, described in [Variables Miabi sets](/applications/environment-var
 | `MIABI_IMAGE_REPOSITORY` | The repository a `build` step pushes to |
 | `MIABI_VERSION` / `MIABI_IMAGE_TAG` | The run's [version](/cicd/versioning) (`1.4.3`) and the tag it renders to (`v1.4.3`), when the repository has a version policy |
 | `MIABI_COMMIT` | Resolved commit the workspace was checked out at |
+| `MIABI_BUILD_DATE` | When the run was created, in UTC (`2026-12-24T11:30:05Z`). It stays the same if the run is dispatched again. Miabi 1.10.38 or later |
 | `MIABI_REF` / `MIABI_BRANCH` | The ref and branch the run builds |
 | `MIABI_PIPELINE` | The pipeline's name |
 | `MIABI_RUN_ID` / `MIABI_RUN_NUMBER` | The run's id, and the per-pipeline run counter |
