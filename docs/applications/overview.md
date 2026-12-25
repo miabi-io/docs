@@ -103,7 +103,7 @@ when you hover over the row). Pinned resources always lead their list, whatever 
 in a **Pinned** strip on the dashboard. You can pin up to 10 resources in a workspace. Your pins are your own: other members don't see them, and
 they are removed when you leave the workspace or the resource is deleted.
 
-From the [CLI](/docs/cicd/cli#sorting-and-pins), use `--sort` on the list commands and `miabi pin`.
+From the [CLI](/cicd/cli#sorting-and-pins), use `--sort` on the list commands and `miabi pin`.
 
 ## If the app disappears
 

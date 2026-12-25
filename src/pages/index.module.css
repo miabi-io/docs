@@ -124,6 +124,43 @@
   color: var(--ifm-color-emphasis-700);
 }
 
+.heroVideo {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 52rem;
+  margin-top: 2.5rem;
+  overflow: hidden;
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+
+.heroVideo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.heroVideoLabel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.8rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: #7c3aed;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
+  transition: background 0.2s ease;
+}
+
+.heroVideo:hover .heroVideoLabel {
+  background: #6d28d9;
+}
+
 .stats {
   list-style: none;
   padding: 0;

@@ -24,6 +24,12 @@ provision machines: you bring the servers, Miabi is the cloud layer on top of th
 > [Goma Gateway](https://github.com/jkaninda/goma-gateway) and
 > [Posta](https://github.com/goposta/posta).
 
+## Watch the introduction
+
+[![Watch the Miabi introduction video](/img/screenshots/dashboard.png)](https://www.youtube.com/watch?v=RGCoAboHBWo)
+
+[▶ Watch the introduction video on YouTube](https://www.youtube.com/watch?v=RGCoAboHBWo)
+
 ## The gap it fills
 
 Between a single `docker-compose.yml` and a full Kubernetes platform sits an awkward middle.
