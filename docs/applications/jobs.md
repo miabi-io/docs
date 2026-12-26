@@ -89,7 +89,8 @@ release starts, such as your framework's migrate command.
 The command is stored as a declared Job named `<app>-pre-release` with run policy **before each
 release**. In a manifest, the same thing is a `kind: Job` with
 [`runPolicy: beforeRelease`](/cicd/manifest-reference#before-each-release). An app a Git
-source or the marketplace manages takes its Jobs from there, so this setting is read-only.
+source manages takes its Jobs from there, so this setting is read-only. On an app installed from the
+marketplace, you can set your own command unless its template already runs a job before each release.
 
 ## Scheduled jobs
 
@@ -119,6 +120,8 @@ and `miabi_job` resources.
   and resume still work, but other edits are made in its manifest.
 - A cronjob created by `miabi apply` shows an **apply** badge. You can edit or delete it here, but
   the next apply of its manifest overwrites your edits.
+- A cronjob a [marketplace template](/marketplace/creating-a-template#jobs) created changes with a
+  template upgrade. **Run now**, pause and resume work here, but you can't edit or delete it.
 - Declared jobs are listed on the **Declared** tab with their run policy and the state of their last
   run. **Run again** runs one by hand; the next sync doesn't run it a second time.
 - A run held for the app's deploy shows **waiting for the app's deploy**. If that deploy fails, the

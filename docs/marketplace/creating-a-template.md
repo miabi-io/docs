@@ -41,6 +41,8 @@ has these top-level sections, all optional except `metadata`:
   can't share its data volume with a second copy (Git forges, single-node databases); the default,
   `rolling`, starts the new one first. Canary is set per install in the console. Requires Miabi
   1.10.37.
+- **`jobs`** — migrations, follow-ups and scheduled tasks that run in an app's context (see
+  [below](#jobs)). Requires Miabi 1.10.40.
 - **`routes`** — public routes created at install, each pointing an app's port at a hostname the
   installer typed in (see [below](#routes)).
 
@@ -181,6 +183,76 @@ Older servers skip a template version that uses `when` or `type: secret`, and ke
 previous version. A `${{ … }}` reference doesn't change the schema, so an older server lists the
 version but fails to install it. Set `minMiabi: "1.10.37"` on a version that uses any of them.
 :::
+
+## Jobs
+
+`jobs` runs commands in an application's context: a database migration before each release, a
+follow-up after it, or a task on a schedule. They install as ordinary [Miabi jobs](/applications/jobs),
+with run history and logs, so a template doesn't need a one-shot app or a container running `crond`.
+
+```yaml
+applications:
+  - name: web
+    image: ghcr.io/acme/web
+    tag: 2.4.0
+    env:
+      DATABASE_URL: "{{ .databases.db.uri }}"
+    secretEnv: [DATABASE_URL]
+jobs:
+  - name: migrate
+    app: web
+    runPolicy: beforeRelease
+    command: ["bin/migrate"]
+    timeoutSeconds: 600
+    backoffLimit: 3
+  - name: cleanup
+    app: web
+    schedule: "0 3 * * *"
+    command: ["bin/cleanup", "--older-than", "30d"]
+    concurrencyPolicy: forbid
+```
+
+| Field | Rule |
+|---|---|
+| `name` | Required; unique in the template. The job is created as `<install>-<name>` |
+| `app` | Required; an application of this template |
+| `command` | Required list. It isn't interpolated: pass install values through `env` |
+| `schedule` or `runPolicy` | Exactly one. `schedule` is a 5-field cron expression in UTC; `runPolicy` is `beforeRelease` or `onRelease` |
+| `image`, `tag` | Optional; the job runs the app's own image without them |
+| `entrypoint` | Replaces the image's `ENTRYPOINT`; `[""]` clears it |
+| `env`, `secretEnv` | The job's own variables. `env` is interpolated like an app's |
+| `inheritEnv` | `false` leaves out the app's and stack's variables; the default is `true` |
+| `timeoutSeconds` | Required with `beforeRelease`, because the deploy waits for the job |
+| `backoffLimit` | Retries, 0 to 10; only with `runPolicy` |
+| `concurrencyPolicy` | `allow`, `forbid` or `replace`; only with `schedule` |
+| `historyLimit` | How many finished runs to keep |
+| `when` | Same conditions as an [optional application](#optional-applications). A job is also left out when its app is |
+
+How the policies behave:
+
+- **`beforeRelease`** runs in the new image before the app's release starts. If it fails, that app's
+  deploy fails and the current release keeps serving. `timeoutSeconds` × (`backoffLimit` + 1) can't
+  exceed 30 minutes. Rollbacks skip it, so a migration is never reversed.
+- **`onRelease`** runs after each successful release and doesn't hold anything back.
+- **`schedule`** counts toward the workspace's cronjob [quota](/workspaces/plans-and-quotas). An install
+  that would exceed it is refused before anything is created.
+
+When you write a migration job:
+
+- **Make it safe to run again.** It runs on every deploy, and retries repeat it.
+- **Set `backoffLimit`.** On a first install the database may still be starting.
+- **Let it inherit database variables from the app.** An upgrade can't resolve `{{ .databases.* }}`
+  again, so a database variable that a later version adds or changes in the job's own `env` stops the upgrade.
+- **It holds back only its own app.** A worker that shares the database can start before the web app's
+  migration finishes, so it must tolerate the old schema or restart until the new one is ready.
+
+:::note Requires Miabi 1.10.40
+Older servers skip a template version that declares `jobs` and keep offering the previous one. Set
+`minMiabi: "1.10.40"` on a version that uses them.
+:::
+
+If a new version replaces an existing app with a job, say so in its release notes. An upgrade leaves the
+old app running, so users must delete it, or a scheduled task runs twice.
 
 ## Full example
 
@@ -478,6 +550,8 @@ breaking: true          # flags the upgrade for review
 requiresFrom: 1.4.0     # older installs must upgrade to 1.4.0 first
 images:                 # app name -> digest the tag resolved to; written by `marketplace lock`
   nextcloud: sha256:…
+jobImages:              # job name -> digest, for jobs that set their own image
+  migrate: sha256:…
 ```
 
 It lives outside `template.yaml` so that older Miabi versions, which reject unknown manifest fields,
