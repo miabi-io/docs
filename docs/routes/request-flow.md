@@ -16,7 +16,7 @@ A route's **Flow** tab draws how a request travels through it, from the visitor 
 | **Gateway** | The gateway that serves the route (the platform's, a cluster's own, or a node's), the TLS mode, the path and its [rewrite](/routes/overview#rewriting-the-path), the methods, exploit protection and maintenance. Other routes on the same hosts are listed here, because a longer path on the same host takes those requests. |
 | **Middlewares** | The [chain](/networking/routing-and-middlewares#workspace-middlewares) in the order it runs, each with the status it can answer with before the app is reached: `force-https` 301, an auth middleware 401, a policy 403, a rate limit 429. A middleware the route names but the workspace no longer has is flagged *missing*. |
 | **Traffic split** | Only while a [canary](/applications/canary-deployments) runs: its release, its rules, the weights, and what the rollout does next. |
-| **Application** | The stable release and, with a canary, the canary release: version, running replicas and the internal address the gateway forwards to. |
+| **Application** | The stable release and, with a canary, the canary release: version, running replicas and, for a single container or a service, the internal address the gateway forwards to. With several replicas, each one is listed with its node: see [Replicas](#replicas). |
 
 Select any box to see its details and a link to where it is changed: the domain, the certificate, the
 middleware, the app, or the route's **Settings**.
@@ -24,6 +24,21 @@ middleware, the app, or the route's **Settings**.
 Open it from the route's page, from the **Request flow** button on a row of the app's **Routes** tab,
 or from **See traffic flow** on the app's canary rollout. The tab is kept in the address
 (`?tab=flow`), so a reload or a shared link opens it again.
+
+## Replicas
+
+An app with [several replicas](/applications/scaling-and-resources) is still one box per release, with a
+line for each replica: its number, its node and its state. A replica that receives no requests is
+marked in red with its state; select the box to see why, for example that no node can take it.
+
+| Runtime | Who spreads the requests | What each line shows |
+|---|---|---|
+| **Container** | The gateway, evenly over the replicas that are ready | The replica's share of the route's traffic |
+| **Service** | Docker Swarm, behind the service's one internal address | The node and state only |
+
+During a canary, the shares follow the split: with 20% on the canary, three stable replicas get about
+27% each. During a rolling update, a replica that runs another release than the one in the box shows
+that release's version.
 
 ## States
 
@@ -83,7 +98,7 @@ adds the route's recent traffic to the drawing, refreshed every 30 seconds while
 - p95 latency and the 5xx share on the app;
 - a per-minute chart of requests with errors in red.
 
-The numbers end at the last complete minute. Only codes some middleware in the chain can send are
+The numbers are counted per minute, and a request takes up to 3 minutes to appear, on every node. Only codes some middleware in the chain can send are
 counted as early answers, so a 401 from the app itself is not credited to a middleware that cannot
 send it.
 
@@ -101,6 +116,6 @@ The tab is built on three endpoints, which the CLI and other tools can use too:
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/v1/workspaces/{ws}/routes/{id}/flow` | The flow: hosts, TLS, gateway, chain, other routes on the hosts, backends with releases and replicas, and the canary rollout. |
+| `GET /api/v1/workspaces/{ws}/routes/{id}/flow` | The flow: hosts, TLS, gateway, chain, other routes on the hosts, one backend per release with its share in percent (`weight`) and its `replicas`, and the canary rollout. |
 | `POST /api/v1/workspaces/{ws}/routes/{id}/flow/trace` | A trace of the request in the body (`method`, `scheme`, `host`, `path`, `headers`, `ip`). Each step has a stable `code` with `params`, and an English `detail`. |
 | `GET /api/v1/workspaces/{ws}/routes/{id}/flow/stats?range=15m` | The route's recent traffic, up to 24 hours, with `variants` per release when the gateway reports them. |

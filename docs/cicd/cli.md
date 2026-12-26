@@ -202,7 +202,9 @@ argument**, or use the app bound with `miabi use`.
 | `miabi apps rollback [app] (--to <version> \| --to-previous) [--yes] [--wait] [--timeout 10m]` | Roll back to a previous release; `--wait` blocks until the rollback deployment finishes and exits non-zero on failure. |
 | `miabi apps migrate [app] --location <location>` · `miabi migrations [app]` | Move an app, its volumes and databases to another location, then follow, cut over, cancel, roll back or finalize the migration (Enterprise) — see [Moving between locations](/applications/moving-between-locations). |
 | `miabi apps status [app] [--deployment <n>]` | Show app / deployment status. |
-| `miabi apps logs [app] [--follow] [--tail N] [--deployment <n>]` | Runtime logs (or a deployment's build logs with `--deployment`); `--follow` streams. |
+| `miabi apps logs [app] [--follow] [--tail N] [--replica N] [--deployment <n>]` | Runtime logs (or a deployment's build logs with `--deployment`); `--follow` streams. With several replicas their logs are merged; `--replica` shows one. |
+| `miabi apps replicas [app]` | Each container replica: node, state, release, restarts and the reason when something is wrong. |
+| `miabi apps scale [app] <n>` | Set the [number of replicas](/applications/scaling-and-resources#replicas). |
 | `miabi apps deployments [app]` | Deploy history — the `NUMBER` column addresses a deployment. |
 | `miabi apps releases [app]` | List an app's releases (by `VERSION`). |
 | `miabi apps env ls [app]` | List the app's env vars (secret values are masked). |

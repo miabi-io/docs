@@ -40,6 +40,9 @@ it: other apps calling yours over the internal network by its name keep reaching
 Promoting updates the stable service to the canary's image and removes the canary service; aborting
 removes it.
 
+An app with several container replicas gets canary replicas in proportion to the weight: 10% of ten
+replicas is one, and more are started as the weight grows. The stable replicas all stay.
+
 While a canary is live, the Deployments tab shows the current split and offers **Promote** (the
 canary becomes stable and takes all traffic) and **Abort** (the canary is stopped and discarded, and
 everything returns to stable).
@@ -93,9 +96,13 @@ back to stable. **Resume** continues the ramp anyway, and the check then stays o
 rollout, so a known, accepted error rate does not stop it again.
 
 This needs [Workspace Analytics](/operations/analytics) and a gateway that reports which
-backend answered each request; without them the ramp never pauses itself. The check reads per-minute
-traffic, which is counted once the minute is over, so with a short step interval it can react a step
-late.
+backend answered each request; without them the ramp never pauses itself.
+
+:::tip Give the check time to see errors
+Traffic is counted per minute, and a request takes up to 3 minutes to count. With the default
+60-second interval, a failing canary can climb two or three steps before the ramp pauses. For the
+check to judge each step before the next one, set **Step interval** to 300 seconds or more.
+:::
 
 ## Manual mode
 

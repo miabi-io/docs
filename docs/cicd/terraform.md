@@ -241,8 +241,8 @@ waiting). A failed deployment fails the apply, except on create: the app is kept
 (`location`, `server_id`), replaces it. For a database instance or volume that **destroys its
 data**: check the plan for `must be replaced` before applying.
 
-**Runtime.** `runtime_kind = "service"` runs the app as a Swarm service, which `replicas` above 1
-needs. Changing it hands the app over between runtimes in place.
+**Runtime.** `runtime_kind = "service"` runs the app as a Swarm service; without it, `replicas`
+above 1 are containers Miabi places itself. Changing it hands the app over between runtimes in place.
 
 ## Importing existing resources
 

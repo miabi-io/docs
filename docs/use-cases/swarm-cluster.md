@@ -35,9 +35,9 @@ overlay to whichever node runs a replica. The workers need no public ports.
    future, so Miabi has metrics, logs and a shell on all of them.
 5. **Run the network check** on the same page. It probes DNS, TCP and a large payload between every
    pair of nodes and names the port to open when one fails.
-6. **Run apps as services.** New apps created in the console default to the replicated service runtime
-   once cluster mode is on; set the number of replicas on the app. In a manifest, set
-   `deployment.runtime: service` and `deployment.replicas`.
+6. **Run several replicas.** Set the number of replicas on the app, or `deployment.replicas` in a
+   manifest. Miabi spreads them over the nodes. To have Swarm run them instead, choose the **Swarm
+   service** runtime, or `deployment.runtime: service` in a manifest.
 
 ```yaml
 apiVersion: miabi.io/v1

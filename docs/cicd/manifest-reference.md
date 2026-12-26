@@ -91,13 +91,13 @@ spec:
   externalLabel: guestbook    # pins the public URL to guestbook.<base-domain>
   placement:                  # where it runs
     location: eu-central      # omit for its stack's, its databases' or the workspace default
-    constraints:              # service only, Swarm syntax
+    constraints:              # several replicas or a service, Swarm syntax
       - node.labels.disk==ssd
   deployment:                 # how it runs and rolls out
-    runtime: service          # container (default) | service; replicas above 1 imply service
-    replicas: 3               # above 1 runs a service; omit to keep the current count
+    runtime: container        # container (default) | service (Swarm)
+    replicas: 3               # 1–100, either runtime; omit to keep the current count
     strategy: rolling         # recreate | rolling | canary; omit to keep the app's
-    update:                   # service only — how a release rolls out
+    update:                   # several replicas or a service — how a release rolls out
       parallelism: 1
       delaySeconds: 10
   security:                   # what it may do
@@ -165,12 +165,12 @@ spec:
 | `entrypoint` | Replaces the image's `ENTRYPOINT` (argv form); `command` is passed to it as arguments. `[""]` clears the image's entrypoint, so `command` runs on its own. Omit it to keep the image's. Not allowed with `source.build.method: buildpack`, whose launcher is the entrypoint. See [command and entrypoint](#command-and-entrypoint). |
 | `stack` | Must name a [`Stack`](#stack) **in the same bundle**. Members share a network and resolve each other by name. Joins the app to the stack on create, and moves it when changed; omit it to keep a membership set in the console. A single-app export leaves it out, since it carries no Stack. |
 | `placement.location` | The [location](/nodes/cluster-mode#locations) the app is created in, by name. Omit it to use its stack's location; else, when every database it references sits in one location, that location; else the workspace default. An app that mounts a volume is created on that volume's node. Fixed once created — see [locations](#locations). |
-| `placement.constraints` | Service only. Swarm placement constraints, such as `node.labels.disk==ssd` or `node.role!=manager`, narrowing the nodes of the app's location it runs on. An empty list clears them; omitting the field keeps them. A plan's [node pool](/nodes/cluster-mode#node-pools) still applies on top. |
-| `placement.node` | A node of the app's location, by its [node name](/nodes/node-placement#node-names). A container runs there; a service gets it as a constraint at each deploy. Omitting it keeps the current pin. See [pinning to a node](#pinning-to-a-node). |
-| `deployment.runtime` | `container` (default) runs one Docker container; `service` runs a replicated Swarm service, which needs a location that runs a swarm — see [cluster mode](/nodes/cluster-mode). Omitted, `replicas` above 1, `deployment.update` or `placement.constraints` make the app a service; otherwise a new app is a container and an existing app keeps its runtime. Stated, a change converges, and it always wins. |
-| `deployment.replicas` | 1–100. Above 1 runs the app as a service, so `runtime: service` can be left out. `replicas: 1` never changes the runtime: a service scaled to one stays a service, and turning it back into a container takes `runtime: container`. Omit it to keep the count the app runs at, so a scale made in the console is not undone. |
+| `placement.constraints` | For an app with several replicas or a service. Placement constraints in Swarm syntax, such as `node.labels.disk==ssd` or `node.role!=manager`, narrowing the nodes of the app's location it runs on. An empty list clears them; omitting the field keeps them. A plan's [node pool](/nodes/cluster-mode#node-pools) still applies on top. |
+| `placement.node` | A node of the app's location, by its [node name](/nodes/node-placement#node-names). A container runs there, with all its replicas; a service gets it as a constraint at each deploy. Omitting it keeps the current pin. See [pinning to a node](#pinning-to-a-node). |
+| `deployment.runtime` | `container` (default) runs one or more containers that Miabi places and restarts itself; `service` runs a Swarm service, which needs a location that runs a swarm — see [runtimes](/nodes/cluster-mode#runtimes). Omitted, a new app is a container and an existing app keeps its runtime: no other field ever turns an app into a service. Stated, a change converges. |
+| `deployment.replicas` | 1–100, for either runtime. More than one needs a plan that allows replicas, no published host port, and only [shared volumes](/storage/volumes). It never changes the runtime. Omit it to keep the count the app runs at, so a scale made in the console is not undone. |
 | `deployment.strategy` | How a new release replaces the running one: `recreate`, `rolling` (default) or `canary`. **Omit it** to leave whatever the app is configured with in the console. A canary needs a running release to shift traffic against, so the first deploy of an app is always a straight rollout. Canary weights and interval stay console-side — they tune a rollout in flight rather than describing desired state. |
-| `deployment.update` | Service only. `parallelism` tasks are replaced at a time, with `delaySeconds` between batches. Omit it to keep the app's setting. Setting it, `deployment.replicas` above 1 or `placement.constraints` alongside `runtime: container` is an error, not a silent no-op. |
+| `deployment.update` | `parallelism` replicas are replaced at a time (1 by default), with `delaySeconds` between batches. Omit it to keep the app's setting. Setting it or `placement.constraints` on a new app that has a single container is an error, not a silent no-op. |
 | `externalLabel` | Pins the external-access subdomain. Platform-wide unique: one another application holds fails the apply. Omitted, the app keeps its current label. |
 | `ports` | See [port exposure](#port-exposure). |
 | `env` / `secretEnv` | Every `secretEnv` key must also appear in `env`. Values support [interpolation](#interpolation). A key that reads a secret or a database credential (`{{ .secrets.* }}`, `{{ .databases.<name>.password }}`, `.uri`) needs no `secretEnv`: it is stored as a vault reference and resolved at deploy, and a credential that has to be stored as its value is encrypted automatically — see [secrets in env](#secrets-in-env). List a key under `secretEnv` when you write a sensitive value into the manifest literally. |
