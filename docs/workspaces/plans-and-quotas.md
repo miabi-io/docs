@@ -42,7 +42,7 @@ A quota is an upper bound on a countable resource. Typical quotas include:
 | Database instances / Databases per instance | Provisioned database servers, and logical databases inside one. |
 | Database CPU & memory | The CPU and memory limits of all database instances added up, a budget separate from apps and jobs. See [plan limits](/databases/provisioning#plan-limits). |
 | DB instance size | The declared data-volume size of one instance. |
-| CPU & memory | CPU and memory across all apps. A replicated service app counts once per replica. |
+| CPU & memory | CPU and memory across all apps. An app counts once per replica. |
 | Cron jobs | Scheduled jobs. |
 | Volumes / Total storage | Managed volumes, and total disk across volumes and database data volumes. |
 | Networks | Docker networks, the workspace's default network included. |
@@ -99,7 +99,7 @@ vCPU.
 
 ## Capability gates
 
-Beyond raw counts, a plan can gate **features**. Examples include custom TLS certificates, privileged host mounts, [shell access into containers](/applications/shell-and-processes), shared (NFS/CIFS) storage, connecting DNS providers, [custom container labels](/applications/container-labels), [GPU access](/applications/gpus) (with a separate **GPUs** quota counting the units a workspace's running apps may hold), and the [service runtime](/applications/scaling-and-resources#replicas) (`allow_service_runtime`, on by default), which lets apps run as replicated Swarm services. Advanced security capabilities such as multiple SSO providers, SAML 2.0, and SCIM provisioning are gated to higher editions. See [Community vs Enterprise](/editions/community-vs-enterprise) for the full breakdown.
+Beyond raw counts, a plan can gate **features**. Examples include custom TLS certificates, privileged host mounts, [shell access into containers](/applications/shell-and-processes), shared (NFS/CIFS) storage, connecting DNS providers, [custom container labels](/applications/container-labels), [GPU access](/applications/gpus) (with a separate **GPUs** quota counting the units a workspace's running apps may hold), and [several replicas per app](/applications/scaling-and-resources#replicas) (`allow_service_runtime`, on by default), which also covers the Swarm service runtime. Advanced security capabilities such as multiple SSO providers, SAML 2.0, and SCIM provisioning are gated to higher editions. See [Community vs Enterprise](/editions/community-vs-enterprise) for the full breakdown.
 
 When a feature is gated off, the corresponding controls are disabled in the console and the API returns a structured error explaining which capability is required.
 

@@ -326,17 +326,17 @@ If your control plane uses a **self-signed or private-CA certificate**, the agen
 
 ### Runtimes
 
-With cluster mode on, new apps created **in the console** default to the replicated **service** runtime: replicas, rolling updates, and rescheduling across nodes. You can switch any app back to a single **container**.
+An app runs as **containers** that Miabi places itself, or as a **Swarm service**. Both can have several replicas spread over the location's nodes; see [who runs the replicas](/applications/scaling-and-resources#who-runs-the-replicas) for how they differ.
 
-Declarative sources — [GitOps](/cicd/gitops), Terraform, marketplace templates — are deliberately **excluded** from that default, so a manifest produces the same runtime every apply regardless of whether cluster mode happened to be on. They stay containers unless the manifest sets [`deployment.runtime: service`](/cicd/manifest-reference#application) or a service-only setting: `deployment.replicas` above 1, `deployment.update` or `placement.constraints`. They still join the workspace overlay, so they reach databases on other nodes just fine.
+New apps are containers, wherever they are created: the console, the CLI, [GitOps](/cicd/gitops), Terraform or a template. A service is always an explicit choice, in the console's **Runtime** field or with [`deployment.runtime: service`](/cicd/manifest-reference#application). Existing apps keep the runtime they have.
 
-Miabi also keeps **stateful** apps (those holding node-local storage) as node-pinned containers, so their data is never left behind.
+An app that holds node-local storage is a single container on that storage's node, so its data is never left behind.
 
 ### Placement
 
 The two runtimes are placed by different things, and the console offers the control that actually decides:
 
-- A **container** app is placed in a [location](#locations), and can be pinned to one of its nodes.
+- A **container** app is placed by **Miabi** in a [location](#locations). It can be pinned to one of its nodes; several replicas are spread over the nodes, and constraints apply to them too.
 - A **service** app is placed by the **Swarm scheduler**. Pinning it to a node turns into a Swarm constraint at every deploy; for anything finer, set constraints in a manifest, for example `node.labels.disk==ssd`.
 
 Volumes, databases and scheduled jobs can be pinned too. See [node placement](/nodes/node-placement).
@@ -349,12 +349,16 @@ Each node in the cluster table has an availability setting:
 |---|---|
 | **active** | The scheduler may place new tasks here |
 | **pause** | Existing tasks keep running; no new ones are placed |
-| **drain** | Existing tasks are **rescheduled off** this node |
+| **drain** | Existing tasks, and app replicas Miabi runs, are **moved off** this node |
 
 **Drain is what makes a node safe to reboot.** Without it, Swarm keeps scheduling onto a host that is about to disappear.
 
+**Drain** on a node's own page does the same for that node. For a container app, the replacement starts first and the old replica stops after it, so the app keeps its capacity. Single containers, databases and volumes stay on the node. **Uncordon** ends the drain.
+
+To keep app replicas off a node without touching what runs there, for example on a machine kept for databases, click **takes replicas** on the node's page. It then reads **no replicas**.
+
 :::note
-Setting a node back to **active** does **not** move its tasks back. Swarm never rebalances on its own — they stay where they were rescheduled until a redeploy, a scale, or a drain of their new node moves them again. Drain a node for a reboot, bring it back, and your cluster is quietly lopsided with no indication why.
+Setting a node back to **active** does **not** move its tasks or replicas back. Neither Swarm nor Miabi rebalances on its own — they stay where they were rescheduled until a redeploy, a scale, or a drain of their new node moves them again. Drain a node for a reboot, bring it back, and your cluster is quietly lopsided with no indication why.
 :::
 
 ## Diagnostics

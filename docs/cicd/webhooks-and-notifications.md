@@ -20,6 +20,7 @@ Webhooks and notification channels subscribe to the same set of events:
 | `container.started` · `container.stopped` | An app's container starts or stops |
 | `container.died` · `container.oom` | An app's container exits unexpectedly, or is killed for running out of memory |
 | `container.removed` | An app's container is removed |
+| `replica.rescheduled` · `replica.failed` | An app replica was moved to another node, or could not start — see [Scaling](/applications/scaling-and-resources#how-miabi-runs-container-replicas) |
 | `drift.detected` · `drift.resolved` | An app's workload goes missing from its node, or comes back — see [Housekeeping](/nodes/housekeeping#continuous-reconciliation) |
 | `reconcile.redeploy` · `reconcile.started` · `reconcile.breaker_open` | Miabi redeployed a missing app, or started a container again after it was stopped outside Miabi or lost its network, automatically; or gave up after repeated failures |
 | `database.provisioned` · `database.provision_failed` | A database finishes provisioning, or fails to |
