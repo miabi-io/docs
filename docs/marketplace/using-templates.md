@@ -85,6 +85,12 @@ or `entrypoint` is applied unless you changed the app's own since install; then 
 the plan warns you. Optional parts keep
 the answers you gave at install: an app you left out stays out, and one you installed stays installed.
 
+A template's [jobs](/marketplace/creating-a-template#jobs) follow the new version: the upgrade adds,
+updates and removes them, and the plan lists each change. A scheduled job you paused stays paused. A changed
+migration runs at the app's next deploy; if the upgrade doesn't change the app itself, nothing
+redeploys. If a
+migration the new version needs can't be saved, the upgrade stops before any app changes.
+
 An app installed from a template shows that it is managed by the template. Changing its image by hand
 means it no longer matches, and a later upgrade may overwrite your change, so prefer **Upgrade via
 Marketplace**.
