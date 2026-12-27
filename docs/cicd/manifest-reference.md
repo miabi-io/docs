@@ -249,7 +249,8 @@ spec:
 - Whether workspace members may pin at all is set by the platform and the plan; see
   [who can choose a node](/nodes/node-placement#who-can-choose-a-node).
 
-For anything finer than one named node, use `placement.constraints` on a service:
+For anything finer than one named node, use `placement.constraints` on an app with
+several replicas or on a service:
 
 | Constraint | Matches |
 |---|---|
@@ -261,10 +262,11 @@ For anything finer than one named node, use `placement.constraints` on a service
 
 Each constraint must read `<attribute>==<value>` or `<attribute>!=<value>`, and all of them must hold
 at once. The node must belong to the app's location, and to the plan's
-[node pool](/nodes/cluster-mode#node-pools) if there is one. A pin no node satisfies is
-accepted, but the service never starts: Swarm leaves its tasks pending.
+[node pool](/nodes/cluster-mode#node-pools) if there is one. A constraint no node
+satisfies is accepted, but nothing starts: a deploy of container replicas fails and gives the reason for
+each node, and Swarm leaves a service's tasks pending.
 
-Constraints apply to services only; a container app is pinned with `placement.node`.
+Constraints do not apply to an app with a single container; pin it with `placement.node`.
 
 ### Health checks
 

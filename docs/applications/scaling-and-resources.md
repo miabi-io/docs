@@ -8,8 +8,6 @@ description: Set CPU and memory limits, run multiple replicas, and understand sc
 
 Miabi lets you size each application precisely — capping CPU and memory per container and running multiple replicas for capacity and resilience.
 
-![The scaling and resource-limits settings](/img/screenshots/scaling.png)
-
 ## Resource limits
 
 Each application has per-app **resource limits** you set in its settings:
@@ -65,7 +63,7 @@ The app's **runtime** decides it:
 | Placed and restarted by | Miabi | Docker Swarm |
 | Needs a swarm | No. Without one, all replicas run on the app's node | Yes |
 | Public traffic | The gateway sends each request to a healthy replica | Through the service's address |
-| Traffic from other apps, by name | Docker DNS answers with every running replica, also one that fails its healthcheck | Only replicas that pass their healthcheck |
+| Traffic from other apps, by name or internal hostname | Docker DNS answers with every running stable replica, also one that fails its healthcheck | Only replicas that pass their healthcheck |
 | GPUs | Yes | No |
 | Canary | Yes, with canary replicas in proportion to the weight | Yes |
 | While Miabi itself is down | Docker restarts a container that exits; a lost node is dealt with once Miabi is back | Swarm keeps replacing replicas |
@@ -78,6 +76,8 @@ Miabi spreads the replicas over the nodes of the app's location, and skips nodes
 cordoned, draining or full. The **Replicas** table on the app's Overview shows each replica's node,
 state, restarts and, when something is wrong, the reason. From there you can open one replica's logs or
 shell.
+
+![The Overview tab of an app with three container replicas, one on each node of its location](/img/screenshots/scaling.png)
 
 - **A replica that exits or fails its healthcheck** is restarted, with a growing pause between attempts
   (10 seconds to 5 minutes). After three failed attempts it is started on another node.
