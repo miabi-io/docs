@@ -6,7 +6,7 @@ description: How Kubernetes objects map to Miabi, how to convert a Deployment, i
 
 # Migrating from Kubernetes
 
-Miabi runs on Docker, and on Docker Swarm in [cluster mode](/nodes/cluster-mode), not on
+Miabi runs on Docker, on one node or on several in [cluster mode](/nodes/cluster-mode), not on
 Kubernetes. It keeps what teams use every day: declarative manifests, [GitOps](/cicd/gitops),
 rolling and [canary](/applications/canary-deployments) deploys, health-gated rollouts,
 [managed databases](/databases/provisioning) and [routes](/routes/overview) with TLS. It drops the
@@ -23,8 +23,8 @@ Miabi manifests are described in the [manifest reference](/cicd/manifest-referen
 | Kubernetes | Miabi | Notes |
 |---|---|---|
 | Namespace | [Workspace](/workspaces/overview) | The isolation boundary for apps, data, secrets and networking, and the scope of roles. |
-| Deployment | [`Application`](/cicd/manifest-reference#application) | `deployment.runtime: service` and `deployment.replicas` for more than one replica. |
-| ReplicaSet, Pod | Release, container or Swarm task | Not managed directly. Each deploy makes a [release](/applications/releases-and-rollbacks). |
+| Deployment | [`Application`](/cicd/manifest-reference#application) | `deployment.replicas` for more than one replica. See [replicas](#replicas). |
+| ReplicaSet, Pod | Release, replica | Not declared. Each deploy makes a [release](/applications/releases-and-rollbacks); `miabi apps replicas` lists the replicas. |
 | Pod with sidecars | Several `Application`s in one [`Stack`](/applications/stacks) | Each container is its own app; they reach each other by app name, not `localhost`. |
 | initContainer that migrates or seeds | [`Job`](/cicd/manifest-reference#job) with `runPolicy: beforeRelease` | See [init containers](#init-containers). |
 | StatefulSet running your app | `Application` with a [`Volume`](/storage/volumes), one replica | A node-local volume keeps the app on its node. |
@@ -64,11 +64,12 @@ Miabi manifests are described in the [manifest reference](/cicd/manifest-referen
 | Cluster | Cluster, seen by workspaces as a [location](/nodes/cluster-mode#locations) | One node, or a Swarm in cluster mode. |
 | `resources.limits` | `resources.memory`, `resources.cpu` | `500m` becomes `"0.5"`. Limits only. |
 | GPU (`nvidia.com/gpu`) | `resources.gpu`, `gpuKind` | See [GPUs](/applications/gpus). |
-| readinessProbe, livenessProbe | `healthcheck` (`http` or `command`) | One check, which gates every rollout. |
+| readinessProbe, livenessProbe | `healthcheck` (`http` or `command`) | One check. It gates every rollout, and a replica that keeps failing it is restarted. |
 | startupProbe | `healthcheck.startPeriodSeconds` | |
-| RollingUpdate `maxSurge` and `maxUnavailable` | `deployment.strategy: rolling` and `deployment.update` | `parallelism` and `delaySeconds`. |
+| RollingUpdate `maxSurge` and `maxUnavailable` | `deployment.strategy: rolling` and `deployment.update` | `parallelism` and `delaySeconds`. New replicas become healthy before old ones stop. |
 | Argo Rollouts or Flagger canary | `deployment.strategy: canary` | Weights are set in the console. See [canary deployments](/applications/canary-deployments). |
-| nodeSelector, nodeAffinity | `placement.constraints`, `placement.node` | See [node placement](/nodes/node-placement). |
+| nodeSelector, nodeAffinity | `placement.constraints`, `placement.node` | Constraints are for an app with several replicas or a service. See [node placement](/nodes/node-placement). |
+| podAntiAffinity, topologySpreadConstraints | Nothing to declare | Replicas are spread over the location's nodes. |
 | securityContext | `security.runAsUser`, `readOnlyRootFilesystem`, `noNewPrivileges`, `capabilities` | The workspace's [security profile](/security/container-security-profile) applies on top. |
 
 ### Access and delivery
@@ -82,7 +83,9 @@ Miabi manifests are described in the [manifest reference](/cicd/manifest-referen
 | Argo CD Application | [`GitSource`](/cicd/gitops) | Automatic sync, prune and self-heal. |
 | `kubectl apply`, `diff`, `delete -f` | `miabi apply -f`, `--dry-run`, `miabi delete -f` | See the [CLI](/cicd/cli). |
 | `kubectl rollout status`, `rollout undo` | `miabi apps deploy --wait`, `miabi apps rollback` | |
-| `kubectl logs` | `miabi apps logs` | |
+| `kubectl get pods` | `miabi apps replicas` | Each replica's node, state and restarts. |
+| `kubectl scale` | `miabi apps scale` | |
+| `kubectl logs` | `miabi apps logs` | `--replica` picks one replica. |
 | `kubectl config use-context` | `miabi context use` | |
 
 ## Converting a Deployment
@@ -118,7 +121,7 @@ spec:
   tag: "3.4.0"
   registry: ghcr
   command: ["server"]
-  deployment: { runtime: service, replicas: 3, strategy: rolling }
+  deployment: { replicas: 3, strategy: rolling }
   placement: { constraints: [node.labels.disk==ssd] }
   ports: [{ name: http, container: 8080 }]
   resources: { memory: 512Mi, cpu: "0.5" }
@@ -163,18 +166,29 @@ deploy.
 
 ## Replicas
 
-`deployment.replicas` needs the `service` runtime, and the service runtime needs a location in
-[cluster mode](/nodes/cluster-mode). On a single node without it, an app runs as one container.
-See [scaling and resources](/applications/scaling-and-resources#replicas).
+`replicas: 3` in a Deployment becomes `deployment.replicas: 3`. Miabi starts the replicas as containers,
+spreads them over the nodes of the app's location, restarts those that fail, and moves them off a node
+that stops answering. On a single node, they all run there. The gateway spreads a route's requests over
+the healthy replicas. Each replica gets its number, from `1`, in `MIABI_REPLICA`.
 
-A manifest stays a container unless it says `deployment.runtime: service`, even where cluster mode is
-on. Each replica gets its slot number in `MIABI_REPLICA`.
+Check three things before you raise the count:
+
+- **Host ports**: an app with several replicas cannot publish one. Use a [route](/routes/overview).
+- **Volumes**: replicas can only mount a [shared volume](/storage/volumes), the equivalent of
+  ReadWriteMany.
+- **Plan**: the workspace's plan must [allow replicas](/workspaces/plans-and-quotas#capability-gates),
+  and CPU and memory count once per replica.
+
+Miabi itself replaces the replicas of a lost node, so it has to be running to do it. If you want the
+cluster to do that on its own, as Kubernetes does, set `deployment.runtime: service` to run the app as a
+Docker Swarm service. That needs a location in cluster mode. See
+[who runs the replicas](/applications/scaling-and-resources#who-runs-the-replicas) for how the two differ.
 
 ## What has no equivalent
 
 Say so before a migration starts:
 
-- HorizontalPodAutoscaler. Set `deployment.replicas`.
+- HorizontalPodAutoscaler. Set `deployment.replicas`, or use `miabi apps scale`.
 - Resource requests. Miabi sets limits only.
 - DaemonSet.
 - Taints and tolerations, PodDisruptionBudget, PriorityClass.

@@ -145,7 +145,7 @@ copying values by hand.
 | `MIABI_LOCATION` | The [location](/nodes/cluster-mode#locations) it runs in |
 | `MIABI_NODE` | The [node](/nodes/node-placement#node-names) it runs on |
 | `MIABI_NODE_ID` | Swarm services only: the Swarm node ID of the task |
-| `MIABI_REPLICA` | Replica slot, `1` to `n`; always `1` for a container |
+| `MIABI_REPLICA` | Replica number, `1` to `n`; `1` for an app with a single container |
 | `MIABI_CPU_LIMIT` | CPU limit in cores, e.g. `1.5` |
 | `MIABI_MEMORY_LIMIT_MB` | Memory limit in MiB |
 
