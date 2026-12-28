@@ -55,6 +55,8 @@ dashboard. The sidebar is grouped as below, and this table is the map.
 | **Jobs** | The background sweeps that keep the platform consistent. See [Scheduled Jobs](/administration/scheduled-jobs). |
 | **Reconciliation** | Apps, swarm services, node gateways and data volumes that disappeared from under Miabi, as the control manager sees them. See [Reconciliation](/operations/reconciliation). |
 
+![The Events page: the platform-wide activity feed](/img/screenshots/admin-events.png)
+
 ### Identity
 
 | Section | Responsibility |

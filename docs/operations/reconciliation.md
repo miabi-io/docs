@@ -223,6 +223,8 @@ Restore the data from [Backups](/storage/backups), then start the workload.
 
 ## The Reconciliation page
 
+![The Reconciliation page: the mode, the counters, a lost volume, a blocked app and the missing workloads](/img/screenshots/admin-reconciliation.png)
+
 **Admin → Overview → Reconciliation** shows the leading control plane's last sweep. It refreshes every
 30 seconds and shows:
 

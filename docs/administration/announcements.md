@@ -20,6 +20,8 @@ every inbox.
 
 Open **Platform admin → Announcements** and click **New announcement**.
 
+![The Announcements page with a scheduled, two published and one expired notice](/img/screenshots/admin-announcements.png)
+
 | Field | What it does |
 |---|---|
 | **Title** | The headline, up to 200 characters. Required. |

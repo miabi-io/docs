@@ -20,6 +20,8 @@ The break-glass [admin recovery](#locked-out-admins) commands work in every edit
 
 Configure it in **Admin → Platform Backup**.
 
+![The Platform Backup page with its list of recovery points](/img/screenshots/admin-platform-backup.png)
+
 | Setting | What it does |
 |---|---|
 | **Destination** | An S3-compatible bucket: endpoint (blank for AWS), bucket, region, keys, an optional backup root, and path-style addressing for MinIO. |

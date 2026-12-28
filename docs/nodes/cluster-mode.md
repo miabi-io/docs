@@ -69,6 +69,8 @@ Miabi initializes (or adopts an existing) Docker Swarm and promotes the control-
 
 ## Swarm in other clusters
 
+![A cluster's Docker Swarm tab: Swarm status, node agents and the network check](/img/screenshots/cluster-swarm.png)
+
 Every node you add is a standalone cluster of its own. To run another swarm, for example in a second
 region, open that node's cluster under **Clusters** and choose **Enable Swarm**. Miabi initializes the
 swarm on the node over its agent tunnel, so the control plane never opens a connection into that
@@ -180,6 +182,8 @@ gateways exist only in remote swarm clusters; the default cluster is served by t
 gateway.
 
 ## Locations
+
+![A cluster's Overview tab: its location, capacity and external access](/img/screenshots/cluster-overview.png)
 
 Workspaces see clusters as **locations**. When a workspace can use more than one, the create forms for
 apps, databases, volumes, stacks and marketplace installs show a **Location** picker, and manifests use

@@ -18,6 +18,8 @@ plan a workspace is on.
 
 ## The plan catalog
 
+![The plan catalog with the default plan, two custom plans and the system plan](/img/screenshots/admin-plans.png)
+
 A platform admin manages plans under **Admin → Plans & Quotas**. A fresh install is seeded with two:
 
 | Plan | What it is |
@@ -33,6 +35,8 @@ Adding a fourth without a licence is refused with `PLAN_LIMIT_REACHED`; the **Ne
 disabled once you are at the cap, and the admin page shows how many of your slots are used.
 
 ## Quotas
+
+![A plan's page with its general settings and resource limits](/img/screenshots/admin-plan-detail.png)
 
 A quota is an upper bound on a countable resource. Typical quotas include:
 
@@ -132,6 +136,8 @@ a cluster from workspaces by restricting it to platform admins.
 :::
 
 ## Database sizes
+
+![The Database sizes page with four sizes](/img/screenshots/admin-database-sizes.png)
 
 A plan can offer **database sizes**: named CPU and memory limits a platform admin defines under
 **Admin → Database sizes**, such as `small` (0.5 CPU, 1 GB) or `large` (2 CPU, 4 GB). On the plan's

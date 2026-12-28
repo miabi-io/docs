@@ -130,6 +130,8 @@ away. It applies to containers and replicated services alike, and needs a redepl
 
 ## What an operator sees
 
+![The Kernel grants page with one elevated grant](/img/screenshots/admin-grants.png)
+
 Every grant on the platform is listed under **Platform Admin → Infrastructure → Kernel
 grants**, with the elevated ones flagged. A grant is otherwise only visible inside the
 app that holds it, which is no help to whoever is accountable for the node it runs on.

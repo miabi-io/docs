@@ -16,6 +16,8 @@ stops a workload. To park one public site behind a maintenance page, use
 
 Open **Admin → Platform → Maintenance**.
 
+![The Maintenance page: status, pre-flight checks, the scheduled window and the history](/img/screenshots/admin-maintenance.png)
+
 ## Levels
 
 | Level | Users | Platform admins |
