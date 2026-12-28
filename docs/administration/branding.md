@@ -21,6 +21,8 @@ restyle the operator's identity for everyone else.
 
 ## What you can set
 
+![The Branding page: name, logos, favicon and accent, with a preview](/img/screenshots/admin-branding.png)
+
 | Field | Where it shows |
 |---|---|
 | **Name** | The sign-in page, beside the logo in the console sidebar, and the browser tab title in place of "Miabi" |

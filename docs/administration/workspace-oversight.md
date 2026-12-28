@@ -41,6 +41,8 @@ Members can still sign in and look around. A banner across the workspace says it
 suspended by the platform administrator, with your **Reason** and, when set, its end date. Refused
 requests return `WORKSPACE_READ_ONLY` or `WORKSPACE_SUSPENDED`, with the reason in the message.
 
+![A workspace's admin page with its resource counts and the Restriction card](/img/screenshots/admin-workspace-detail.png)
+
 To set one, pick the **State**, write a **Reason** (shown to the workspace's members), optionally set
 **Ends on**, and click **Apply restriction**. Suspending asks for confirmation first. Data, volumes
 and backups are always kept.
@@ -143,6 +145,8 @@ workspace privilege, and the ban survives a workspace transfer.
 
 **Platform admin → Routes** shows every route on the instance, which is how you find what
 a hostname actually points at.
+
+![Every route on the instance, with its workspace, application and status](/img/screenshots/admin-routes.png)
 
 ## Moderating host ports
 

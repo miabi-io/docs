@@ -11,7 +11,7 @@ job run, a database or volume backup, a platform backup. **Log storage** is the 
 owns those full logs, keeping them out of the database while preserving the live-tail experience
 you already have.
 
-![Stored logs with the retention and search controls](/img/screenshots/log-storage.png)
+![Application logs filtered with the search field](/img/screenshots/log-storage.png)
 
 ## The problem it solves
 

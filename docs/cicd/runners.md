@@ -10,7 +10,7 @@ description: Dedicated build machines that keep build and pipeline load off your
 
 This separation matters because a build spike (CPU, memory, disk, image layers, build cache) is exactly the kind of load you don't want competing with the production workloads a node is keeping up. Moving builds onto runners keeps hosting nodes calm and predictable, and keeps untrusted build inputs away from a production Docker daemon.
 
-![The runners list showing each runner's status and last job](/img/screenshots/runners.png)
+![The Runners page with two online runners, their labels and concurrency](/img/screenshots/runners.png)
 
 ## How builds reach a runner
 
@@ -161,6 +161,8 @@ Runners are built to be safe to run as shared, multi-tenant build infrastructure
 The upshot: a pipeline step can build and push with **zero configured credentials**, and a leaked value is useless once the run ends.
 
 ## Managing shared runners
+
+![The Shared Runners page with three runners online](/img/screenshots/admin-runners.png)
 
 Administrators can register **platform-shared** runners under **Admin → Shared Runners** — runners with no owning workspace that any eligible workspace's jobs can use. Admins manage the shared pool (create, edit, cordon, remove); workspace members can *use* a shared runner but not edit it.
 

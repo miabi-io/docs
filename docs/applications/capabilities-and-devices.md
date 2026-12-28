@@ -63,6 +63,9 @@ Devices are allow-listed the same way: `/dev/net/tun`, `/dev/fuse`, `/dev/ttyUSB
 `/dev/ttyACM*`, `/dev/serial/*`, `/dev/i2c-*`, `/dev/gpiochip*`, plus `/dev/bus/usb/*`
 in the system workspace only.
 
+Where [tenant isolation](/security/tenant-isolation) is on, an app with a route can't hold `NET_RAW` or
+`NET_ADMIN`. The system workspace is exempt.
+
 An app may be granted at most **12** capabilities and **8** devices. Host devices can only be
 attached to an app that runs as a single **container**; a replicated swarm service that asks for one
 is refused.
@@ -126,6 +129,8 @@ Hardening layers on top of the workspace's
 away. It applies to containers and replicated services alike, and needs a redeploy.
 
 ## What an operator sees
+
+![The Kernel grants page with one elevated grant](/img/screenshots/admin-grants.png)
 
 Every grant on the platform is listed under **Platform Admin → Infrastructure → Kernel
 grants**, with the elevated ones flagged. A grant is otherwise only visible inside the

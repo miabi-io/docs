@@ -171,6 +171,8 @@ The **Community** edition supports a single configured SSO provider. The **Enter
 
 ## LDAP / Active Directory
 
+![The LDAP / Active Directory page with one directory connection](/img/screenshots/admin-ldap.png)
+
 On Enterprise (`sso_ldap`), Miabi can authenticate users against an LDAP or Active Directory server. Configure a directory under **Admin → Identity → LDAP / AD**: host, port, TLS mode, bind DN and password, user base DN and filter, attribute names, and optional group lookup. Use the **Test connection** button on a saved connection to check it.
 
 Directory users sign in on the normal login form: when a password doesn't match a local account, Miabi tries the directory. A successful bind creates the Miabi account on first sign-in (or links an existing one by email). **Group mappings** then grant platform-admin rights, or a workspace role, to members of a directory group. Without mappings, directory users get an account but no admin or workspace access.

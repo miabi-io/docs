@@ -19,7 +19,7 @@ return **HTTP 402**. See [Community vs Enterprise](/editions/community-vs-enterp
 [Licensing](/editions/licensing).
 :::
 
-![SIEM streaming configuration with the destination and event filters](/img/screenshots/siem.png)
+![The SIEM Streaming page with a webhook target and a syslog target, both shipping](/img/screenshots/siem.png)
 
 ## Why stream to a SIEM
 

@@ -57,6 +57,10 @@ its workspace network; an app without a route stays on its workspace network onl
 | `miabi-internal` | Platform | bridge, control-plane host only | Miabi, its database, Redis, the registry, the gateway | `10.62.0.0/16` |
 | `miabi-ingress` | Platform | encrypted overlay, one per swarm cluster | The cluster's gateways and its routed apps | From the pool |
 
+Containers on a shared network can reach each other directly unless
+[tenant isolation](/security/tenant-isolation) is on. It lets only the gateway open connections to apps on
+`miabi-proxy` and `miabi-ingress`.
+
 ## Workspace networks
 
 Each workspace gets a default network that every app, database and job joins, and members can add

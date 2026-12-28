@@ -46,6 +46,8 @@ A platform admin can start an **instance migration** under **Admin → Migration
 opens every workspace on the install until it's cancelled or expires, so several can be moved with one
 code.
 
+![Admin → Migration: starting an instance migration, past pulls, and importing from another Miabi](/img/screenshots/admin-migration.png)
+
 ## 2. Import on the target
 
 On the target, open **Workspace settings → Migration → Bring a workspace here** in one of your

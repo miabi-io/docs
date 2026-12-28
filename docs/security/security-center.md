@@ -25,6 +25,8 @@ with an upgrade prompt, the host-port approval flow, the cloud-metadata block an
 [admin console unlock](#the-admin-console-unlock) with TOTP.
 :::
 
+![The Security Center overview: the posture checks and the last 24 hours of decisions](/img/screenshots/admin-security-center.png)
+
 ## How policies work
 
 A policy has a **kind** (what it controls), a **scope** (who it applies to) and a **mode**:

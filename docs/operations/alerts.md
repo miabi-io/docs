@@ -26,7 +26,7 @@ Three layers make that work:
   and shared.
 - **Notifications** — the per-user delivery. Read/unread is per user.
 
-![The Notifications inbox with recovered alerts](/img/screenshots/alerts.png)
+![The Notifications inbox with unread notifications, alerts and platform announcements](/img/screenshots/alerts.png)
 
 ## What you get — the built-in catalog
 
@@ -56,6 +56,7 @@ one line. Each links to the resource and, where possible, an action.
 | Certificate issuance failed | critical | ACME issuance/renewal fails | it is issued |
 | Approaching quota | warning | a resource passes 90% of the plan limit | usage drops back |
 | Node offline | critical | an agent tunnel drops | the node reconnects |
+| Tenant isolation not applied | warning | [isolation](/security/tenant-isolation) is on for a node but not in effect for about 15 minutes | it takes effect, or is turned off |
 | Runner offline | warning | a runner tunnel drops | the runner reconnects |
 
 Deleting an application closes every alert still open about it. Its inbox items read **Closed** and are
@@ -89,7 +90,8 @@ workspace you belong to:
 
 - **Developers** get their apps' and databases' deploy/runtime/backup/TLS/disk and reconciliation alerts.
 - **Admins/Owners** additionally get quota alerts.
-- **Platform alerts** — a **node** going offline or a **shared runner** dropping —
+- **Platform alerts** — a **node** going offline, [tenant isolation](/security/tenant-isolation) not
+  taking effect on one, or a **shared runner** dropping —
   aren't tied to any tenant workspace. They are attributed to the built-in
   **Miabi System** workspace and delivered to **platform super-admins**. A
   *workspace-owned* runner, by contrast, notifies that workspace's members.

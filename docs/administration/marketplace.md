@@ -16,6 +16,8 @@ Insights need a Business or Enterprise license. Miabi records install history in
 the full history is there when you upgrade.
 :::
 
+![Marketplace insights: the platform totals and the usage of each template](/img/screenshots/admin-marketplace.png)
+
 Pick a period (7 days, 30 days, 90 days or 12 months). The top row sums the platform:
 
 | Figure | Meaning |
