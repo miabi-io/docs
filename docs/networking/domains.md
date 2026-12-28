@@ -40,7 +40,7 @@ Miabi requires **DNS-verified ownership** before a domain can serve traffic. Whe
 you add a domain, Miabi shows the record you must publish — a `TXT` record at
 `_miabi-challenge.<domain>` carrying a unique token.
 
-![Domain verification](/img/screenshots/domain-verify.png)
+![A pending domain with the TXT record to publish](/img/screenshots/domain-verify.png)
 
 You have two paths:
 

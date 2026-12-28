@@ -8,7 +8,7 @@ description: Every successful deploy is a release with full history, one-click r
 
 Every time a deploy of an application succeeds, Miabi records a **release** — the image that shipped. Releases give you a complete, auditable history and the ability to roll back instantly when something goes wrong.
 
-![The deployment history with release list and rollback controls](/img/screenshots/releases.png)
+![The Deployments tab with the deployment history and the log of the selected deployment](/img/screenshots/releases.png)
 
 ## What a release is
 

@@ -26,7 +26,7 @@ Three layers make that work:
   and shared.
 - **Notifications** — the per-user delivery. Read/unread is per user.
 
-![The Notifications inbox with recovered alerts](/img/screenshots/alerts.png)
+![The Notifications inbox with unread notifications, alerts and platform announcements](/img/screenshots/alerts.png)
 
 ## What you get — the built-in catalog
 

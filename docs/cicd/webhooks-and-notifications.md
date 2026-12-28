@@ -8,7 +8,7 @@ description: Signed webhook delivery and Telegram, Slack and Discord notificatio
 
 Miabi emits **events** as your apps, databases and deployments change — a deploy starts, succeeds, or fails; a container dies or runs out of memory; a workload disappears. You can react to these events two ways: deliver them to your own systems as **signed webhooks**, or surface them to people through **notification channels**.
 
-![Webhook configuration](/img/screenshots/webhooks.png)
+![The Webhooks page with three endpoints and the number of events each one receives](/img/screenshots/webhooks.png)
 
 ## Events
 

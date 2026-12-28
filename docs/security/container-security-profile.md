@@ -10,7 +10,7 @@ By default a container runs as whatever user its image declares — often `root`
 security profile** hardens how a workspace's application and job containers run, so a compromised
 or misbehaving container has far less power on the host.
 
-![The workspace container security profile settings](/img/screenshots/security-profile.png)
+![An application's hardening settings: run as user, read-only root filesystem, no new privileges and dropped capabilities](/img/screenshots/security-profile.png)
 
 ## Profiles
 
