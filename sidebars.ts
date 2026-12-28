@@ -245,6 +245,7 @@ const sidebars: SidebarsConfig = {
         'security/siem',
         'security/encryption',
         'security/container-security-profile',
+        'security/tenant-isolation',
         'security/image-signatures',
         'security/security-center',
       ],
