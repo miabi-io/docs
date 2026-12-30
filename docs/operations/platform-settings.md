@@ -63,6 +63,7 @@ workspaces and apply to the whole instance.
 | Limits & retention | **Default max workspaces per user — owned** / **— joined as member** | The per-user caps for the whole install. With an Enterprise licence an [organization](/workspaces/organizations#workspace-limits) may carry its own instead. Defaults: `10` owned, unlimited joined. `-1` = unlimited, `0` = none |
 | | **Audit log retention (days)** (`audit_log_retention_days`) | See [Audit Log](/operations/audit-log#retention) (default `90`; `0` keeps entries forever) |
 | Resource limits | **Max CPU cores per app** / **Max memory per app, MB** | Per-application caps (`0` = unlimited) |
+| GeoIP attribution | **Source of the GeoIP database** (`geoip_origin`) / **Link to the source** (`geoip_url`) | The credit shown wherever Analytics displays countries — see [Attribution](/operations/analytics#attribution). Blank shows none |
 
 Maintenance has its own page: see [Platform Maintenance](/operations/maintenance).
 

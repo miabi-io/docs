@@ -52,7 +52,8 @@ exclusive.
   breakdowns by country, method, status code and path. **Countries** and **Top paths**
   list every entry with its share, scroll, and get a filter box once they pass 15
   rows. Hovering a country row highlights it on the map; clicking the map or a row
-  pins it. Paths are the **request paths** the gateway saw (`/api/v1/orders/42`), not
+  pins it. Under the map, a [credit](#attribution) names the GeoIP source when your platform
+  admin has set one. Paths are the **request paths** the gateway saw (`/api/v1/orders/42`), not
   route patterns — so an app with ids in its URLs shows many low-count rows rather
   than one grouped `/api/v1/orders/:id`, with the rest of the tail folded into an
   **Other** row.
@@ -198,6 +199,7 @@ need a GeoIP database on the gateway. **Miabi ships and downloads none** — see
 2. Save it as **`/etc/miabi/geoip/country.mmdb`** (the `geoip/` directory beside
    `goma.yml`; if you moved the config with `MIABI_ETC`, it is there instead). The name
    `GeoLite2-Country.mmdb` is also recognized.
+3. If its license asks for a credit — the free ones do — [set it](#attribution).
 
 No restart: the gateway checks the file every 5 minutes, so countries start appearing
 within 5 minutes. To turn geo off without deleting the file, set
@@ -244,18 +246,37 @@ app carries `X-Goma-Country` with the ISO 3166-1 alpha-2 code, e.g. `X-Goma-Coun
 |---|---|---|
 | [DB-IP IP-to-Country Lite](https://db-ip.com/db/lite.php) | CC BY 4.0 — **you must credit DB-IP** wherever the data is shown | Free, monthly |
 | [IP2Location LITE DB1](https://lite.ip2location.com/) | CC BY-SA 4.0 — attribution + share-alike | Free, monthly, registration |
-| [MaxMind GeoLite2 Country](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) | MaxMind GeoLite EULA — no redistribution | Free, needs a MaxMind account + license key |
+| [MaxMind GeoLite2 Country](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) | [GeoLite EULA](https://www.maxmind.com/en/geolite/eula) — **you must credit MaxMind**; no redistribution without consent; replace old versions within 30 days of a new release | Free, needs a MaxMind account + license key |
 | MaxMind GeoIP2 / DB-IP commercial | Commercial terms, no attribution clause | Paid |
 
 Any of them works — Goma reads the MMDB format, not a specific vendor. The free ones
 are accurate enough for country-level traffic analytics.
 
-:::note Attribution
-The free DB-IP and IP2Location databases require you to credit the source on pages that
-display their data. If you pick one of those and expose the analytics UI to anyone
-beyond your own team, add that credit. It is your obligation, not Miabi's — which is
-part of why Miabi does not choose for you.
-:::
+### Attribution
+
+The free databases ask you to credit their source on pages that display their data. If yours
+does, set the credit once in **Admin → Platform → Platform Settings → GeoIP attribution**:
+
+| Setting | Example |
+|---|---|
+| **Source of the GeoIP database** (`geoip_origin`) | `IP Geolocation by DB-IP` |
+| **Link to the source** (`geoip_url`) | `https://db-ip.com` |
+
+Every workspace then sees *GeoIP data: IP Geolocation by DB-IP*, linked to the source, under the
+world map and every country list, including the one on the dashboard. The source can be a name or
+the full sentence your provider asks for (up to 200 characters); the link must be an `http(s)` URL.
+Leave both blank to show no credit.
+
+If the credit is missing, Miabi tells platform admins, never workspace members. From Goma Gateway
+1.2.8 the gateway reports which database it loaded, so Platform Settings names it and offers the
+matching credit in one click for GeoLite2, DB-IP Lite and IP2Location LITE, and the world map
+carries a reminder. With an older gateway or a
+database Miabi does not recognize, Platform Settings only suggests checking the license.
+
+These settings only display text; they don't download a database. Update them when you change
+provider: Miabi does not check that an existing credit matches the database. Choosing the wording
+your license requires remains your responsibility, which is part of why Miabi does not choose a
+database for you.
 
 ### Why Miabi does not ship one
 
@@ -305,6 +326,13 @@ installs one. See [GeoIP database](#geoip-database); analytics keeps working
 without it, just without countries. If you did place the file, confirm it is in
 `/etc/miabi/geoip/` and named `country.mmdb`, wait up to 5 minutes, and check the gateway log
 (`docker logs miabi-gateway`) for a GeoIP line saying why it was not loaded.
+Requests from private addresses (`10.x`, `192.168.x`) never resolve to a country, so a test from
+your own network leaves the map empty. If the gateway sits behind another proxy, it must
+[trust that proxy](/networking/reverse-proxy-and-traefik) to see the visitor's address.
+
+**Platform Settings doesn't show the database in use.** The gateway reports it from Goma Gateway
+1.2.8, within a minute of loading the file, and only with analytics enabled. An older gateway still
+resolves countries; set the [credit](#attribution) by hand.
 
 ## What it is not
 
