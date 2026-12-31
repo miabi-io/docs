@@ -72,6 +72,11 @@ replaces the value it carries over. It pulls the new image first, keeps the old 
 stayed up, and starts the old one again (exit code `6`) if it does not. Add `--version` to pick a
 release.
 
+### Installing on Podman
+
+Pass `--podman` to run the runner on a server that has Podman 6 or newer instead of Docker Engine. This is
+experimental; see [Running on Podman](/getting-started/podman).
+
 ### Other install methods
 
 To run the runner container yourself, for example from your own configuration management:

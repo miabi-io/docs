@@ -42,6 +42,9 @@ Miabi requires **Docker Engine 25.0 or newer** on the control-plane host and on 
 25.0 is the floor of the versions Miabi tests — its CI runs the engine integration suite on
 Docker **25, 26, 27, 28 and 29**.
 
+**Podman 6 or newer** can replace Docker Engine on a single server, as an experiment. See
+[Running on Podman](/getting-started/podman).
+
 
 ## How Miabi runs
 
@@ -267,7 +270,7 @@ which renames it.
 
 The script takes `--domain`, `--admin-email`, `--acme-email`, `--registry-host`, `--control-url`,
 `--version`, `--env`, `--env-file`, `--gateway-env`, `--allow-env`, `--license-file`,
-`--bootstrap`, `--upgrade`, `--non-root` and `--yes` (`--help` lists them). The rest of the table
+`--bootstrap`, `--upgrade`, `--non-root`, `--podman` and `--yes` (`--help` lists them). The rest of the table
 are environment variables for the script, or flags of `miabi system setup` when you run it yourself.
 
 | Env var | `setup` flag | Meaning |
@@ -279,6 +282,7 @@ are environment variables for the script, or flags of `miabi system setup` when 
 | `MIABI_ADMIN_PASSWORD_FILE` | — | Installer only: read `MIABI_ADMIN_PASSWORD` from this file. |
 | `MIABI_NETWORK_IPV6` | `--ipv6` | Dual-stack IPv6 for the shared app network and every workspace network. Docker 26 or later allocates the IPv6 subnets. On an existing install, `miabi system setup --ipv6` recreates the app network; see [Turning IPv6 on for an existing install](/networking/networks-and-subnets#turning-ipv6-on-for-an-existing-install). |
 | `MIABI_NON_ROOT` | — | Installer only: same as `--non-root`. |
+| `MIABI_PODMAN` | — | Installer only: `1` is the same as `--podman`: [run on Podman](/getting-started/podman) instead of Docker (experimental). |
 | `GOMA_VERSION` | `--gateway-image` | Goma Gateway version (default: tested with the Miabi release). |
 | `RUNNER_VERSION` | `--runner-image` | Runner version shown in the CI runner enrollment command (default: tested with the Miabi release). |
 | `MIABI_CONTROL_URL` | `--control-url` | URL remote nodes and agents dial back on. Defaults to the panel's own URL. |
