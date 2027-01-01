@@ -45,7 +45,7 @@ does nothing.
 | `networking` | The two Docker networks (including their address family — see [IPv6](/networking/networks-and-subnets#ipv6)), the managed subnet pool, the host-port range, one-click app URLs, and the managed-DNS interval. |
 | `backup` | The platform's own backup destination, schedule, encryption and retention (Enterprise). |
 | `license` | A signed Enterprise license: `token` (the key itself, what `--license-file` writes) or `file` (a path on disk). Installed only while the database holds none. |
-| `runnerImage` | The build-runner image shown in runner enrollment commands (`MIABI_RUNNER_IMAGE`). The stack does not run it. |
+| `runnerImage` | The build-runner image (`MIABI_RUNNER_IMAGE`). Runner install commands name it only when it is a mirror or custom image. The stack does not run it. |
 
 Every field's type and description is published as a JSON Schema at
 `https://docs.miabi.io/schema/install.miabi.io-v1.schema.json`, generated from the same types the

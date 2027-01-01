@@ -1,0 +1,128 @@
+# NetBird Proxy (optional): publishes HTTP services running on your NetBird peers at
+# https://<name>.netbird.example.com.
+#
+#   browser ──443──> Miabi gateway (TLS for *.netbird.example.com)
+#                      └─ https ─> netbird-proxy:443 ─ WireGuard (P2P or relay) ─> peer
+#
+# Apply netbird.yaml first. Then replace every netbird.example.com here too, and create:
+#   - a DNS record for *.netbird.example.com, pointing to the gateway
+#   - the certificate "netbird-wildcard"
+#   - the secret "netbird-proxy-token"
+# https://docs.miabi.io/use-cases/netbird has the commands. Then:
+#   miabi apply -f netbird-proxy.yaml
+#
+# HTTP services only: TLS passthrough and raw TCP/UDP need the client's own connection, which
+# ends at the gateway.
+---
+# Private CA only. If netbird.example.com has a certificate from your own CA, uncomment this
+# Config, paste the CA certificate (never its key), and uncomment SSL_CERT_FILE and the
+# mount below. The proxy connects to that address and trusts only public CAs by default.
+#
+# apiVersion: miabi.io/v1
+# kind: Config
+# metadata:
+#   name: netbird-proxy-ca
+# spec:
+#   data:
+#     ca.crt: |
+#       -----BEGIN CERTIFICATE-----
+#       ...
+#       -----END CERTIFICATE-----
+# ---
+
+# Holds the internal certificate, written by the job below.
+apiVersion: miabi.io/v1
+kind: Volume
+metadata:
+  name: netbird-proxy-certs
+spec:
+  size: 100Mi
+---
+apiVersion: miabi.io/v1
+kind: Application
+metadata:
+  name: netbird-proxy
+spec:
+  image: netbirdio/reverse-proxy
+  tag: "0.86.1"             # keep in step with netbird-server
+  ports:
+    - container: 443
+      name: https
+      scheme: https
+      primary: true
+    - container: 80
+      name: health
+      scheme: http
+  env:
+    NB_PROXY_TOKEN: "{{ .secrets.netbird-proxy-token }}"
+    NB_PROXY_MANAGEMENT_ADDRESS: "https://netbird.example.com:443"
+    # Services get <name>.netbird.example.com; the bare domain stays the dashboard's.
+    NB_PROXY_DOMAIN: netbird.example.com
+    NB_PROXY_REQUIRE_SUBDOMAIN: "true"
+    NB_PROXY_ADDRESS: ":443"
+    NB_PROXY_HEALTH_ADDRESS: ":80"
+    # The gateway owns the public certificate; this one is only seen by the gateway.
+    NB_PROXY_ACME_CERTIFICATES: "false"
+    NB_PROXY_CERTIFICATE_DIRECTORY: /certs
+    NB_PROXY_FORWARDED_PROTO: https
+    # Take the client address from the gateway's X-Forwarded-For.
+    NB_PROXY_TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
+    # No extra ports are published, so do not offer TCP/UDP services on custom ports.
+    NB_PROXY_SUPPORTS_CUSTOM_PORTS: "false"
+    # Private CA only. Added to the image's public CAs, which are still trusted.
+    # SSL_CERT_FILE: /etc/netbird-ca/ca.crt
+  mounts:
+    - volume: netbird-proxy-certs
+      path: /certs
+    # Private CA only.
+    # - config: netbird-proxy-ca
+    #   key: ca.crt
+    #   path: /etc/netbird-ca/ca.crt
+  deployment:
+    runtime: container
+    strategy: recreate
+  healthcheck:
+    type: none              # distroless image, nothing to run a check with
+  # The image already runs as 1000; stating it makes Miabi chown the volume.
+  security:
+    runAsUser: "1000:1000"
+  resources:
+    memory: 256Mi
+    cpu: "0.5"
+---
+# Creates the internal self-signed certificate once; the proxy image has no openssl.
+apiVersion: miabi.io/v1
+kind: Job
+metadata:
+  name: netbird-proxy-cert
+spec:
+  app: netbird-proxy
+  image: netbirdio/netbird-server:0.86.1
+  entrypoint: ["/bin/sh", "-c"]
+  command:
+    - |
+      set -e
+      if [ ! -s /certs/tls.crt ] || [ ! -s /certs/tls.key ]; then
+        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
+          -subj "/CN=netbird-proxy" -addext "subjectAltName=DNS:*.netbird.example.com" \
+          -keyout /certs/tls.key -out /certs/tls.crt
+      fi
+      # On every run, not only the first: this job runs as root, and Miabi gives the volume
+      # to the job's user. The proxy runs as uid 1000 and must be able to read the key.
+      chown -R 1000:1000 /certs
+  inheritEnv: false
+  runPolicy: beforeRelease
+  timeoutSeconds: 120
+  security:
+    runAsUser: "0"
+---
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird-proxy
+spec:
+  hosts: ["*.netbird.example.com"]
+  app: netbird-proxy
+  port: https
+  tls:
+    certificate: netbird-wildcard

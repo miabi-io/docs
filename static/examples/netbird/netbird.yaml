@@ -1,0 +1,344 @@
+# NetBird on Miabi: management, signal, relay, STUN, login and dashboard on one hostname.
+#
+#   client ──443──> Miabi gateway (public TLS certificate)
+#                     ├─ gRPC, /relay /ws-proxy /api /oauth2 ─ https/h2 ─> netbird-server:443
+#                     └─ everything else ───────────────────── http ─────> netbird-dashboard:80
+#   client ──3478/udp──> netbird-server (STUN, published on the node)
+#
+# Replace every netbird.example.com with your hostname, then:
+#   miabi apply -f netbird.yaml
+#
+# Read https://docs.miabi.io/use-cases/netbird first: the gateway needs two settings for gRPC.
+#
+# Why netbird-server serves TLS: its gRPC needs HTTP/2 all the way, and the gateway speaks
+# HTTP/2 only to an https backend. The server uses a self-signed certificate that only the
+# gateway sees; clients get the gateway's public certificate.
+#
+# Back up the secret netbird-key-seed with the databases: without it their encrypted fields
+# cannot be read.
+---
+apiVersion: miabi.io/v1
+kind: Stack
+metadata:
+  name: netbird
+spec:
+  description: NetBird server and dashboard.
+---
+# Relay shared secret (NB_AUTH_SECRET).
+apiVersion: miabi.io/v1
+kind: Secret
+metadata:
+  name: netbird-auth-secret
+spec:
+  generate: true
+  length: 48
+---
+# Seed the store encryption key is derived from. NEVER rotate or regenerate it:
+# a different key cannot read the existing database.
+apiVersion: miabi.io/v1
+kind: Secret
+metadata:
+  name: netbird-key-seed
+spec:
+  generate: true
+  length: 64
+---
+# PostgreSQL: one instance, a database per NetBird store.
+apiVersion: miabi.io/v1
+kind: DatabaseInstance
+metadata:
+  name: netbird-db
+spec:
+  engine: postgres
+  version: "18-alpine"
+  resources:
+    memory: 512Mi
+    cpu: "0.5"
+---
+# Accounts, peers, policies and proxy access logs.
+apiVersion: miabi.io/v1
+kind: Database
+metadata:
+  name: netbird
+spec:
+  engine: postgres
+  instance:
+    type: shared
+    name: netbird-db
+  backup:
+    schedule: daily
+    retention:
+      keep: 7
+      days: 30
+---
+# Activity events.
+apiVersion: miabi.io/v1
+kind: Database
+metadata:
+  name: netbird-events
+spec:
+  engine: postgres
+  instance:
+    type: shared
+    name: netbird-db
+  backup:
+    schedule: daily
+    retention:
+      keep: 7
+      days: 30
+---
+# Login accounts (embedded identity provider).
+apiVersion: miabi.io/v1
+kind: Database
+metadata:
+  name: netbird-idp
+spec:
+  engine: postgres
+  instance:
+    type: shared
+    name: netbird-db
+  backup:
+    schedule: daily
+    retention:
+      keep: 7
+      days: 30
+---
+# NetBird's data directory (downloaded GeoIP files); the stores are in PostgreSQL.
+apiVersion: miabi.io/v1
+kind: Volume
+metadata:
+  name: netbird-data
+spec:
+  size: 5Gi
+---
+apiVersion: miabi.io/v1
+kind: Config
+metadata:
+  name: netbird-config
+spec:
+  sensitive: true   # holds the database credentials
+  data:
+    config.yaml: |
+      server:
+        listenAddress: ":443"
+        exposedAddress: "https://netbird.example.com:443"
+        stunPorts:
+          - 3478
+        metricsPort: 9090
+        healthcheckAddress: ":9000"
+        logLevel: "info"
+        logFile: "console"
+        # Placeholder only: NB_AUTH_SECRET overrides it (NetBird >= 0.83).
+        authSecret: "overridden-by-NB_AUTH_SECRET"
+        dataDir: "/var/lib/netbird/"
+        # Self-signed, written by the entrypoint below; needed for HTTP/2 from the gateway.
+        tls:
+          certFile: "/etc/netbird-tls/tls.crt"
+          keyFile: "/etc/netbird-tls/tls.key"
+        auth:
+          issuer: "https://netbird.example.com/oauth2"
+          localAuthDisabled: false
+          signKeyRefreshEnabled: true
+          dashboardRedirectURIs:
+            - "https://netbird.example.com/nb-auth"
+            - "https://netbird.example.com/nb-silent-auth"
+          cliRedirectURIs:
+            - "http://localhost:53000/"
+        store:
+          engine: "postgres"
+          dsn: "host={{ .databases.netbird.host }} port={{ .databases.netbird.port }} user={{ .databases.netbird.user }} password={{ .databases.netbird.password }} dbname={{ .databases.netbird.name }} sslmode=disable"
+          # Set through NB_STORE_ENCRYPTION_KEY by the entrypoint below.
+          encryptionKey: ""
+        activityStore:
+          engine: "postgres"
+          dsn: "host={{ .databases.netbird-events.host }} port={{ .databases.netbird-events.port }} user={{ .databases.netbird-events.user }} password={{ .databases.netbird-events.password }} dbname={{ .databases.netbird-events.name }} sslmode=disable"
+        authStore:
+          engine: "postgres"
+          dsn: "host={{ .databases.netbird-idp.host }} port={{ .databases.netbird-idp.port }} user={{ .databases.netbird-idp.user }} password={{ .databases.netbird-idp.password }} dbname={{ .databases.netbird-idp.name }} sslmode=disable"
+        reverseProxy:
+          # One proxy sits in front of the server: the Miabi gateway.
+          trustedHTTPProxiesCount: 1
+---
+apiVersion: miabi.io/v1
+kind: Application
+metadata:
+  name: netbird-server
+spec:
+  image: netbirdio/netbird-server
+  tag: "0.86.1"
+  stack: netbird
+  # Derive the 32-byte store key from the Miabi secret, create the internal certificate,
+  # then hand over to netbird-server.
+  entrypoint: ["/bin/sh", "-c"]
+  command:
+    - |
+      set -e
+      NB_STORE_ENCRYPTION_KEY="$(printf %s "$NETBIRD_KEY_SEED" | openssl dgst -sha256 -binary | openssl base64 -A)"
+      export NB_STORE_ENCRYPTION_KEY
+      unset NETBIRD_KEY_SEED
+      mkdir -p /etc/netbird-tls
+      openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
+        -subj "/CN=netbird-server" -addext "subjectAltName=DNS:netbird-server" \
+        -keyout /etc/netbird-tls/tls.key -out /etc/netbird-tls/tls.crt 2>/dev/null
+      exec /go/bin/netbird-server --config /etc/netbird/config.yaml
+  ports:
+    # API, OAuth2, gRPC, relay and WebSocket. https, so the gateway connects over HTTP/2.
+    - container: 443
+      name: https
+      scheme: https
+      primary: true
+    # STUN, straight on the node. Needs admin approval, then a redeploy, unless the
+    # workspace is privileged.
+    - container: 3478
+      protocol: udp
+      publish: true
+      hostPort: 3478
+  env:
+    NB_AUTH_SECRET: "{{ .secrets.netbird-auth-secret }}"
+    NETBIRD_KEY_SEED: "{{ .secrets.netbird-key-seed }}"
+  mounts:
+    - volume: netbird-data
+      path: /var/lib/netbird
+    - config: netbird-config
+      key: config.yaml
+      path: /etc/netbird/config.yaml
+  deployment:
+    runtime: container
+    strategy: recreate      # in-memory peer state and a fixed host port: never two at once
+  healthcheck:
+    type: none
+  resources:
+    memory: 512Mi
+    cpu: "1"
+---
+apiVersion: miabi.io/v1
+kind: Application
+metadata:
+  name: netbird-dashboard
+spec:
+  image: netbirdio/dashboard
+  tag: "v2.104.0"
+  stack: netbird
+  ports:
+    - container: 80
+      name: http
+      scheme: http
+  env:
+    NETBIRD_MGMT_API_ENDPOINT: "https://netbird.example.com"
+    NETBIRD_MGMT_GRPC_API_ENDPOINT: "https://netbird.example.com"
+    AUTH_AUDIENCE: netbird-dashboard
+    AUTH_CLIENT_ID: netbird-dashboard
+    AUTH_CLIENT_SECRET: ""
+    AUTH_AUTHORITY: "https://netbird.example.com/oauth2"
+    USE_AUTH0: "false"
+    AUTH_SUPPORTED_SCOPES: "openid profile email groups"
+    AUTH_REDIRECT_URI: /nb-auth
+    AUTH_SILENT_REDIRECT_URI: /nb-silent-auth
+    NGINX_SSL_PORT: "443"
+    LETSENCRYPT_DOMAIN: none
+  healthcheck:
+    type: http
+    path: /
+    port: 80
+    startPeriodSeconds: 20
+  resources:
+    memory: 128Mi
+    cpu: "0.25"
+---
+# Verify it in the console after the first apply; the routes serve once it is verified.
+# Remove this block if a wildcard domain above it (example.com) is already in the workspace.
+apiVersion: miabi.io/v1
+kind: Domain
+metadata:
+  name: netbird.example.com
+spec:
+  wildcard: true   # also covers <name>.netbird.example.com, for netbird-proxy.yaml
+  tls:
+    mode: acme
+---
+# The gateway matches the longest path first, so these win over the dashboard's "/".
+# Paths must reach the server unchanged: no rewrite.
+# Native gRPC.
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird-grpc-management
+spec:
+  hosts: [netbird.example.com]
+  path: /management.ManagementService
+  app: netbird-server
+  port: https
+---
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird-grpc-signal
+spec:
+  hosts: [netbird.example.com]
+  path: /signalexchange.SignalExchange
+  app: netbird-server
+  port: https
+---
+# Used only by NetBird's own reverse-proxy feature.
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird-grpc-proxy
+spec:
+  hosts: [netbird.example.com]
+  path: /management.ProxyService
+  app: netbird-server
+  port: https
+---
+# Relay and the WebSocket fallbacks for gRPC.
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird-relay
+spec:
+  hosts: [netbird.example.com]
+  path: /relay
+  app: netbird-server
+  port: https
+---
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird-ws-proxy
+spec:
+  hosts: [netbird.example.com]
+  path: /ws-proxy
+  app: netbird-server
+  port: https
+---
+# REST API and embedded identity provider.
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird-api
+spec:
+  hosts: [netbird.example.com]
+  path: /api
+  app: netbird-server
+  port: https
+---
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird-oauth2
+spec:
+  hosts: [netbird.example.com]
+  path: /oauth2
+  app: netbird-server
+  port: https
+---
+# Dashboard (everything else).
+apiVersion: miabi.io/v1
+kind: Route
+metadata:
+  name: netbird
+spec:
+  hosts: [netbird.example.com]
+  path: /
+  app: netbird-dashboard
+  port: http

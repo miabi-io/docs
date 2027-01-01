@@ -24,9 +24,10 @@ Every build runs on a **registered runner** — there is no in-process, on-node,
 fresh install therefore needs at least one runner before a Git-source app can deploy. Register one from
 **GitOps & CI/CD → Runners**.
 
-The command Miabi shows for a new runner uses the `miabi/runner` image. Set `MIABI_RUNNER_IMAGE` on the
-control plane to change it, or `RUNNER_VERSION` when installing. It defaults to `miabi/runner:latest`;
-`miabi/runner` versions independently of the panel, so its tag does not track the Miabi version.
+The command Miabi shows for a new runner installs the newest stable `miabi/runner` release, which versions
+independently of the panel. To install from a mirror or private registry, set `MIABI_RUNNER_IMAGE` on the
+control plane: the command then names that image. A release tag of `miabi/runner` set there does not pin
+the command.
 
 ## Registering a dedicated runner
 
@@ -61,6 +62,11 @@ runner's newest stable release from [versions.miabi.io](https://versions.miabi.i
 | `--upgrade` | — | Replace the running runner. See [Upgrading a runner](#upgrading-a-runner). |
 
 ### Upgrading a runner
+
+When a newer release exists, the runner's page shows it next to the version, in red when the newest one is a
+security release. Click **Upgrade** there for
+the command to run on the build machine. It names the newest release with `--version`. Without
+`--version`, the script picks the newest stable release itself:
 
 ```bash
 curl -fsSL https://get.miabi.io/runner | sudo bash -s -- --upgrade

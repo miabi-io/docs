@@ -30,6 +30,7 @@ const sidebars: SidebarsConfig = {
         'use-cases/education',
         'use-cases/hosting-providers',
         'use-cases/multiple-organizations',
+        'use-cases/netbird',
       ],
     },
     {

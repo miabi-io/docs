@@ -288,7 +288,7 @@ emails are **silently skipped** — nothing fails, they simply never arrive.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MIABI_RUNNER_IMAGE` | `miabi/runner:latest` | Image shown in the runner enrollment command. Versions independently of the panel |
+| `MIABI_RUNNER_IMAGE` | `miabi/runner:latest` | Runner image for the install and upgrade commands, for a mirror or private registry. With a `miabi/runner` release tag or `latest`, the commands use the newest stable release instead |
 | `MIABI_BUILD_TIMEOUT_MINUTES` | `30` | Platform-wide cap on a single image build |
 | `MIABI_RUNNER_WAIT_TIMEOUT_MINUTES` | `30` | How long a build waits for a free runner before failing. There is **no** local-build fallback |
 | `MIABI_JOB_API_TOKEN_ENABLED` | `true` | Inject a short-lived `MIABI_JOB_TOKEN` into pipeline steps |
