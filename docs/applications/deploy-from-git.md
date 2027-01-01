@@ -70,6 +70,40 @@ token (a read-only deploy token or fine-grained access token) instead.
 Use scoped, read-only deploy keys or tokens where possible. Credentials are never logged and are stored encrypted — see [Encryption](/security/encryption).
 :::
 
+## Git servers on a private network
+
+Since version 1.10.41, Miabi refuses to connect to a Git server on a private address, so that
+workspace members can't use a repository URL to probe your internal network. This applies to app
+sources, pipelines and [GitOps](/cicd/gitops), including repositories you had already saved. It also
+applies to a hostname that resolves to a private address. The error is:
+
+> the repository host is a private or internal network address
+
+If you run Gitea, GitLab or another Git server on your LAN, a platform operator can allow private
+addresses for the whole instance:
+
+```bash
+sudo miabi system env set MIABI_GIT_ALLOW_PRIVATE_TARGETS=true
+sudo miabi system apply
+```
+
+If the CLI says it doesn't know this variable, update the CLI first. On a Docker Compose install, set
+the variable in `.env` and recreate the containers.
+
+To allow it while upgrading from an earlier version, so that no sync or deploy fails in between:
+
+```bash
+sudo miabi system upgrade \
+  --env MIABI_GIT_ALLOW_PRIVATE_TARGETS=true \
+  --allow-env MIABI_GIT_ALLOW_PRIVATE_TARGETS
+```
+
+`--allow-env` lets a CLI that is older than the setting accept it.
+
+Loopback and link-local addresses, including the cloud metadata service, stay blocked either way, and
+`file://` URLs are not supported. The [runner](/cicd/runners) clones the repository itself, so it must
+be able to reach the Git server too.
+
 ## How builds work
 
 The app's **Build method** decides how the image is built:

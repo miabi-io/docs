@@ -420,6 +420,9 @@ for the full list.
 | `MIABI_STORAGE_USAGE_MINUTES` | `60` | Cadence of that measurement sweep. Raise it on nodes with many/large volumes where the `df` walk is heavy |
 | `MIABI_DATABASE_SIZE_CRON` | `20 2 * * *` | Cron schedule (platform timezone) for the nightly sweep that measures every **running** database instance's on-disk size. Without it, sizes refresh only when a detail page is opened and the value is over a day old — so a database nobody looks at is never measured. Set to an empty value to disable |
 | `MIABI_WEBHOOK_ALLOW_PRIVATE_TARGETS` | `false` | Allow outbound webhooks to RFC1918/ULA addresses. Loopback and link-local (incl. cloud metadata) are always blocked |
+| `MIABI_BACKUP_ALLOW_PRIVATE_TARGETS` | `false` | Allow workspace S3 backup endpoints on RFC1918/ULA addresses, such as a MinIO on your LAN. Loopback and link-local (incl. cloud metadata) are always blocked. Since 1.10.38 |
+| `MIABI_EXTERNAL_REGISTRY_ALLOW_PRIVATE_TARGETS` | `false` | Allow the connection test of an external registry to reach RFC1918/ULA addresses. Image pulls are not affected by this setting. Loopback and link-local (incl. cloud metadata) are always blocked. Since 1.10.38 |
+| `MIABI_GIT_ALLOW_PRIVATE_TARGETS` | `false` | Allow Git repositories (app sources, pipelines and GitOps) on RFC1918/ULA addresses, such as a Gitea or GitLab on your LAN. Loopback and link-local (incl. cloud metadata) are always blocked. Since 1.10.41; see [Git servers on a private network](/applications/deploy-from-git#git-servers-on-a-private-network) |
 | `MIABI_ALLOW_DOWNGRADE` | `false` | Boot even when the binary is older than the version recorded in the database |
 | `MIABI_API_URL` | — | Public base URL of the API, when it differs from `MIABI_WEB_URL` |
 
