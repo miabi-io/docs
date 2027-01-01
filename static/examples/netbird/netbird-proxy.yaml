@@ -8,7 +8,7 @@
 #   - a DNS record for *.netbird.example.com, pointing to the gateway
 #   - the certificate "netbird-wildcard"
 #   - the secret "netbird-proxy-token"
-# https://docs.miabi.io/use-cases/netbird has the commands. Then:
+# https://docs.miabi.io/guides/netbird has the commands. Then:
 #   miabi apply -f netbird-proxy.yaml
 #
 # HTTP services only: TLS passthrough and raw TCP/UDP need the client's own connection, which

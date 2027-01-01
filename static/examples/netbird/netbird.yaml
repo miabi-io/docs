@@ -8,7 +8,7 @@
 # Replace every netbird.example.com with your hostname, then:
 #   miabi apply -f netbird.yaml
 #
-# Read https://docs.miabi.io/use-cases/netbird first: the gateway needs two settings for gRPC.
+# Read https://docs.miabi.io/guides/netbird first: the gateway needs two settings for gRPC.
 #
 # Why netbird-server serves TLS: its gRPC needs HTTP/2 all the way, and the gateway speaks
 # HTTP/2 only to an https backend. The server uses a self-signed certificate that only the

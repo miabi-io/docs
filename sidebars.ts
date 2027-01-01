@@ -30,7 +30,6 @@ const sidebars: SidebarsConfig = {
         'use-cases/education',
         'use-cases/hosting-providers',
         'use-cases/multiple-organizations',
-        'use-cases/netbird',
       ],
     },
     {
@@ -165,6 +164,11 @@ const sidebars: SidebarsConfig = {
         'marketplace/using-templates',
         'marketplace/creating-a-template',
       ],
+    },
+    {
+      type: 'category',
+      label: 'Guides',
+      items: ['guides/homepage', 'guides/netbird'],
     },
     {
       type: 'category',
