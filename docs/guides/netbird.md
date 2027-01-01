@@ -168,7 +168,18 @@ that device.
    miabi apply -f netbird-proxy.yaml
    ```
 
-5. **Add a service** in the NetBird dashboard, under **Reverse Proxy → Services**.
+5. **On Miabi 1.10.41 and earlier, attach the certificate** to your domain. In these versions, a
+   deploy takes the workspace's certificates off the gateway, and attaching puts them back. Once the
+   proxy is running, choose the certificate on the domain's
+   [**Certificate** card](/networking/domains#serving-one-certificate-for-the-domain), or run:
+
+   ```bash
+   miabi certificates attach netbird-wildcard --domain netbird.example.com
+   ```
+
+   After each later deploy in the workspace, detach it and attach it again.
+
+6. **Add a service** in the NetBird dashboard, under **Reverse Proxy → Services**.
 
 ![A service running on a device, published through the NetBird Proxy](/img/screenshots/netbird-proxy-services.jpg)
 
@@ -218,6 +229,7 @@ server can run at a time.
 | `server closed the stream without sending trailers` | The gateway is older than 1.2.8 |
 | Devices reconnect about every minute | The gateway timeouts are not set to 0 |
 | Devices connect only through the relay | The STUN port is not approved, not deployed yet or blocked by a firewall, or a strict NAT is in the way |
+| The browser gets the certificate `GOMA DEFAULT CERT` | On Miabi 1.10.41 and earlier, a deploy took the certificate off the gateway: detach it from the domain and attach it again |
 | The proxy logs a certificate error | The hostname uses a [private CA](#with-a-private-ca) |
 
 ## Remove it
