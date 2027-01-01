@@ -76,6 +76,9 @@ import a whole `docker-compose.yml` as a [stack](/applications/stacks).
 The [marketplace](/marketplace/overview) installs common self-hosted apps in a click, with their
 databases and volumes: Nextcloud, Gitea, n8n, Umami, WordPress, Ghost and more.
 
+To reach your machines from anywhere without exposing them, you can [self-host NetBird](/guides/netbird),
+a WireGuard VPN, on the same server.
+
 Side projects can each get a workspace, or share `dev`, `staging` and `production` workspaces; see
 [laying out workspaces](/use-cases/single-node#laying-out-workspaces).
 

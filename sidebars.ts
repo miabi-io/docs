@@ -167,6 +167,11 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Guides',
+      items: ['guides/homepage', 'guides/netbird'],
+    },
+    {
+      type: 'category',
       label: 'Multi-node & Clustering',
       items: [
         'nodes/overview',

@@ -272,11 +272,12 @@ Miabi checks once a day whether a newer agent has been released, and shows the a
 control plane's only route to its host, so an agent that replaced itself and came back broken would
 take the node's remote management with it. That is a decision for a human with a shell.
 
-The **Agent** column carries one of two badges:
+The **Agent** column carries one of three badges:
 
 | Badge | Meaning | Urgency |
 |---|---|---|
 | **Update** | A newer release exists. | None. This agent is supported. |
+| **Security update** | A newer release exists, and the newest one is a security release. | Upgrade soon. |
 | **Unsupported** | The agent is older than the minimum this control plane supports (**0.4.0**). | Upgrade it. |
 
 An agent below the minimum still connects, deploys and reports healthy — but it does not forward its
@@ -302,7 +303,8 @@ curl -fsSL https://get.miabi.io/agent | sudo bash -s -- --upgrade --version v%AG
 It needs no new token: the script reads the control-plane URL, token, CA, TLS setting and any `--env`
 values back from the running agent (a flag you pass overrides one). It pulls the new image **before** touching the
 old container, so a failed pull changes nothing, and if the new agent does not stay up it starts the
-old one again and exits with code `6`. Leave out `--version` for the newest stable release.
+old one again and exits with code `6`. The console fills `--version` with the newest release Miabi knows
+of. Leave it out and the script picks the newest stable release itself.
 
 If you run the agent with Docker Compose, upgrade it with `docker compose pull && docker compose up
 -d`, which keeps the environment you configured.

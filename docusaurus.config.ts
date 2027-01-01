@@ -147,7 +147,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Miabi. Community edition licensed under AGPL-3.0-or-later.`,
+      copyright: '© 2026 Miabi. All Rights Reserved. Community edition licensed under AGPL-3.0-or-later.',
     },
     prism: {
       theme: prismThemes.github,
