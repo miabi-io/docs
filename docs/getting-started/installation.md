@@ -58,9 +58,11 @@ its own components, including its own container, and roll back a bad image.
 Compose is still fully supported if you want to drive it yourself: see
 [Manual install with Docker Compose](#manual-install-with-docker-compose). The installer simply no
 longer does it for you.
-:::
 
 ## One-line install (recommended)
+
+To see it done on a fresh server, watch
+[Install Miabi on a VPS in 5 minutes](https://www.youtube.com/watch?v=gE_jfcBJ1kQ) on YouTube.
 
 ```bash
 curl -fsSL https://get.miabi.io | sudo bash -s -- \

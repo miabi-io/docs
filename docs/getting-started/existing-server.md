@@ -14,6 +14,20 @@ The only thing the two cannot share is ports **80** and **443**. Miabi's gateway
 old proxy has to step aside. Your apps go offline from the moment you stop it until their routes are
 live on Miabi, so plan a short maintenance window.
 
+This video shows the installation:
+
+<iframe
+  src="https://www.youtube-nocookie.com/embed/DoUyUEsiaxg"
+  title="Install Miabi on a server that already runs Docker"
+  style={{width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: '8px'}}
+  loading="lazy"
+  referrerPolicy="strict-origin-when-cross-origin"
+  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  allowFullScreen
+></iframe>
+
+[Watch it on YouTube](https://www.youtube.com/watch?v=DoUyUEsiaxg)
+
 ## 1. Find what holds ports 80 and 443
 
 ```bash

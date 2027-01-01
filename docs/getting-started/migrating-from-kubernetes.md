@@ -16,6 +16,20 @@ disappear into an `Application`, a `Route` and a `Database`.
 This page maps Kubernetes objects to Miabi, converts a Deployment, and lists what does not carry over.
 Miabi manifests are described in the [manifest reference](/cicd/manifest-reference).
 
+This video introduces the move:
+
+<iframe
+  src="https://www.youtube-nocookie.com/embed/_0sxUFrfN3E"
+  title="From Kubernetes to Miabi"
+  style={{width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: '8px'}}
+  loading="lazy"
+  referrerPolicy="strict-origin-when-cross-origin"
+  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  allowFullScreen
+></iframe>
+
+[Watch it on YouTube](https://www.youtube.com/watch?v=_0sxUFrfN3E)
+
 ## How the objects map
 
 ### Workloads
