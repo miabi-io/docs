@@ -66,10 +66,25 @@ Open a database from **Databases** to manage the instance. Its tabs:
 - **Logs** — the database container's logs, live.
 - **Network** — the networks it is on, and its in-network address for apps.
 - **Settings** — engine [version upgrade](/databases/version-upgrades), [resources](/databases/provisioning#changing-resources),
-  networks, placement, redeploy the container, and the danger zone.
+  networks, sharing, redeploy the container, and the danger zone.
 
 A **Redis** instance has no logical databases and no backups yet, so it shows no **Databases**,
 **Backups** or **Recovery points** tab.
+
+## Sharing an instance
+
+Several databases can live on one instance, sharing its CPU, memory, restarts and upgrades. Workspace
+admins choose which ones under **Settings → Sharing**:
+
+| Sharing | What can be placed on the instance |
+|---|---|
+| **Open** | Any database, including those placed automatically for apps and templates. |
+| **Named only** | Only databases that pick this instance: created on its page, chosen in a template install, or [named in a manifest](/cicd/manifest-reference#targeting-a-named-instance). |
+| **Exclusive** | A single database, for a single app. |
+
+An instance provisioned for one app or template as a dedicated instance starts as **Named only**.
+Changing the setting never removes databases that are already there. Redis and libSQL instances have
+no sharing setting, since they host no separate databases.
 
 ## Where related features live
 

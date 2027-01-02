@@ -511,7 +511,7 @@ spec:
 | `instance` | Behaviour |
 |---|---|
 | `auto` (default) | Reuse a running instance of the same engine and `version`; provision a dedicated one if none exists. |
-| `dedicated` | Always provision a fresh instance. Forced for Redis, which has no logical databases. |
+| `dedicated` | Always provision a fresh instance. Automatic placement never reuses it, but other databases can still [name it](#targeting-a-named-instance). Forced for Redis, which has no logical databases. |
 | `shared` | Share a running instance of the same engine and `version`. When the engine runs only at other versions, a dedicated instance is provisioned instead; with no instance of the engine at all, the apply fails. Rejected for engines without logical databases. |
 
 With `placement.node`, the database lands only on an instance on that node: `auto` and `shared` reuse
@@ -545,7 +545,8 @@ spec:
 | `dedicated` | Provision a new instance under that name; refused when the name is taken. |
 | `shared` | The named instance must exist, or be declared as a [`DatabaseInstance`](#databaseinstance) in the same apply. |
 
-The named instance's engine must match, and so must `version`, `placement.location` and
+An instance provisioned with `dedicated` can be named too; only an [`exclusive`](#sharing) instance that
+already holds a database refuses. The named instance's engine must match, and so must `version`, `placement.location` and
 `placement.node` when you state them; `resources` are refused, since the instance is sized on its own. The logical database is named
 exactly after `metadata.name` (sanitized for the engine: `posta-mail-db` becomes `posta_mail_db`).
 Where a database of that name already exists on the instance and this manifest didn't create it, the
@@ -631,6 +632,7 @@ spec:
     location: eu2
     node: worker-2          # optional; fixed once created
   storageClass: ssd         # optional; fixed once created
+  sharing: named            # optional; open (default) | named | exclusive
   recoveryPoints:           # optional, Enterprise
     schedule: daily
     retention: { keep: 14, days: 30 }
@@ -651,7 +653,22 @@ refused: [declare them as a `Database`](#redis-and-libsql).
 |---|---|
 | `version` | The instance is [upgraded](/databases/version-upgrades) in place or by dump and restore; a downgrade is refused. Omitted, the instance keeps its version. |
 | `resources` | Converged in place, restarting the instance. Omitted, the instance keeps its limits. |
+| `sharing` | Converged in place, without a restart; databases already on the instance stay. Omitted, the instance keeps its setting. |
 | `engine`, `placement.location`, `placement.node`, `storageClass` | Refused: delete the instance and apply again. |
+
+### `sharing`
+
+Decides which databases may be placed on the instance:
+
+| `sharing` | `auto` and `shared` databases without a name | Databases that set `instance.name` |
+|---|---|---|
+| `open` (default) | yes | yes |
+| `named` | no | yes |
+| `exclusive` | no | only the first one |
+
+`named` keeps an instance for the databases you choose: nothing lands on it unless its manifest names
+it. `exclusive` holds a single database. An apply that would put a second one on it is refused before
+anything changes; set `sharing: named` to allow more.
 
 ### Adopting an existing instance
 
