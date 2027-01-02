@@ -224,13 +224,32 @@ routes:
 ```
 
 The app must declare at least one port, and `port`, when set, must be one of them. A literal
-hostname, an unknown app, or the same app and host twice is refused when the template is validated.
+hostname, an unknown app, or the same app, host and path twice is refused when the template is
+validated.
+
+To serve several apps on one hostname, give each route a `path`. The gateway picks the longest
+matching path, and passes it to the app unchanged:
+
+```yaml
+metadata:
+  minMiabi: "1.10.42"
+routes:
+  - app: api
+    host: "{{ .inputs.public_url }}"
+    path: /api
+  - app: web
+    host: "{{ .inputs.public_url }}"   # everything else: path defaults to /
+```
+
+A path is literal: it starts with `/` and can't use `{{ }}`. `path` needs
+`metadata.minMiabi: "1.10.42"` or later.
 
 A route never blocks an install. When it can't be created, the install finishes and the report says
 why: no public URL was given, the value isn't a public hostname (`localhost`, an IP address, a
 single label), its domain isn't registered in the workspace, or another route already uses the
-host. A route whose domain is still unverified is created and goes live once the domain is verified.
-Routes are named after the install and the app (`shop-web`), with a numeric suffix if taken.
+host and path. A route whose domain is still unverified is created and goes live once the domain is verified.
+Routes are named after the install, the app and the path (`shop-web`, `shop-web-api`), with a numeric
+suffix if taken.
 
 ## Shipping configuration files
 
