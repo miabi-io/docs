@@ -120,6 +120,10 @@ apps and stack, the logical databases its apps use, the database instances it pr
 configs and volumes. It is best-effort, so it carries on past individual failures and lists what was
 removed and what wasn't. You confirm by typing the install's name.
 
+A database instance that something else still uses is kept running: one that hosts databases created
+outside the install, or that is linked to other apps. The install's own databases on it are removed, and
+the result names what kept it.
+
 :::warning
 Uninstalling deletes the install's volumes and dedicated database instances along with their data.
 Back up anything you need first.
