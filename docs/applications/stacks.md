@@ -31,7 +31,8 @@ A stack has two names, and only one of them can change:
 ## Importing a Docker Compose file
 
 Already have a `docker-compose.yml`? Turn it into a stack instead of recreating each service by hand.
-On **Stacks**, choose **Import Compose**, give the stack a name, pick a location, and paste the file.
+On **Stacks**, choose **Import Compose**, give the stack a name, pick a location, and paste the file. If the file uses
+`${VAR}` references or `env_file: .env`, paste your `.env` in the **.env** box below it.
 
 ```yaml title="docker-compose.yml"
 services:
@@ -58,8 +59,9 @@ Miabi creates one application per service, inside the new stack:
 | Compose | Becomes |
 |---|---|
 | `image` | The app's image and tag. A service with only `build:` is skipped: build it, push the image, or [deploy it from Git](/applications/deploy-from-git). |
-| `ports` | Declared container ports. A published host port (`"8443:443"`) becomes a [host-port request](/security/security-center#host-ports) an admin approves, unless the workspace is privileged. One already in use is still filed, and the import names what holds it. |
+| `ports` | Declared container ports. A published host port (`"8443:443"`) becomes a [host-port request](/security/security-center#host-ports) an admin approves, unless the workspace is privileged. One already in use is still filed, and the import names what holds it. A range (`"8000-8001:9000-9001"`) becomes one port each. |
 | `environment` | The app's environment variables, in map or list form. They are imported as plain variables: mark passwords and tokens as secrets afterwards. |
+| `env_file` | `.env` is loaded from the **.env** box into the services that declare it, as plain variables. A service's own `environment` wins. Any other env file is skipped. |
 | `command` | The app's command, in string or list form. |
 | `entrypoint` | The app's entrypoint, in string or list form. An empty value (`""` or `[]`) clears the image's entrypoint, as in Compose. |
 | `deploy.resources.reservations.devices`, `gpus` | An NVIDIA GPU reservation becomes the app's [GPU request](/applications/gpus): `count` sets how many GPUs, and `capabilities` other than `gpu` become its driver capabilities. `count: all` and `gpus: all` import as 1 GPU, and `device_ids` import as that many GPUs without the specific IDs. If the workspace's plan does not allow GPUs, the app is created without them and the import says why. |
@@ -69,10 +71,9 @@ Services reach each other by service name on the stack's network, as they did un
 `redis://cache:6379` keeps working. Every app and volume lands on the same node.
 
 Everything else in the file is ignored: `depends_on`, `healthcheck`, `restart`, `networks`,
-`env_file`, `secrets`, `deploy` (except GPU reservations), `labels`, and `${VAR}` interpolation, which is not expanded. A port
-range is skipped. Write `ports` and `volumes` in their short form (`"8080:80"`, `data:/data`): the
-long form (`target:` / `published:`) is refused as invalid Compose. The import reports what it created
-and what it skipped.
+`secrets`, `deploy` (except GPU reservations) and `labels`. `ports` and `volumes` can be in their short
+form (`"8080:80"`, `data:/data`) or their long one (`target:` / `published:`). The import reports what it
+created and what it skipped.
 
 Nothing is deployed yet. Review the apps, mark sensitive variables as secrets, add
 [routes](/routes/overview) for the services you want public, then **Deploy all** from the stack
@@ -82,6 +83,16 @@ page.
 To bring containers you already run with Docker Compose under Miabi without redeploying them, use
 [Docker Import](/nodes/docker-import) instead: it adopts the running containers in place.
 :::
+
+### Variables in the file
+
+`${VAR}` references are filled in from the **.env** box, and the forms with a default or an error work as
+they do in Compose: `${TAG:-3.4.0}` falls back to `3.4.0`, and `${DB_PASSWORD:?required}` stops the import
+when the variable is missing. A plain `${VAR}` with no value becomes an empty string, and the import warns
+you. Write `$$` for a literal `$`.
+
+The `.env` itself is not kept. Its values reach the apps as plain variables, so mark the sensitive ones as
+secrets before you deploy.
 
 ## Shared environment
 
